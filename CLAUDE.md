@@ -19,7 +19,8 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 2. **Dove esiste uno standard, si usa quello.** Il modello è CIDOC CRM nella forma di Linked Art
    (`armoni/modello.py`). I periodi vengono da Wikidata e PeriodO. Per i luoghi il riferimento è Wikidata/TGN,
    per tipi, materiali e tecniche Getty AAT, per le persone Wikidata/ULAN/VIAF, per le regioni del mondo UN M49.
-   Inventare un vocabolario nostro è l'ultima scelta, e va dichiarata.
+   Inventare un vocabolario nostro è l'ultima scelta, e va dichiarata. Il luogo di produzione è un territorio, non uno
+   stato: uno stato vale solo se esisteva al tempo dell'oggetto (`armoni/luoghi.py`).
 
 3. **Si verifica, non si ricorda.** Uno standard si controlla sulla sua documentazione ufficiale e il
    risultato si valida con il suo schema. Un controllo vale solo dopo averlo visto fallire su un errore vero.
@@ -42,7 +43,7 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 
 ## Vincoli pratici
 
-- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py`.
+- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py tests/test_luoghi.py`.
   Base: `python3 -m armoni.asserzioni blu lacca`. Esportazione Linked Art: `python3 -m armoni.linkedart`.
   Vocabolari di luoghi e concetti (Wikidata, ponte verso Getty TGN e AAT): `python3 -m armoni.scarica_vocabolari`.
 - **Commit e storia:** si fanno come «Daniele Miradoli» con l'indirizzo `danielemiradoli@users.noreply.github.com`,

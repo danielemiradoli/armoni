@@ -1,0 +1,43 @@
+"""Il luogo di produzione è un territorio, compatibile con le date (armoni/luoghi.py). Decisione del 1° dicembre 2026."""
+import pytest
+
+from armoni import luoghi as L
+
+
+def luogo(testo, inizio, fine):
+    r = [(q, m) for _, q, m in L.luoghi_di_produzione(testo, inizio, fine) if q]
+    return (L.etichetta(r[0][0]), r[0][1]) if r else (None, None)
+
+
+@pytest.mark.parametrize('testo,inizio,fine,atteso', [
+    ('Korea', 1600, 1650, 'Corea'),                       # territorio, non la Corea del Sud
+    ('Korean', 1600, 1650, 'Corea'),                      # anche dal gentilizio
+    ('Korea', 1990, 2000, 'Corea del Sud'),               # lo stato vale se esisteva
+    ('China', 1650, 1680, 'Cina'), ('中国', 1650, 1680, 'Cina'), ('Chinese', 1650, 1680, 'Cina'),
+    ('Japan', 1650, 1700, 'Giappone (territorio attuale)'),   # nessun territorio omonimo: i confini di oggi, detti così
+    ('France', 1750, 1760, 'Francia (territorio attuale)'),   # non il Quartiere Francese di New Orleans
+    ('Iran', 1600, 1650, 'Iran (territorio attuale)'),
+    ('한국 - 조선', 1392, 1897, 'Corea'),                      # 한국 non è un'epoca per un pezzo Joseon
+])
+def test_territorio_secondo_le_date(testo, inizio, fine, atteso):
+    assert luogo(testo, inizio, fine)[0] == atteso
+
+
+def test_senza_date_vale_il_territorio():
+    assert luogo('Korea', None, None)[0] == 'Corea'
+
+
+def test_le_epoche_non_sono_luoghi():
+    # «Edo» e «Meiji» sono anche nomi di luoghi (Tokyo, un comune): per un pezzo di quell'epoca sono l'epoca
+    assert luogo('Japan, Edo period (1615–1868)', 1615, 1868)[0] == 'Giappone (territorio attuale)'
+    assert all(L.etichetta(q) not in ('Tokyo', 'Heguri') for _, q, _ in
+               L.luoghi_di_produzione('Japan, Meiji period (1868–1912)', 1868, 1912) if q)
+
+
+def test_gli_stati_storici_non_sono_luoghi():
+    assert L.luoghi_di_produzione('Joseon', 1500, 1600) == [('joseon', None, 'entità politica (la tratta il vocabolario dei periodi), non luogo')]
+
+
+def test_vince_chi_vince_non_gli_sconfitti():
+    # scartata la Francia anacronistica, «French» non deve diventare un territorio d'oltremare
+    assert 'Australi' not in (luogo('French', 1700, 1750)[0] or '')

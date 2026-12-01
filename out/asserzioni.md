@@ -2,16 +2,16 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15246 · asserzioni: 81153 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15534 · asserzioni: 82027 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
 | oggetto | 14117 |
-| luogo | 493 |
+| luogo | 604 |
 | periodo | 439 |
+| fonte | 184 |
 | autorita | 128 |
 | gruppo | 60 |
-| fonte | 7 |
 | filo | 2 |
 
 | relazione | grado | asserzioni |
@@ -25,8 +25,8 @@ Entità: 15246 · asserzioni: 81153 · asserzioni fuori dall'accordo (comune.py)
 | produzione.artefice | dichiarato | 2242 |
 | produzione.data | dedotto | 6460 |
 | produzione.data | dichiarato | 6021 |
-| produzione.luogo | dichiarato | 12564 |
-| produzione.luogo | dedotto | 676 |
+| produzione.luogo | dichiarato | 13639 |
+| produzione.luogo | dedotto | 475 |
 | produzione.periodo | dichiarato | 10731 |
 
 ## Che cosa i cataloghi dichiarano, e quanto la base collega

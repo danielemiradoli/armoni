@@ -15,6 +15,9 @@ from . import RADICE, ATLANTE
 from . import filo as F
 from . import periodi as PER
 from . import modello as M
+from . import luoghi as L
+import csv
+from functools import lru_cache
 
 sys.path.insert(0, str(RADICE))
 import comune  # noqa: E402
@@ -28,6 +31,19 @@ create table asserzioni (soggetto text not null, relazione text not null, oggett
 create index a_s on asserzioni(soggetto); create index a_o on asserzioni(oggetto); create index a_r on asserzioni(relazione);
 '''
 # datazioni che il catalogo non scrive in anni: le ricava ArMoni (epoca → anni, secolo → anni)
+
+
+@lru_cache(None)
+def qid_gazzettiere():
+    """I luoghi dei vecchi gazzettieri dei fili, già riconciliati con Wikidata (transitorio: servono finché i fili
+    deducono luoghi con i loro gazzettieri)."""
+    return {r['id']: r['qid'] for r in csv.DictReader(open(ATLANTE / 'data/luoghi.csv', encoding='utf-8')) if r['qid']}
+
+
+def luogo_id(nome):
+    return 'luogo:' + (qid_gazzettiere().get(nome) or nome)
+
+
 DATA_DEDOTTA = re.compile(r'\((?:epoca \(Wikidata\)|secolo|secolo ∩ epoca)\)$')
 
 
@@ -40,11 +56,21 @@ def asserzioni_pezzo(o, nome_filo):
     D = lambda rel, grado, metodo, oggetto=None, valore=None, prova=None: a.append(dict(
         soggetto=s, relazione=rel, oggetto=oggetto, valore=valore, fonte=f, metodo=metodo, grado=grado,
         dominio='nucleo/dichiarazione', licenza=lic, prova=prova))
-    if o['origine']:
-        D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo, riconosciuto con il gazzettiere del filo o dal campo strutturato',
-          oggetto='luogo:' + o['origine'], prova=o['cultura'][:200] or None)
-    elif o.get('origine_dedotta'):
-        D('produzione.luogo', 'dedotto', o.get('criterio_luogo', ''), oggetto='luogo:' + o['origine_dedotta'])
+    # il luogo di produzione è un territorio, compatibile con le date (armoni/luoghi.py)
+    trovati = [(f, q, m) for f, q, m in L.luoghi_di_produzione(o.get('cultura') or '', o['inizio'], o['fine']) if q]
+    per_luogo = {}
+    for f, q, m in trovati:  # un'asserzione per luogo, con tutti i frammenti che la sostengono (한국 e 조선 → Corea)
+        per_luogo.setdefault(q, []).append(f'«{f}»: {m}')
+    for q, motivi in per_luogo.items():
+        D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo (' + '; '.join(motivi) + ')', oggetto='luogo:' + q,
+          prova=o['cultura'][:200] or None)
+    if not trovati and (o['origine'] or o.get('origine_dedotta')):
+        q, m = L.come_luogo(luogo_id(o['origine'] or o['origine_dedotta'])[6:], o['inizio'], o['fine'])
+        if o['origine']:
+            D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo, riconosciuto con il gazzettiere del filo '
+              '(transitorio)' + (f'; {m}' if m else ''), oggetto='luogo:' + q, prova=o['cultura'][:200] or None)
+        else:
+            D('produzione.luogo', 'dedotto', o.get('criterio_luogo', '') + (f'; {m}' if m else ''), oggetto='luogo:' + q)
     if o['inizio'] is not None:
         ded = bool(DATA_DEDOTTA.search(o['data_testo'] or '')) or 'convenzional' in o['criterio']
         D('produzione.data', 'dedotto' if ded else 'dichiarato',
@@ -55,7 +81,7 @@ def asserzioni_pezzo(o, nome_filo):
         D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + custode)
     if o['mercato']:
         D('mercato_destinazione', 'dichiarato', 'mercato di destinazione scritto nel catalogo («for the … market»)',
-          oggetto='luogo:' + o['mercato'], prova=o['cultura'][:200])
+          oggetto=luogo_id(o['mercato']), prova=o['cultura'][:200])
     for k in ('periodo', 'dinastia'):
         for parte, qid, motivo in PER.riconosci(dich.get(k, ''), o['inizio'], o['fine']):
             if qid:
@@ -122,8 +148,8 @@ def costruisci(fili):
         r = F.costruisci(n)
         ent['filo:' + n] = ('filo', r['cfg']['titolo'], None, {})
         for k, l in r['luoghi'].items():
-            ent['luogo:' + k] = ('luogo', l.get('nome'), l.get('qid') or None,
-                                 {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo')})
+            ent.setdefault(luogo_id(k), ('luogo', l.get('nome'), l.get('qid') or None,
+                                         {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo')}))
         for o in r['opere']:
             ent['oggetto:' + o['id']] = ('oggetto', o['titolo'], o.get('wikidata') or None, {'url': o['url']})
             c, cq = o.get('_custode') or (None, None)
@@ -138,6 +164,12 @@ def costruisci(fili):
         for p in problemi(a):
             errori[p] += 1
     tutte += d
+    voci = __import__('armoni.vocabolari', fromlist=['x']).vocabolario('luogo')[0]
+    for e in {a['oggetto'] for a in tutte if (a.get('oggetto') or '').startswith('luogo:')} - set(ent):
+        q = e[6:]
+        v = voci.get(q.split(':')[-1], {})
+        ent[e] = ('luogo', L.etichetta(q), None if q.startswith('territorio:') else (q if q.startswith('Q') else None),
+                  {'lat': v.get('lat'), 'lon': v.get('lon'), 'territorio_attuale': q.startswith('territorio:')})
     for f in {a['fonte'] for a in tutte}:
         ent['fonte:' + f] = ('fonte', f, None, {})
     voc, _ = PER.vocabolario()

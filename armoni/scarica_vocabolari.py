@@ -139,6 +139,26 @@ def luoghi():
     print(len(tieni), 'luoghi')
 
 
+def date_stati():
+    """Nascita (P571) e fine (P576) degli stati e degli stati storici: servono a non attribuire un oggetto a uno stato
+    che al suo tempo non esisteva. Solo per gli stati: per i comuni Wikidata registra spesso la data dell'ultima fusione
+    amministrativa, che non dice nulla sull'età del luogo."""
+    from .vocabolari import vocabolario
+    voci = vocabolario('luogo')[0]
+    ids = sorted(q for q, v in voci.items() if set(v.get('classi', [])) & {'stato', 'stato storico'})
+    lavori = [(f'''SELECT ?i (MIN(YEAR(?a0)) AS ?a) (MAX(YEAR(?b0)) AS ?b) WHERE {{
+                  VALUES ?i {{ {' '.join('wd:' + q for q in ids[i:i + 250])} }}
+                  OPTIONAL {{ ?i wdt:P571 ?a0 }} OPTIONAL {{ ?i wdt:P576 ?b0 }} }} GROUP BY ?i''',
+               f'stati_date_{i}_{zlib.crc32(" ".join(ids[i:i + 250]).encode())}') for i in range(0, len(ids), 250)]
+    date = {}
+    for r in (r for righe in in_parallelo(lavori) for r in righe):
+        if r.get('a') or r.get('b'):
+            date[qid(r['i'])] = [int(r['a']) if r.get('a') else None, int(r['b']) if r.get('b') else None]
+    json.dump({'fonte': 'Wikidata (CC0): P571 nascita, P576 fine', 'date': date},
+              open(DATI / 'stati_date.json', 'w', encoding='utf-8'), separators=(',', ':'))
+    print(len(ids), 'stati;', len(date), 'con almeno una data')
+
+
 if __name__ == '__main__':
-    for cosa in sys.argv[1:] or ['concetti', 'luoghi']:
-        {'concetti': concetti, 'luoghi': luoghi}[cosa]()
+    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati']:
+        {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati}[cosa]()

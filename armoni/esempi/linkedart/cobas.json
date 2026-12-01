@@ -1,12 +1,12 @@
 {
   "@context": "https://linked.art/ns/v1/linked-art.json",
-  "id": "https://danielemiradoli.github.io/armoni/id/oggetto/cobas-78524",
+  "id": "https://danielemiradoli.github.io/armoni/id/oggetto/cobas-78617",
   "type": "HumanMadeObject",
-  "_label": "Screen, Tiger and sericulture design in underglaze blue",
+  "_label": "Large Dish with Carp",
   "identified_by": [
     {
       "type": "Name",
-      "content": "Screen, Tiger and sericulture design in underglaze blue",
+      "content": "Large Dish with Carp",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300404670",
@@ -41,12 +41,12 @@
     "type": "Production",
     "took_place_at": [
       {
-        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Seto",
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q646858",
         "type": "Place",
-        "_label": "Seto",
+        "_label": "Kameyama",
         "equivalent": [
           {
-            "id": "http://www.wikidata.org/entity/Q499493",
+            "id": "http://www.wikidata.org/entity/Q646858",
             "type": "Place"
           }
         ]
@@ -71,12 +71,12 @@
         "assigned_property": "timespan",
         "assigned": {
           "type": "TimeSpan",
-          "begin_of_the_begin": "1868-01-01T00:00:00Z",
-          "end_of_the_end": "1912-12-31T23:59:59Z",
+          "begin_of_the_begin": "1800-01-01T00:00:00Z",
+          "end_of_the_end": "1868-12-31T23:59:59Z",
           "identified_by": [
             {
               "type": "Name",
-              "content": "明治14年(1881)頃 / Ca. 1881 (Meiji 14) (epoca (Wikidata))",
+              "content": "江戸時代・19世紀 / Edo period, 19th century (secolo ∩ epoca)",
               "classified_as": [
                 {
                   "id": "http://vocab.getty.edu/aat/300404669",
@@ -89,31 +89,23 @@
         }
       }
     ],
-    "referred_to_by": [
+    "during": [
       {
-        "type": "LinguisticObject",
-        "content": "明治14年(1881)頃",
-        "classified_as": [
-          {
-            "id": "http://vocab.getty.edu/aat/300435432",
-            "type": "Type",
-            "_label": "produzione.periodo",
-            "classified_as": [
-              {
-                "id": "http://vocab.getty.edu/aat/300418049",
-                "type": "Type",
-                "_label": "Statement"
-              }
-            ]
-          }
-        ]
+        "id": "http://www.wikidata.org/entity/Q184963",
+        "type": "Period",
+        "_label": "periodo Edo"
+      },
+      {
+        "id": "http://www.wikidata.org/entity/Q184963",
+        "type": "Period",
+        "_label": "periodo Edo"
       }
     ]
   },
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "colbase: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
+      "content": "colbase: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム); kameyama: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",
@@ -139,7 +131,7 @@
           "type": "DigitalObject",
           "access_point": [
             {
-              "id": "https://colbase.nich.go.jp/collection_items/tnm/G-691",
+              "id": "https://colbase.nich.go.jp/collection_items/tnm/G-788",
               "type": "DigitalObject"
             }
           ]
@@ -166,7 +158,7 @@
       "assigned_property": "referred_to_by",
       "assigned": {
         "type": "LinguisticObject",
-        "content": "mobile"
+        "content": "piatto"
       }
     }
   ]

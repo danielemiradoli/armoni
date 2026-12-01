@@ -41,15 +41,9 @@
     "type": "Production",
     "took_place_at": [
       {
-        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Japan",
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/territorio:Q17",
         "type": "Place",
-        "_label": "Giappone",
-        "equivalent": [
-          {
-            "id": "http://www.wikidata.org/entity/Q17",
-            "type": "Place"
-          }
-        ]
+        "_label": "Giappone (territorio attuale)"
       }
     ],
     "timespan": {
@@ -74,7 +68,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "aic: metadati CC0",
+      "content": "aic: metadati CC0; japan: metadati CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

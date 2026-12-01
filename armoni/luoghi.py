@@ -1,0 +1,109 @@
+"""Il luogo di produzione: un territorio, non uno stato (decisione del 1° dicembre 2026, claude/principio_universalita.md).
+
+Regole, uguali per ogni fonte:
+1. gli stati storici (Joseon, lo shogunato Tokugawa, l'impero ottomano) sono entità politiche, non luoghi: nella base
+   li trattano i periodi;
+2. uno stato vale come luogo solo se le date sono compatibili: un oggetto fatto prima della sua nascita (o dopo la sua
+   fine) non può esservi attribuito. Le date sono quelle di Wikidata (stati_date.json); per i comuni non si applica,
+   perché Wikidata registra spesso la data dell'ultima fusione amministrativa;
+3. al posto di uno stato anacronistico vale il territorio che porta lo stesso nome (la regione culturale «China» per la
+   Repubblica Popolare, la «Korea» peninsulare per la Corea del Sud): il legame viene dai nomi su Wikidata, non da una
+   tabella nostra; il territorio deve anche stare dove sta lo stato (entro 1.500 km dal suo centro);
+4. se un territorio omonimo non c'è, il luogo è il territorio dello stato di oggi, detto così («Giappone (territorio
+   attuale)»), come scrivono molti musei: un'area geografica con i confini di oggi, non un'attribuzione a uno stato;
+5. se le date mancano, uno stato non si può verificare: vale il territorio;
+6. un nome dentro un'espressione di periodo («Edo period») è l'epoca, non il luogo; da solo resta un luogo («China»,
+   anche se su Wikidata è un alias della dinastia Ming);
+7. per tutto il resto valgono le regole di vocabolari.scegli; la sostituzione riguarda il concetto che ha vinto,
+   non gli sconfitti («French» non diventa un territorio d'oltremare perché la Francia è anacronistica).
+"""
+import json, math, re
+from functools import lru_cache
+
+from . import vocabolari as V
+from . import periodi as PER
+
+STATI = {'stato', 'stato storico'}
+VICINO = 1500  # km
+
+
+@lru_cache(None)
+def date_stati():
+    return {q: tuple(d) for q, d in json.load(open(V.DATI / 'stati_date.json', encoding='utf-8'))['date'].items()}
+
+
+def classi(q):
+    return set(V.vocabolario('luogo')[0].get(q, {}).get('classi', []))
+
+
+def anacronistico(q, inizio, fine):
+    a, b = date_stati().get(q, (None, None))
+    return bool((fine is not None and a is not None and fine < a) or (inizio is not None and b is not None and inizio > b))
+
+
+def distanza(a, b):
+    """Chilometri fra due voci con coordinate (None se ne manca una)."""
+    if None in (a.get('lat'), b.get('lat')):
+        return None
+    p1, p2, l1, l2 = map(math.radians, (a['lat'], b['lat'], a['lon'], b['lon']))
+    return 6371 * 2 * math.asin(math.sqrt(math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin((l2 - l1) / 2) ** 2))
+
+
+def territorio_omonimo(stato):
+    """Il luogo non statale più documentato il cui nome principale è uno dei nomi dello stato, e che sta dove sta lo
+    stato (entro VICINO km dal suo centro): il nome da solo porterebbe al Quartiere Francese di New Orleans per la Francia."""
+    voci, _, principali, _ = V.vocabolario('luogo')
+    cand = set()
+    for ts in voci[stato]['etichette'].values():
+        for t in ts:
+            cand |= {q for q in principali.get(V.norma(t), ()) if not classi(q) & STATI}
+    cand = {q for q in cand if (d := distanza(voci[q], voci[stato])) is not None and d <= VICINO}
+    return max(cand, key=lambda q: voci[q].get('sitelinks', 0), default=None)
+
+
+def territorio_attuale(stato):
+    return 'territorio:' + stato
+
+
+def etichetta(q, lingue=('it', 'en')):
+    if q.startswith('territorio:'):
+        return V.etichetta('luogo', q.split(':', 1)[1], lingue) + ' (territorio attuale)'
+    return V.etichetta('luogo', q, lingue)
+
+
+def luoghi_di_produzione(testo, inizio=None, fine=None):
+    """[(frammento, luogo | None, motivo)]: i luoghi di produzione nominati in un testo, compatibili con le date."""
+    _, idx, _, _ = V.vocabolario('luogo')
+    out = []
+    # le parti del testo che la base riconosce come espressioni di periodo («Edo period (1615–1868)»)
+    epoche = [V.norma(p) for p, q, _ in PER.riconosci(testo, inizio, fine) if q]
+    for f, _, _ in V.trova(testo, 'luogo'):
+        # un nome dentro un'espressione di periodo più lunga di lui è l'epoca, non il luogo («Edo» in «Edo period»);
+        # da solo resta un luogo («China», anche se su Wikidata è un alias della dinastia Ming)
+        if any(re.search(rf'(?<!\w){re.escape(f)}(?!\w)', e) and e != f for e in epoche):
+            continue
+        cand = set(idx.get(f, ()))
+        storici = {q for q in cand if 'stato storico' in classi(q)}
+        cand -= storici
+        if not cand:
+            out.append((f, None, 'entità politica (la tratta il vocabolario dei periodi), non luogo'))
+            continue
+        q, m = V.scegli('luogo', cand, chiave=f)
+        # la sostituzione riguarda chi ha vinto, non gli sconfitti
+        if q:
+            q, m2 = come_luogo(q, inizio, fine)
+            m = m2 or m
+        out.append((f, q, m))
+    return out
+
+
+def come_luogo(q, inizio=None, fine=None):
+    """(luogo, motivo | None): se q è uno stato che al tempo dell'oggetto non esisteva, o se le date mancano e non si
+    può verificare, vale il territorio (omonimo, o quello attuale dello stato)."""
+    if 'stato' not in classi(q) or not (fine is None or anacronistico(q, inizio, fine)):
+        return q, None
+    perche = 'date assenti' if fine is None else 'lo stato è posteriore o anteriore all\'oggetto'
+    t = territorio_omonimo(q)
+    if t:
+        return t, f'territorio omonimo di {V.etichetta("luogo", q, ("it", "en"))} ({perche})'
+    return territorio_attuale(q), f'territorio attuale ({perche})'

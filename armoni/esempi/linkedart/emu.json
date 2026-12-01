@@ -41,7 +41,7 @@
     "type": "Production",
     "took_place_at": [
       {
-        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Korea",
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q18097",
         "type": "Place",
         "_label": "Corea",
         "equivalent": [
@@ -100,7 +100,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "emuseum: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr)",
+      "content": "emuseum: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr); 조선: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr)",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

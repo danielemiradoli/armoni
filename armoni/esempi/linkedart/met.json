@@ -40,12 +40,12 @@
     "type": "Production",
     "took_place_at": [
       {
-        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Delft",
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q102911",
         "type": "Place",
-        "_label": "Delft",
+        "_label": "Holland",
         "equivalent": [
           {
-            "id": "http://www.wikidata.org/entity/Q690",
+            "id": "http://www.wikidata.org/entity/Q102911",
             "type": "Place"
           }
         ]
@@ -73,7 +73,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "met: CC0",
+      "content": "dutch: CC0; met: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

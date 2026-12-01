@@ -41,7 +41,29 @@
     "type": "Production",
     "took_place_at": [
       {
-        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Jingdezhen",
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q57052",
+        "type": "Place",
+        "_label": "Jiangxi",
+        "equivalent": [
+          {
+            "id": "http://www.wikidata.org/entity/Q57052",
+            "type": "Place"
+          }
+        ]
+      },
+      {
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q29520",
+        "type": "Place",
+        "_label": "Cina",
+        "equivalent": [
+          {
+            "id": "http://www.wikidata.org/entity/Q29520",
+            "type": "Place"
+          }
+        ]
+      },
+      {
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q34405",
         "type": "Place",
         "_label": "Jingdezhen",
         "equivalent": [
@@ -94,7 +116,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "cma: CC0",
+      "content": "cma: CC0; jingdezhen: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",
