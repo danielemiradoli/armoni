@@ -13,7 +13,7 @@ una domanda in qualunque lingua. Nessuna lista è scritta per una fonte.
 
 Uscita: armoni/dati/concetti_aat.json.gz, armoni/dati/luoghi_wikidata.json.gz. Uso: python3 -m armoni.scarica_vocabolari [concetti|luoghi]
 """
-import csv, gzip, io, json, subprocess, sys, time
+import csv, gzip, io, json, subprocess, sys, time, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -63,7 +63,7 @@ def etichette(ids, prefisso, gentilizi=False):
     lavori = [(f'''SELECT ?p ?t ?l ?k WHERE {{ VALUES ?p {{ {' '.join('wd:' + q for q in ids[i:i + 250])} }}
               {{ ?p rdfs:label ?t BIND("n" AS ?k) }} UNION {{ ?p skos:altLabel ?t BIND("a" AS ?k) }}{gent}
               BIND(LANG(?t) AS ?l) FILTER(?l IN ({filtro})) }}''',
-               f'{prefisso}2_etichette_{i}') for i in range(0, len(ids), 250)]
+               f'{prefisso}2_etichette_{i}_{zlib.crc32(" ".join(ids[i:i + 250]).encode())}') for i in range(0, len(ids), 250)]
     for righe in in_parallelo(lavori):
         for r in righe:
             q = qid(r['p'])

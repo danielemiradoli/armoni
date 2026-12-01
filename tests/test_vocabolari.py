@@ -56,3 +56,21 @@ def test_non_si_inventa():
 def test_suggerimenti_per_costruire_la_domanda():
     s = V.suggerisci('porc', 'concetto', 'materiale')
     assert s and V.etichetta('concetto', s[0], ('it',)).startswith('porcell')
+
+
+def test_coreano_si_legge_per_parole():
+    # sillabe dentro una parola non sono luoghi (청화백자 contiene 화백, 백자…)
+    assert [q for _, q, _ in V.trova('청화백자', 'luogo') if q] == []
+
+
+def test_riconciliazione_regole_generali():
+    from armoni.riconcilia import frammenti
+    # nomi inventati, perché quelli veri il vocabolario li conosce già e non sono più frammenti da cercare
+    nomi = [f for f, _ in frammenti('Spain (Xalavera de la Zeina or Quente del Xarzobispo)')]
+    assert 'Xalavera de la Zeina' in nomi and 'Quente del Xarzobispo' in nomi and 'Zeina' not in nomi
+    assert [f for f, _ in frammenti('China, Ming dynasty, Momoyama')] == []   # le epoche non si cercano come luoghi
+    assert frammenti('Japan (Xarita)') == [('Xarita', 'Q17')]                   # il paese nominato vincola la ricerca
+
+
+def test_luoghi_riconciliati_nel_vocabolario():
+    assert primo('Arita', 'luogo')[0] == 'Q668427' and primo('Damascus', 'luogo')[0] == 'Q3766'

@@ -22,6 +22,9 @@ from pathlib import Path
 DATI = Path(__file__).resolve().parent / 'dati'
 FILE = {'luogo': ('luoghi_wikidata.json', 'luoghi'), 'concetto': ('concetti_aat.json', 'concetti')}
 CJK = re.compile(r'[぀-ヿ㐀-鿿가-힯豈-﫿]')
+# scritture senza spazi fra le parole (cinese, giapponese): si cercano sottostringhe. Il coreano separa le parole con
+# gli spazi: cercare sillabe dentro le parole trova luoghi inesistenti (바리 → Bari), quindi si legge per parole.
+SENZA_SPAZI = re.compile('[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]')
 # parole che da sole non identificano niente (articoli, preposizioni, «stile», «tipo»): non bastano mai per un concetto
 VUOTE = set('the of and with in a an for de la le les el los di del della e et und y da do der die das van ware style type '
             'stile tipo ware objects object oggetto'.split())
@@ -42,6 +45,10 @@ def norma(t):
 def vocabolario(tipo):
     nome, chiave = FILE[tipo]
     voci = {v['qid']: v for v in json.load(gzip.open(DATI / (nome + '.gz'), 'rt', encoding='utf-8'))[chiave]}
+    agg = DATI / 'luoghi_riconciliati.json.gz'  # i luoghi nominati dalle fonti e riconciliati (riconcilia.py)
+    if tipo == 'luogo' and agg.exists():
+        for v in json.load(gzip.open(agg, 'rt', encoding='utf-8'))['luoghi']:
+            voci.setdefault(v['qid'], v)
     idx, principali, lingue = defaultdict(set), defaultdict(set), defaultdict(set)
     for v in voci.values():
         nomi = {norma(n) for n in v.get('nomi', {}).values()}
@@ -71,15 +78,17 @@ def scegli(tipo, cand, ambito=None, chiave=None):
         cand = {q for q in cand if ambito in voci[q].get('ambiti', [ambito])}
     if not cand:
         return None, 'fuori ambito'
-    # per i luoghi il riferimento è Getty TGN: fra omonimi contano prima i luoghi che TGN conosce
-    # (per TGN «China» è un luogo, non lo stato moderno né quello storico)
-    if tipo == 'luogo' and len(cand) > 1 and any(voci[q].get('tgn') for q in cand):
-        cand = {q for q in cand if voci[q].get('tgn')}
     if len(cand) == 1:
         return next(iter(cand)), 'riconosciuto'
     peso = sorted(((voci[q].get('sitelinks', 0), q) for q in cand), reverse=True)
     if peso[0][0] >= 2 * max(peso[1][0], 1):
         return peso[0][1], 'riconosciuto (fra omonimi, il più documentato)'
+    # a parità di documentazione, per i luoghi contano prima quelli che Getty TGN conosce. Non prima: Wikidata non
+    # dà l'identificativo TGN a tutti i luoghi (Damasco non l'ha), e un omonimo minore che l'ha vincerebbe
+    if tipo == 'luogo' and any(voci[q].get('tgn') for q in cand) and not all(voci[q].get('tgn') for q in cand):
+        cand = {q for q in cand if voci[q].get('tgn')}
+        if len(cand) == 1:
+            return next(iter(cand)), 'riconosciuto (fra omonimi, il luogo noto a Getty TGN)'
     # a parità di documentazione, il concetto per cui il nome è l'etichetta principale (non un alias)
     pr = cand & principali.get(chiave, set())
     if len(pr) == 1:
@@ -102,8 +111,8 @@ def trova(testo, tipo, ambito=None):
     presi, out = [], []
     def libero(a, b):
         return all(b <= x or a >= y for x, y in presi)
-    if CJK.search(n):
-        s = n.replace(' ', '').replace('\x00', '')
+    if SENZA_SPAZI.search(n):
+        s = ''.join(p for p in n.replace('\x00', '').split() if SENZA_SPAZI.search(p))
         for L in range(min(12, len(s)), 1, -1):
             for i in range(len(s) - L + 1):
                 f = s[i:i + L]
@@ -111,7 +120,7 @@ def trova(testo, tipo, ambito=None):
                     q, m = scegli(tipo, idx[f], ambito, f)
                     if q or m == 'ambiguo':
                         presi.append((i, i + L)); out.append((f, q, m))
-    parole = [p.replace('\x00', ' ') for p in n.split() if not CJK.search(p)]  # le parti senza spazi sono già state cercate sopra
+    parole = [p.replace('\x00', ' ') for p in n.split() if not SENZA_SPAZI.search(p)]  # le parti senza spazi sono già state cercate sopra
     off = 10 ** 6  # posizioni delle parole, separate da quelle dei caratteri CJK
     for L in range(min(4, len(parole)), 0, -1):
         for i in range(len(parole) - L + 1):
