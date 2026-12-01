@@ -1,0 +1,144 @@
+"""Scarica da Wikidata (CC0) i vocabolari multilingue di luoghi e di concetti Getty AAT.
+
+Stesso metodo dei periodi (scarica_periodi.py): concetti, non parole. Ogni concetto porta le etichette e gli alias
+in molte lingue, così la base riconosce ciò che le fonti scrivono ognuna nella sua lingua, e un utente può comporre
+una domanda in qualunque lingua. Nessuna lista è scritta per una fonte.
+
+- concetti: le voci Wikidata che portano un identificativo Getty AAT (P1014), con il loro ambito (materiale,
+  tecnica, tipo di oggetto) ricavato dalla gerarchia di Wikidata. Il server Getty non è raggiungibile da qui:
+  Wikidata fa da ponte, e l'identificativo AAT resta il riferimento.
+- luoghi: le voci con un identificativo Getty TGN (P1667) e almeno SOGLIA_LUOGHI voci Wikipedia, più tutti gli
+  stati, gli stati storici e i continenti senza soglia. La soglia è una scelta dichiarata: un luogo che le fonti
+  nominano e che resta fuori risulta «non riconosciuto», non viene inventato.
+
+Uscita: armoni/dati/concetti_aat.json.gz, armoni/dati/luoghi_wikidata.json.gz. Uso: python3 -m armoni.scarica_vocabolari [concetti|luoghi]
+"""
+import csv, gzip, io, json, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from .scarica_periodi import LINGUE, UA
+
+DATI = Path(__file__).resolve().parent / 'dati'
+CACHE = Path('/tmp/armoni_vocabolari')
+SOGLIA_LUOGHI = 10
+PARALLELE = 4  # richieste contemporanee a Wikidata (il servizio ne accetta poche per indirizzo)
+AMBITI = {'materiale': ['Q214609'], 'tecnica': ['Q2695280'], 'oggetto': ['Q16686448', 'Q4502142']}
+SENZA_SOGLIA = {'Q6256': 'stato', 'Q3624078': 'stato', 'Q3024240': 'stato storico', 'Q5107': 'continente'}
+
+
+def sparql(q, chiave=None):
+    if chiave:
+        f = CACHE / f'{chiave}.json'
+        if f.exists():
+            return json.load(open(f))
+    for t in range(4):
+        r = subprocess.run(['curl', '-sS', '-m', '200', '-G', 'https://query.wikidata.org/sparql', '--data-urlencode', f'query={q}',
+                            '-H', 'Accept: text/csv', '-H', f'User-Agent: {UA}'], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout and not r.stdout.lstrip().startswith('<'):
+            righe = list(csv.DictReader(io.StringIO(r.stdout)))
+            # una risposta troncata lascia l'ultima riga a metà: si riprova invece di salvarla
+            if righe and (None in righe[-1].values() or not all(v.startswith('http://www.wikidata.org/entity/')
+                                                                 for k, v in righe[-1].items() if k in ('i', 'p') and v)):
+                time.sleep(10 * (t + 1)); continue
+            if chiave:
+                CACHE.mkdir(exist_ok=True)
+                json.dump(righe, open(CACHE / f'{chiave}.json', 'w'))
+            return righe
+        time.sleep(10 * (t + 1))
+    raise RuntimeError((r.stdout or '')[:300] + r.stderr[:300])
+
+
+def qid(u):
+    return u.rsplit('/', 1)[-1]
+
+
+def etichette(ids, prefisso, gentilizi=False):
+    """Etichette e alias, nelle lingue di LINGUE, per blocchi di voci. Per i luoghi anche i gentilizi (P1549:
+    «Japanese», «giapponese», «日本の»…), perché le fonti scrivono spesso la cultura e non il paese."""
+    out = {q: {} for q in ids}
+    nomi = {q: {} for q in ids}
+    filtro = ','.join(f'"{l}"' for l in LINGUE)
+    gent = ' UNION { ?p wdt:P1549 ?t BIND("g" AS ?k) }' if gentilizi else ''
+    lavori = [(f'''SELECT ?p ?t ?l ?k WHERE {{ VALUES ?p {{ {' '.join('wd:' + q for q in ids[i:i + 250])} }}
+              {{ ?p rdfs:label ?t BIND("n" AS ?k) }} UNION {{ ?p skos:altLabel ?t BIND("a" AS ?k) }}{gent}
+              BIND(LANG(?t) AS ?l) FILTER(?l IN ({filtro})) }}''',
+               f'{prefisso}2_etichette_{i}') for i in range(0, len(ids), 250)]
+    for righe in in_parallelo(lavori):
+        for r in righe:
+            q = qid(r['p'])
+            if r['k'] == 'n':
+                nomi[q][r['l']] = r['t']
+            e = out[q].setdefault(r['l'], [])
+            if r['t'] not in e:
+                e.append(r['t'])
+    for q in ids:  # l'etichetta principale per prima, in ogni lingua
+        for l, n in nomi[q].items():
+            out[q][l].remove(n); out[q][l].insert(0, n)
+    return out, nomi
+
+
+def in_parallelo(lavori):
+    with ThreadPoolExecutor(PARALLELE) as ex:
+        return list(ex.map(lambda qk: sparql(*qk), lavori))
+
+
+def concetti():
+    base = {}
+    for r in sparql('SELECT ?i ?a ?s WHERE { ?i wdt:P1014 ?a ; wikibase:sitelinks ?s }', 'aat_base'):
+        base.setdefault(qid(r['i']), {'qid': qid(r['i']), 'aat': r['a'], 'sitelinks': int(r['s']), 'ambiti': []})
+    ids = sorted(base)
+    radici = {q: a for a, qs in AMBITI.items() for q in qs}
+    vr = ' '.join('wd:' + q for q in radici)
+    lavori = [(f"SELECT DISTINCT ?i ?r WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in ids[i:i + 300])} }} VALUES ?r {{ {vr} }} ?i wdt:P279* ?r }}",
+               f'aat_ambiti_{i}') for i in range(0, len(ids), 300)]
+    for r in (r for righe in in_parallelo(lavori) for r in righe):
+            a = radici[qid(r['r'])]
+            c = base[qid(r['i'])]
+            if a not in c['ambiti']:
+                c['ambiti'].append(a)
+    et, nomi = etichette(ids, 'aat')
+    for q in ids:
+        base[q]['etichette'], base[q]['nomi'] = et[q], nomi[q]
+    tieni = [base[q] for q in ids if base[q]['ambiti'] and base[q]['etichette']]
+    json.dump({'fonte': 'Wikidata (CC0), ponte verso Getty AAT (P1014)', 'ambiti': AMBITI, 'lingue': LINGUE, 'concetti': tieni},
+              gzip.open(DATI / 'concetti_aat.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(len(ids), 'voci con AAT;', len(tieni), 'con un ambito (materiale, tecnica, oggetto)')
+
+
+def luoghi():
+    base = {}
+    def aggiungi(r, classe=None):
+        q = qid(r['i'])
+        l = base.setdefault(q, {'qid': q, 'tgn': r.get('t') or None, 'sitelinks': int(r['s']), 'classi': []})
+        if r.get('c'):
+            try:
+                lon, lat = r['c'].removeprefix('Point(').rstrip(')').split()
+                l['lat'], l['lon'] = round(float(lat), 4), round(float(lon), 4)
+            except ValueError:
+                pass
+        if r.get('p'):
+            l['paese'] = qid(r['p'])
+        if classe and classe not in l['classi']:
+            l['classi'].append(classe)
+    for r in sparql(f'''SELECT ?i ?t ?s (SAMPLE(?c0) AS ?c) (SAMPLE(?p0) AS ?p) WHERE {{ ?i wdt:P1667 ?t ; wikibase:sitelinks ?s .
+            FILTER(?s >= {SOGLIA_LUOGHI}) OPTIONAL {{ ?i wdt:P625 ?c0 }} OPTIONAL {{ ?i wdt:P17 ?p0 }} }} GROUP BY ?i ?t ?s''', 'tgn_base'):
+        aggiungi(r)
+    for cl, nome in SENZA_SOGLIA.items():
+        for r in sparql(f'''SELECT ?i ?s (SAMPLE(?c0) AS ?c) WHERE {{ ?i wdt:P31 wd:{cl} ; wikibase:sitelinks ?s .
+                OPTIONAL {{ ?i wdt:P625 ?c0 }} }} GROUP BY ?i ?s''', f'luoghi_{cl}'):
+            aggiungi(r, nome)
+    ids = sorted(base)
+    et, nomi = etichette(ids, 'luoghi', gentilizi=True)
+    for q in ids:
+        base[q]['etichette'], base[q]['nomi'] = et[q], nomi[q]
+    tieni = [base[q] for q in ids if base[q]['etichette']]
+    json.dump({'fonte': 'Wikidata (CC0), con identificativi Getty TGN (P1667)', 'soglia_sitelinks': SOGLIA_LUOGHI,
+               'senza_soglia': SENZA_SOGLIA, 'lingue': LINGUE, 'luoghi': tieni},
+              gzip.open(DATI / 'luoghi_wikidata.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(len(tieni), 'luoghi')
+
+
+if __name__ == '__main__':
+    for cosa in sys.argv[1:] or ['concetti', 'luoghi']:
+        {'concetti': concetti, 'luoghi': luoghi}[cosa]()

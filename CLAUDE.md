@@ -42,8 +42,9 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 
 ## Vincoli pratici
 
-- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py`.
+- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py`.
   Base: `python3 -m armoni.asserzioni blu lacca`. Esportazione Linked Art: `python3 -m armoni.linkedart`.
+  Vocabolari di luoghi e concetti (Wikidata, ponte verso Getty TGN e AAT): `python3 -m armoni.scarica_vocabolari`.
 - **Commit e storia:** si fanno come «Daniele Miradoli» con l'indirizzo `danielemiradoli@users.noreply.github.com`,
   mai con un indirizzo personale. Niente force push, niente riscrittura della storia.
 - **Pubblicazione:** il sito pubblico (ramo `online`) si aggiorna solo quando Daniele dice «pubblica».
