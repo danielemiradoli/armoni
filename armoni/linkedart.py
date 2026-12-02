@@ -50,6 +50,8 @@ def rif(ent, entita):
     tipo = M.tipo_entita(ent)
     e = entita.get(ent, {})
     r = {'id': uri(ent), 'type': M.ENTITA[tipo]['la'], '_label': e.get('nome') or ent.split(':', 1)[1]}
+    if (e.get('dati') or {}).get('aat'):  # materiali e tecniche: l'identificativo è quello di Getty AAT
+        r['id'] = AAT + e['dati']['aat']
     if e.get('qid') and tipo != 'periodo':
         r['equivalent'] = [{'id': 'http://www.wikidata.org/entity/' + e['qid'], 'type': r['type']}]
     return r

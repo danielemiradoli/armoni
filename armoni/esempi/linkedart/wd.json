@@ -49,6 +49,19 @@
       ]
     }
   ],
+  "made_of": [
+    {
+      "id": "http://vocab.getty.edu/aat/300235507",
+      "type": "Material",
+      "_label": "ceramica",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q45621",
+          "type": "Material"
+        }
+      ]
+    }
+  ],
   "produced_by": {
     "type": "Production",
     "took_place_at": [
@@ -86,7 +99,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "wd: CC0 (Wikidata)",
+      "content": "ceramic: CC0 (Wikidata); collection: CC0 (Wikidata); wd: CC0 (Wikidata)",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

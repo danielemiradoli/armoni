@@ -120,6 +120,8 @@ def costruisci(nome):
             rec['_dichiarati'] = {k: s[k] for k in ('periodo', 'dinastia', 'artefice') if s.get(k)}
             # il custode come lo dichiara la fonte (un'istituzione, in qualunque lingua): distinto dalla «sede»,
             # che è il punto sulla mappa scelto per la vista
+            # la materia come la dichiara la fonte; i concetti, se il lettore ha una tabella di corrispondenza
+            rec['_materia'] = (s.get('materia') or s.get('tecnica') or '', s.get('materiali'))
             rec['_custode'] = (s['custode'] if 'custode' in s else s.get('sede'), s.get('custode_qid'))
             # periodi dichiarati dal catalogo e riconosciuti nel vocabolario comune (armoni/periodi.py): solo i QID
             rec['periodi'] = list(dict.fromkeys(q for k in ('periodo', 'dinastia') for _, q, _ in PER.riconosci(s.get(k, ''), ini, fin) if q))

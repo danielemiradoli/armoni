@@ -25,7 +25,8 @@ ENTITA = {
     'periodo':  dict(crm='E4 Period', la='Period'),
     'gruppo':   dict(crm='E74 Group', la='Group'),          # istituzioni, botteghe, manifatture
     'persona':  dict(crm='E21 Person', la='Person'),        # artefici (dal motore delle identità)
-    'tipo':     dict(crm='E55 Type', la='Type'),            # tipi, materiali, tecniche (Getty AAT)
+    'tipo':     dict(crm='E55 Type', la='Type'),            # tipi e tecniche (Getty AAT)
+    'materiale': dict(crm='E57 Material', la='Material'),   # materiali (Getty AAT)
     'filo':     dict(crm='E78 Curated Holding', la='Set'),  # un filo è un insieme curato di pezzi
     'fonte':    dict(crm='E73 Information Object', la='DigitalObject'),   # il catalogo da cui viene il dato
     'autorita': dict(crm='E73 Information Object', la='LinguisticObject'),  # chi ha definito un concetto (PeriodO)
@@ -52,6 +53,12 @@ RELAZIONI = {
         crm='P108i → E12 → P14 carried out by → E39 Actor', la='produced_by.carried_out_by',
         soggetto='oggetto', oggetto=('persona', 'gruppo'), valore=True, dichiarazione=AAT + '300435436',  # Production Statement
         descrizione='chi ha fatto il pezzo (persona, bottega, manifattura)'),
+    'materiale': dict(
+        crm='P45 consists of → E57 Material', la='made_of', soggetto='oggetto', oggetto=('materiale',),
+        descrizione='di che cosa è fatto il pezzo'),
+    'produzione.tecnica': dict(
+        crm='P108i → E12 → P32 used general technique → E55 Type', la='produced_by.technique',
+        soggetto='oggetto', oggetto=('tipo',), descrizione='con quale tecnica è stato fatto'),
     'custode': dict(
         crm='P50 has current keeper → E39 Actor', la='current_custodian',
         soggetto='oggetto', oggetto=('gruppo',), descrizione='l\'istituzione che oggi conserva il pezzo'),

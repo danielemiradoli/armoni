@@ -37,6 +37,30 @@
       "_label": "Cleveland Museum of Art"
     }
   ],
+  "made_of": [
+    {
+      "id": "http://vocab.getty.edu/aat/300010662",
+      "type": "Material",
+      "_label": "porcellana",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q130693",
+          "type": "Material"
+        }
+      ]
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300221155",
+      "type": "Material",
+      "_label": "cobalto",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q740",
+          "type": "Material"
+        }
+      ]
+    }
+  ],
   "produced_by": {
     "type": "Production",
     "took_place_at": [
@@ -116,7 +140,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "cma: CC0; jingdezhen: CC0",
+      "content": "cma: CC0; cobalt: CC0; decoration: CC0; jingdezhen: CC0; porcelain: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

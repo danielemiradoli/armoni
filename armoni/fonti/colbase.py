@@ -3,6 +3,7 @@
 Forno e paese stanno nei contributori; epoca e secolo nel campo temporale. Le date si leggono così:
 anni espliciti > un solo anno dichiarato > secolo (con metà) > epoca; secolo ed epoca si intersecano se si sovrappongono.
 """
+from .corrispondenze import concetti
 import csv, json, re
 
 from .. import ATLANTE, GREZZI
@@ -81,6 +82,7 @@ def schede(ctx):
         s = sede(c.get('provider', ''))
         yield dict(campi=campi, id=c['id'], fonte='colbase', titolo=c.get('titleEn') or c.get('title', ''), cultura=contrib[:160],
                    data_testo=' / '.join(x for x in c.get('temporal', []) if x) + (f' ({prec})' if prec else ''),
+                   materia=it.get('cobas-12-s') or None, materiali=concetti('colbase_materiali', it.get('cobas-12-s')),
                    inizio=ini, fine=fin, tecnica=(c.get('title', '') + ' · ' + it.get('cobas-12-s', '')).strip(' ·'),
                    url=c.get('linkUrl', ''), licenza='CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)', wikidata='',
                    centro=contrib + ' | ' + titolo, paese=contrib,

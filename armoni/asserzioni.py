@@ -16,6 +16,7 @@ from . import filo as F
 from . import periodi as PER
 from . import modello as M
 from . import luoghi as L
+from . import vocabolari as V
 import csv
 from functools import lru_cache
 
@@ -92,6 +93,23 @@ def asserzioni_pezzo(o, nome_filo):
                   valore=parte, prova=parte)
     if dich.get('artefice'):
         D('produzione.artefice', 'dichiarato', 'campo «artefice» del catalogo, riportato com\'è', valore=dich['artefice'][:300])
+    # materiali e tecniche: con la tabella di corrispondenza del lettore, se c'è; altrimenti riconosciuti nel testo
+    # in cui la fonte dichiara materia e tecnica, solo fra i concetti AAT di quegli ambiti (vocabolari.py)
+    materia, tabella = o.get('_materia') or ('', None)
+    if tabella is not None:
+        for q in tabella:
+            D('materiale', 'dichiarato', f'materiale del vocabolario della fonte («{materia}»), con la tabella di '
+              'corrispondenza del lettore (armoni/fonti/corrispondenze)', oggetto='materiale:' + q, prova=materia[:200])
+    elif materia:
+        visti = set()
+        for f, q, _ in V.trova(materia, 'concetto'):
+            amb = set(V.vocabolario('concetto')[0][q]['ambiti']) if q else set()
+            if not q or q in visti or not amb & {'materiale', 'tecnica'}:
+                continue
+            visti.add(q)
+            rel, ent = ('materiale', 'materiale:') if 'materiale' in amb else ('produzione.tecnica', 'tipo:')
+            D(rel, 'dichiarato', f'«{f}» scritto nel campo materia e tecnica del catalogo, riconosciuto fra i concetti '
+              'Getty AAT', oggetto=ent + q, prova=materia[:200])
     if o.get('tipo'):
         D('classificato_come', 'dedotto', 'tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)',
           valore=o['tipo'], prova=o.get('tipo_parola'))
@@ -164,7 +182,11 @@ def costruisci(fili):
         for p in problemi(a):
             errori[p] += 1
     tutte += d
-    voci = __import__('armoni.vocabolari', fromlist=['x']).vocabolario('luogo')[0]
+    concetti = V.vocabolario('concetto')[0]
+    for e in {a['oggetto'] for a in tutte if (a.get('oggetto') or '').startswith(('materiale:', 'tipo:Q'))} - set(ent):
+        tipo, q = e.split(':', 1)
+        ent[e] = (tipo, V.etichetta('concetto', q, ('it', 'en')), q, {'aat': concetti[q]['aat']})
+    voci = V.vocabolario('luogo')[0]
     for e in {a['oggetto'] for a in tutte if (a.get('oggetto') or '').startswith('luogo:')} - set(ent):
         q = e[6:]
         v = voci.get(q.split(':')[-1], {})

@@ -10,6 +10,7 @@ Generalizza il metodo dei periodi (periodi.py) ai vocabolari scaricati da scaric
   lingua e non un semplice alias («China»: la Cina, non Taiwan); altrimenti la base non sceglie e lo dice ('ambiguo').
   oppure quello che porta il nome in almeno il doppio delle lingue («中国»). L'ordine conta: l'etichetta principale da
   sola sbaglia con i falsi amici fra lingue («tin» è il peltro in olandese);
+- per i concetti, una parola sola vale solo come nome principale, non come alias («are» non è la meditazione);
 - le parole unite da trattino sono un'unità («tin-glazed»), e le etichette latine di due lettere (codici come BY) non contano.
 
 Nessuna regola nomina una fonte. Quello che non si riconosce non viene inventato: resta testo.
@@ -126,7 +127,14 @@ def trova(testo, tipo, ambito=None):
         for i in range(len(parole) - L + 1):
             f = ' '.join(parole[i:i + L])
             if f in idx and libero(off + i, off + i + L):
-                q, m = scegli(tipo, idx[f], ambito, f)
+                cand = idx[f]
+                # per i concetti una parola sola vale solo se è il nome principale in qualche lingua, non un alias:
+                # su Wikidata «are» è un alias di «meditazione», «ground» del suolo, «fly» della cerniera lampo
+                if tipo == 'concetto' and ' ' not in f:  # parole vere: «mother-of-pearl» ne ha tre
+                    cand = cand & vocabolario(tipo)[2].get(f, set())
+                    if not cand:
+                        continue
+                q, m = scegli(tipo, cand, ambito, f)
                 if q or m == 'ambiguo':
                     presi.append((off + i, off + i + L)); out.append((f, q, m))
     return out

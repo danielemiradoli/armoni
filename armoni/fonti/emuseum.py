@@ -4,6 +4,7 @@ Si tengono solo le schede con licenza KOGL tipo 1 (riuso con attribuzione). Le f
 pellicole ritraggono i pezzi, non sono pezzi: escluse. Nazione ed epoca stanno nel campo 국적/시대 («한국 - 조선»);
 la scheda nomina l'epoca, non gli anni: gli intervalli sono quelli convenzionali dei manuali, dichiarati come tali.
 """
+from .corrispondenze import concetti
 import json, re
 from collections import Counter
 
@@ -52,4 +53,5 @@ def schede(ctx):
                    origine=NAZIONI.get(naz.strip()) or NAZIONI.get(epoca.strip()), incerto=False,
                    sede='National Museum of Korea' if museo == '국립중앙박물관' else 'Korea',
                    mercato=None, export_senza_meta=False, nota_data=nota, extra={'museo': museo}, custode=museo or None,  # senza museo dichiarato, nessun custode: non lo si inventa
+                   materia=c.get('재질') or None, materiali=concetti('emuseum_materiali', c.get('재질')),
                    periodo=epoca.strip(), artefice=c.get('작가', ''))

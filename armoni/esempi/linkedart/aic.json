@@ -37,6 +37,41 @@
       "_label": "Art Institute of Chicago"
     }
   ],
+  "made_of": [
+    {
+      "id": "http://vocab.getty.edu/aat/300264831",
+      "type": "Material",
+      "_label": "foglia oro",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q929186",
+          "type": "Material"
+        }
+      ]
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300011914",
+      "type": "Material",
+      "_label": "legno",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q287",
+          "type": "Material"
+        }
+      ]
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300014916",
+      "type": "Material",
+      "_label": "lacca",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q11236878",
+          "type": "Material"
+        }
+      ]
+    }
+  ],
   "produced_by": {
     "type": "Production",
     "took_place_at": [
@@ -68,7 +103,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "aic: metadati CC0; japan: metadati CC0",
+      "content": "aic: metadati CC0; gold leaf: metadati CC0; japan: metadati CC0; lacquer: metadati CC0; wood: metadati CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

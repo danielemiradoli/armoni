@@ -36,6 +36,19 @@
       "_label": "Metropolitan Museum of Art"
     }
   ],
+  "made_of": [
+    {
+      "id": "http://vocab.getty.edu/aat/300140803",
+      "type": "Material",
+      "_label": "terracotta",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q1377111",
+          "type": "Material"
+        }
+      ]
+    }
+  ],
   "produced_by": {
     "type": "Production",
     "took_place_at": [
@@ -73,7 +86,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "dutch: CC0; met: CC0",
+      "content": "dutch: CC0; earthenware: CC0; met: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",
