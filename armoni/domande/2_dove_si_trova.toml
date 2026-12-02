@@ -1,6 +1,6 @@
 id = "dove_si_trova"
 nome = "Dove si trova"
-frase = "Dove si trovano oggi i pezzi di {che_cosa} fatti in {dove}, fra il {da} e il {a}?"
+frase = "Dove si trovano oggi i pezzi[ di {che_cosa}][ fatti in {dove}][, fra il {da} e il {a}]?"
 risposta = "custodi"
 orienta = "Elenca le istituzioni che conservano i pezzi e quanti ne conserva ciascuna. Dice che cosa hanno le collezioni, non quanto si produceva."
 

@@ -1,6 +1,6 @@
 id = "confronta_nel_tempo"
 nome = "Confronta nel tempo"
-frase = "Confronta i pezzi di {che_cosa} fatti in {dove_a} e in {dove_b}, fra il {da} e il {a}"
+frase = "Confronta i pezzi[ di {che_cosa}] fatti in {dove_a} e in {dove_b}, fra il {da} e il {a}"
 risposta = "serie_temporale"
 orienta = "Conta, quarto di secolo per quarto di secolo, i pezzi che le fonti datano in due luoghi. Mostra anche quanti pezzi hanno date troppo larghe per entrare nel confronto, e dove le fonti non dicono nulla."
 

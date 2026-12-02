@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArMoni · Fai una domanda (prototipo)</title>
+<link href="../lib/fonts.css" rel="stylesheet">
+<style>
+/* Lo stesso piatto dell'atlante: bianco porcellana, blu cobalto, rosso di ferro solo per ciò che è scelto. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfbf9,#0b1430);--panel:light-dark(#ffffff,#101b3d);--ink:light-dark(#121a33,#eef0f6);
+ --mute:light-dark(#5a6382,#a7b0cc);--co:light-dark(#1f3c96,#8fa9ff);--co2:light-dark(#1f3c9622,#8fa9ff2e);
+ --line:light-dark(#dde1ec,#22305e);--fe:light-dark(#b23a22,#ff8a6b);--fe2:light-dark(#b23a2218,#ff8a6b26);
+ --cel:light-dark(#2b7660,#79c9b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:22px}h2{font-size:26px;margin-bottom:6px}h3{font-size:18px;margin:18px 0 6px}
+a{color:var(--co)}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--co)}button[aria-pressed=true]{background:var(--co);color:var(--bg);border-color:var(--co)}
+:focus-visible{outline:2px solid var(--fe);outline-offset:2px}
+header{display:flex;gap:14px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header .sp{flex:1}.sub{color:var(--mute);font-size:14px}
+main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
+section{margin:0 0 34px}
+.orienta{color:var(--mute);max-width:68ch;margin:4px 0 14px}
+.tipi{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.partenze{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+.partenza{text-align:left;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:0}
+.partenza .t{display:block;font-family:Newsreader,serif;font-size:17px;line-height:1.25}
+.partenza .r{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.frase{font-family:Newsreader,Georgia,serif;font-size:clamp(20px,2.4vw,26px);line-height:2.1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
+.casella{position:relative;display:inline-block;vertical-align:baseline}
+.casella input{font:inherit;font-size:.86em;border:0;border-bottom:2px solid var(--co);background:transparent;padding:0 4px;width:11ch}
+.casella.anno input{width:5.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.casella.piena input{color:var(--co)}
+.casella.vuota input{border-bottom-style:dashed;border-bottom-color:var(--mute)}
+.menu{position:absolute;z-index:5;left:0;top:100%;min-width:260px;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;font:14px/1.4 "Instrument Sans",sans-serif;padding:4px;margin:0;list-style:none}
+.menu li{padding:7px 9px;border-radius:5px;cursor:pointer;display:flex;gap:8px;justify-content:space-between}
+.menu li[aria-selected=true],.menu li:hover{background:var(--co2)}
+.menu .n{color:var(--mute);font-variant-numeric:tabular-nums}
+.conta{margin-top:10px;font-size:14px;color:var(--mute)}
+.conta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lettura{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{display:inline-flex;gap:8px;align-items:center;padding:5px 6px 5px 10px;border-radius:6px;background:var(--co2);color:var(--co);font-size:14px}
+.chip small{color:var(--mute)}
+.chip button{min-height:28px;padding:0 8px;border:0;background:transparent;color:inherit}
+.avviso{border-left:3px solid var(--fe);background:var(--fe2);padding:10px 14px;margin:10px 0;border-radius:0 6px 6px 0;max-width:74ch}
+.strato{border-top:1px solid var(--line);padding-top:16px;margin-top:22px}
+.numeri{display:flex;flex-wrap:wrap;gap:12px 28px;margin:8px 0 12px}
+.numeri div{font-size:13px;color:var(--mute)}.numeri b{display:block;font-family:Newsreader,serif;font-size:30px;color:var(--co);font-weight:600;line-height:1.1}
+svg text{fill:var(--mute);font:12px "Instrument Sans",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.barra{height:8px;background:var(--co);border-radius:2px;display:block}
+.prove{list-style:none;padding:0;margin:8px 0}
+.prove li{padding:9px 0;border-bottom:1px solid var(--line)}
+.prove .tt{font-family:Newsreader,serif;font-size:16px}
+.prove .meta{font-size:13px;color:var(--mute)}
+.grado{font-size:11.5px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);margin-left:4px}
+.vicini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vicini button{min-height:32px;padding:3px 10px;font-size:14px}
+.metodo{font-size:14px;color:var(--mute);max-width:74ch}
+.legenda{display:flex;gap:16px;font-size:13px;color:var(--mute)}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>ArMoni · Fai una domanda</h1><span class="sub">prototipo</span><span class="sp"></span>
+ <a href="../">Torna all'atlante</a>
+</header>
+<main>
+ <section id="inizio">
+  <h2>Che cosa vuoi capire?</h2>
+  <p class="orienta">Scegli che tipo di domanda vuoi porre, poi completala. ArMoni risponde solo con ciò che le fonti dichiarano o che deduce con regole scritte, e dice sempre dove le fonti tacciono.</p>
+  <div class="tipi" id="tipi" role="group" aria-label="Tipo di domanda"></div>
+ </section>
+
+ <section id="costruttore" hidden>
+  <p class="orienta" id="orienta"></p>
+  <div class="frase" id="frase"></div>
+  <p class="conta" id="conta" aria-live="polite"></p>
+  <h3>Come l'ha capita ArMoni</h3>
+  <p class="orienta" style="margin:0">Ogni concetto è quello di un vocabolario internazionale; lo puoi togliere.</p>
+  <div class="lettura" id="lettura"></div>
+  <div id="avvisi"></div>
+  <div id="vicini"></div>
+ </section>
+
+ <section id="risposta" hidden></section>
+
+ <section id="bussola">
+  <h3>Da dove partire</h3>
+  <p class="orienta">Domande che i dati permettono di porre bene, scelte da ArMoni con le regole scritte sotto ciascuna: dove c'è molta materia, dove le fonti non concordano, dove tacciono.</p>
+  <div class="partenze" id="partenze"></div>
+ </section>
+</main>
+<script src="domanda.js"></script>
+</body>
+</html>
