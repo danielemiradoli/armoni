@@ -41,10 +41,23 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 7. **I dati dell'Atlante si rigenerano solo con la procedura completa** (`atlante/README.md`), mai a pezzi.
    Una rigenerazione parziale produce file che sembrano sani e hanno perso dei campi.
 
+8. **Il linguaggio è umano.** Vale per tutto ciò che legge una persona: i testi delle pagine, i messaggi a Daniele,
+   la documentazione. Si scrive come scriverebbe un buon docente che spiega a voce: frasi brevi, parole comuni,
+   numeri concreti al posto degli aggettivi. Il termine tecnico si usa solo quando serve, e la prima volta si spiega.
+   Si evitano gli schemi tipici dei testi prodotti dall'AI:
+   - le aperture e le chiusure di cortesia («Ecco…», «Ottima domanda», «Spero sia utile», «In sintesi…»);
+   - l'enfasi vuota («potente», «rivoluzionario», «fondamentale», «cruciale», «un viaggio», «svelare»);
+   - le formule fisse («non solo… ma anche», «è importante notare che», «in un mondo in cui», «vale la pena»);
+   - gli elenchi di tre aggettivi o di tre esempi messi per ritmo, le domande retoriche, le frasi a effetto in chiusura;
+   - il grassetto sparso e i titoli dove basta un paragrafo; trattini lunghi usati come pausa a ogni frase;
+   - gli anglicismi e i calchi dall'inglese, quando esiste la parola italiana.
+   Nelle pagine di ArMoni i testi di orientamento dicono che cosa l'utente vede e che cosa i numeri non dicono; non
+   promettono e non commentano. Prima di consegnare un testo lo si rilegge chiedendosi: una persona lo direbbe così?
+
 ## Vincoli pratici
 
 - **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py tests/test_luoghi.py tests/test_materiali.py tests/test_indice.py`
-  Indice del costruttore della domanda: `python3 -m armoni.indice` (dopo la base)..
+  Indice del costruttore della domanda: `python3 -m armoni.indice` (dopo la base).
   Base: `python3 -m armoni.asserzioni blu lacca`. Esportazione Linked Art: `python3 -m armoni.linkedart`.
   Vocabolari di luoghi e concetti (Wikidata, ponte verso Getty TGN e AAT): `python3 -m armoni.scarica_vocabolari`.
 - **Commit e storia:** si fanno come «Daniele Miradoli» con l'indirizzo `danielemiradoli@users.noreply.github.com`,
