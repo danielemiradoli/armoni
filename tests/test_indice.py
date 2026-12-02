@@ -8,6 +8,13 @@ CARTELLA = RADICE / 'atlante/web/domanda'
 CAT = json.load(open(CARTELLA / 'catalogo.json', encoding='utf-8'))
 C = CAT['concetti']
 per_id = {v['id']: v for v in C}
+_pac = {}
+
+
+def PAC(cartella, f):
+    if (cartella, f) not in _pac:
+        _pac[cartella, f] = json.load(open(CARTELLA / f'{cartella}/{f}.json', encoding='utf-8'))
+    return _pac[cartella, f]
 
 
 def test_ogni_tipo_di_domanda_e_coerente():
@@ -27,10 +34,9 @@ def test_ogni_tipo_di_domanda_e_coerente():
 def test_catalogo_e_temi_coerenti():
     for k, v in enumerate(C):
         assert all(0 <= j < len(C) for j in v['su'] + v['giu']), v['id']
-        righe = json.load(open(CARTELLA / f'temi/{k}.json', encoding='utf-8'))['pezzi']
+        righe = PAC('temi', v['f'])[str(k)]
         assert len(righe) == v['n'], v['id']
-        if k < 20:  # i file delle prove sono allineati ai pezzi
-            assert len(json.load(open(CARTELLA / f'prove/{k}.json', encoding='utf-8'))) == v['n']
+        assert len(PAC('prove', v['f'])[str(k)]) == v['n'], v['id']   # le prove sono allineate ai pezzi
 
 
 def test_un_tema_contiene_i_temi_piu_specifici():

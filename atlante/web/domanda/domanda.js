@@ -90,10 +90,13 @@ function vistaIniziale() {
 }
 
 // ---------- la pagina del tema ----------
-async function tema(i) {
-  if (!CACHE[i]) CACHE[i] = await fetch(`temi/${i}.json`).then(r => r.json());
-  return CACHE[i].pezzi;
+// i temi sono raccolti in pacchetti: si scarica solo il pacchetto del tema scelto
+async function pacchetto(cartella, f) {
+  const k = cartella + f;
+  if (!CACHE[k]) CACHE[k] = await fetch(`${cartella}/${f}.json`).then(r => r.json());
+  return CACHE[k];
 }
+const tema = async i => (await pacchetto('temi', C[i].f))[i];
 function conta(righe, col) {
   const c = new Map();
   for (const r of righe) for (const x of [].concat(r[col])) if (x !== null) c.set(x, (c.get(x) || 0) + 1);
@@ -274,8 +277,7 @@ const LENTE = {
       el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
   },
   async pezzi(i, righe) {
-    if (!CACHE['p' + i]) CACHE['p' + i] = await fetch(`prove/${i}.json`).then(r => r.json());
-    const prove = CACHE['p' + i], MOSTRA = 40;
+    const prove = (await pacchetto('prove', C[i].f))[i], MOSTRA = 40;
     const lista = el('ul', {class: 'prove'});
     const riga = k => {
       const r = righe[k], [titolo, url] = prove[k];

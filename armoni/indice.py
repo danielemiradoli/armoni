@@ -202,6 +202,7 @@ def bussola(ind):
 
 GENITORI = Path(__file__).parent / 'dati/concetti_genitori.json'
 CARTELLA = ATLANTE / 'web/domanda'
+PER_PACCHETTO = 8  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
 
 
 def genitori(c, voci_c, gen):
@@ -264,43 +265,41 @@ def scrivi():
                 discendenti(f, visti)
         return visti
     ids = sorted(con, key=lambda c: (-con[c]['n'], c))
-    num = {c: i for i, c in enumerate(ids)}
     per_tema = defaultdict(list)
     for j, p in enumerate(ind['pezzi']):
         for c in set(p[4]) | set(p[6]) | set(p[7]) | set(p[8]):
             per_tema[c].append(j)
-    if (CARTELLA / 'temi').exists():
-        shutil.rmtree(CARTELLA / 'temi')
-        shutil.rmtree(CARTELLA / 'prove', ignore_errors=True)
-    (CARTELLA / 'temi').mkdir(parents=True)
-    (CARTELLA / 'prove').mkdir()
-    catalogo = []
+    # prima si scelgono i temi che hanno pezzi, poi si numerano: la pagina usa la posizione nel catalogo
+    pezzi_di = {c: sorted(set(per_tema.get(c, [])).union(*(per_tema.get(d, []) for d in discendenti(c)))) for c in ids}
+    ids = [c for c in ids if pezzi_di[c]]
+    num = {c: i for i, c in enumerate(ids)}
+    for d in ('temi', 'prove'):
+        shutil.rmtree(CARTELLA / d, ignore_errors=True)
+        (CARTELLA / d).mkdir(parents=True)
+    n_pac = max(1, math.ceil(len(ids) / PER_PACCHETTO))
+    temi_pac, prove_pac, catalogo = defaultdict(dict), defaultdict(dict), []
     for c in ids:
-        js = sorted(set(per_tema.get(c, [])).union(*(per_tema.get(d, []) for d in discendenti(c))))
-        if not js:
-            continue
+        js, k = pezzi_di[c], num[c]
         righe = []
         for j in js:
             p = ind['pezzi'][j]
             d = p[3] or [None, None, 0]
-            righe.append([p[2], d[0], d[1], d[2], [num[x] for x in p[4]], p[5], [num[x] for x in p[6]],
-                          [num[x] for x in p[7] + p[8]], p[9], len(p[11])])
-        json.dump({'id': c, 'pezzi': righe}, open(CARTELLA / f'temi/{num[c]}.json', 'w', encoding='utf-8'), separators=(',', ':'))
-        json.dump([[ind['pezzi'][j][1], ind['pezzi'][j][10]] for j in js],
-                  open(CARTELLA / f'prove/{num[c]}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+            righe.append([p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
+                          [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11])])
+        temi_pac[k % n_pac][k] = righe
+        prove_pac[k % n_pac][k] = [[ind['pezzi'][j][1], ind['pezzi'][j][10]] for j in js]
         v = con[c]
-        voce = {'id': c, 'k': v['k'], 'e': v['e'], 'n': len(js), 'su': [num[p] for p in su.get(c, [])],
-                'giu': [num[f] for f in figli[c] if per_tema.get(f) or figli[f]]}
-        for k in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
-            if k in v:
-                voce[k] = v[k]
+        voce = {'id': c, 'k': v['k'], 'e': v['e'], 'n': len(js), 'f': k % n_pac,
+                'su': [num[p] for p in su.get(c, []) if p in num],
+                'giu': sorted((num[f] for f in figli[c] if f in num), key=lambda i: -len(pezzi_di[ids[i]]))}
+        for kk in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
+            if kk in v:
+                voce[kk] = v[kk]
         catalogo.append(voce)
-    presenti = {v['id'] for v in catalogo}
-    quanti = {v['id']: v['n'] for v in catalogo}
-    for v in catalogo:  # solo i rimandi a temi che hanno pezzi; i temi interni dal più ricco
-        v['su'] = [i for i in v['su'] if ids[i] in presenti]
-        v['giu'] = sorted((i for i in v['giu'] if ids[i] in presenti), key=lambda i: -quanti[ids[i]])
-    vic = {num[c]: [[num[b], n] for b, n in l] for c, l in ind['bussola']['vicini'].items()}
+    for pac in range(n_pac):
+        json.dump(temi_pac[pac], open(CARTELLA / f'temi/{pac}.json', 'w', encoding='utf-8'), separators=(',', ':'))
+        json.dump(prove_pac[pac], open(CARTELLA / f'prove/{pac}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    vic = {num[c]: [[num[b], n] for b, n in l if b in num] for c, l in ind['bussola']['vicini'].items() if c in num}
     partenze = []
     for x in ind['bussola']['partenze']:
         x = dict(x, valori={k: (num[v] if isinstance(v, str) else v) for k, v in x['valori'].items()})
@@ -313,7 +312,7 @@ def scrivi():
     temi = list((CARTELLA / 'temi').glob('*.json'))
     print(f'{len(catalogo)} temi ({len(catalogo) - len(ind["concetti"])} aggiunti dalla scala); catalogo '
           f'{(CARTELLA / "catalogo.json").stat().st_size // 1024} KB; file di tema: il più grande '
-          f'{max(f.stat().st_size for f in temi) // 1024} KB')
+          f'{max(f.stat().st_size for f in temi) // 1024} KB ({len(temi)} pacchetti)')
 
 
 if __name__ == '__main__':
