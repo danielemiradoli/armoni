@@ -30,3 +30,16 @@ def test_parole_sole_solo_come_nome_principale():
     assert not materiali('there are modern ones at the end')        # alias di meditazione, Didone, prove non distruttive
     assert 'pewter' in materiali('Pewter')
     assert 'nacre' in materiali('lacquer with mother-of-pearl inlay')  # tre parole unite da trattino: non è una parola sola
+
+
+def test_ogni_asserzione_porta_la_fonte_del_pezzo():
+    # errore visto il 2 dicembre: un ciclo sui luoghi riusava il nome della variabile della fonte, e le asserzioni
+    # risultavano «dette» da «dutch» o «korea»
+    from armoni.asserzioni import asserzioni_pezzo
+    o = dict(id='prova:1', fonte='prova', licenza='CC0', criterio='regola di prova', grado='documentato',
+             cultura='Japan (Arita), Edo period', inizio=1660, fine=1680, origine=None, origine_dedotta=None,
+             data_testo='1660–80', _custode=('Museo di prova', None), mercato=None, _dichiarati={},
+             _materia=('Porcelain painted in cobalt blue with gold', None), tipo=None, periodi=[])
+    a = asserzioni_pezzo(o, 'blu')
+    assert {x['relazione'] for x in a} >= {'produzione.luogo', 'materiale'}
+    assert {x['fonte'] for x in a} == {'prova'}

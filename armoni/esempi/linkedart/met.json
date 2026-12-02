@@ -86,7 +86,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "dutch: CC0; earthenware: CC0; met: CC0",
+      "content": "met: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

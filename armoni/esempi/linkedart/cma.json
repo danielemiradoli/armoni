@@ -140,7 +140,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "cma: CC0; cobalt: CC0; decoration: CC0; jingdezhen: CC0; porcelain: CC0",
+      "content": "cma: CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

@@ -49,13 +49,13 @@ DATA_DEDOTTA = re.compile(r'\((?:epoca \(Wikidata\)|secolo|secolo ∩ epoca)\)$'
 
 
 def asserzioni_pezzo(o, nome_filo):
-    s, f, lic = 'oggetto:' + o['id'], o['fonte'], o['licenza']
+    s, fonte, lic = 'oggetto:' + o['id'], o['fonte'], o['licenza']
     dich = o.get('_dichiarati', {})
-    a = [dict(soggetto=s, relazione='membro_di', oggetto='filo:' + nome_filo, fonte=f, metodo=o['criterio'],
+    a = [dict(soggetto=s, relazione='membro_di', oggetto='filo:' + nome_filo, fonte=fonte, metodo=o['criterio'],
               grado=o['grado'], dominio='atlante/appartenenza', licenza=lic,
               prova=(re.search(r'«(.+?)»', o['criterio']) or [None, None])[1])]
     D = lambda rel, grado, metodo, oggetto=None, valore=None, prova=None: a.append(dict(
-        soggetto=s, relazione=rel, oggetto=oggetto, valore=valore, fonte=f, metodo=metodo, grado=grado,
+        soggetto=s, relazione=rel, oggetto=oggetto, valore=valore, fonte=fonte, metodo=metodo, grado=grado,
         dominio='nucleo/dichiarazione', licenza=lic, prova=prova))
     # il luogo di produzione è un territorio, compatibile con le date (armoni/luoghi.py)
     trovati = [(f, q, m) for f, q, m in L.luoghi_di_produzione(o.get('cultura') or '', o['inizio'], o['fine']) if q]

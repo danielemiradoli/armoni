@@ -103,7 +103,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "aic: metadati CC0; gold leaf: metadati CC0; japan: metadati CC0; lacquer: metadati CC0; wood: metadati CC0",
+      "content": "aic: metadati CC0",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

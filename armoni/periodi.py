@@ -22,6 +22,9 @@ TOLLERANZA = 50
 
 GENERICHE = (r'\b(?:period[oe]?|periods|dynast(?:y|ies)|dinastia|dynastie|dinast[ií]a|era|epoch|epoca|[ée]poque|p[ée]riode|reign|regno|'
              r'empire|impero|kingdom|regno|state|age|times?|the|of|di|del|della|la|le|il)\b|時代|时代|時期|王朝|朝$|시대|왕조|시기')
+# le parole che fanno di un nome un'espressione di periodo («Edo period», «江戸時代», «조선 시대»): usate anche da luoghi.py
+GENERICHE_PERIODO = (r'(?:period[oe]?|periods|dynast(?:y|ies)|dinastia|dynastie|dinast[ií]a|era|epoch|epoca|[ée]poque|'
+                     r'p[ée]riode|reign|regno)\b|時代|时代|時期|王朝|朝|시대|왕조|시기')
 # non sono periodi: secoli, anni, «sconosciuto»; una parte che contiene solo questo non è una dichiarazione di periodo
 NON_PERIODO = (r'\b(?:\d*\s*(?:st|nd|rd|th)|\d+|centur(?:y|ies)|secol[oi]|si[èe]cles?|mark|and|e|et|und|y|ca|circa|ca\.?|after|before|dopo|prima)\b|'
                r'世紀|世纪|年間|年|세기|년|이후|이전|미상|未詳|不明|unknown|ignoto|sconosciut[oa]')

@@ -113,7 +113,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "emuseum: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr); 조선: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr)",
+      "content": "emuseum: KOGL tipo 1 — fonte: 천안박물관, eMuseum (emuseum.go.kr)",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",

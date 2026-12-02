@@ -12,8 +12,8 @@ Regole, uguali per ogni fonte:
 4. se un territorio omonimo non c'è, il luogo è il territorio dello stato di oggi, detto così («Giappone (territorio
    attuale)»), come scrivono molti musei: un'area geografica con i confini di oggi, non un'attribuzione a uno stato;
 5. se le date mancano, uno stato non si può verificare: vale il territorio;
-6. un nome dentro un'espressione di periodo («Edo period») è l'epoca, non il luogo; da solo resta un luogo («China»,
-   anche se su Wikidata è un alias della dinastia Ming);
+6. un nome seguito da una parola di periodo («Edo period», «江戸時代») è l'epoca, non il luogo; altrimenti resta un
+   luogo («China», «Japan (Arita)», anche se su Wikidata sono alias della dinastia Ming o dello shogunato);
 7. per tutto il resto valgono le regole di vocabolari.scegli; la sostituzione riguarda il concetto che ha vinto,
    non gli sconfitti («French» non diventa un territorio d'oltremare perché la Francia è anacronistica).
 """
@@ -24,6 +24,7 @@ from . import vocabolari as V
 from . import periodi as PER
 
 STATI = {'stato', 'stato storico'}
+QUALIF_O_SPAZIO = r'\s*'
 VICINO = 1500  # km
 
 
@@ -75,12 +76,11 @@ def luoghi_di_produzione(testo, inizio=None, fine=None):
     """[(frammento, luogo | None, motivo)]: i luoghi di produzione nominati in un testo, compatibili con le date."""
     _, idx, _, _ = V.vocabolario('luogo')
     out = []
-    # le parti del testo che la base riconosce come espressioni di periodo («Edo period (1615–1868)»)
-    epoche = [V.norma(p) for p, q, _ in PER.riconosci(testo, inizio, fine) if q]
+    n = V.norma(testo)
     for f, _, _ in V.trova(testo, 'luogo'):
-        # un nome dentro un'espressione di periodo più lunga di lui è l'epoca, non il luogo («Edo» in «Edo period»);
-        # da solo resta un luogo («China», anche se su Wikidata è un alias della dinastia Ming)
-        if any(re.search(rf'(?<!\w){re.escape(f)}(?!\w)', e) and e != f for e in epoche):
+        # un nome seguito da una parola di periodo («Edo period», «江戸時代», «조선 시대», «Ming dynasty») è l'epoca, non il
+        # luogo; altrimenti resta un luogo («Japan (Arita)», anche se per il 1660 «Japan» è un alias dello shogunato)
+        if re.search(rf'(?<!\w){re.escape(f)}\s*(?:{QUALIF_O_SPAZIO})?(?:{PER.GENERICHE_PERIODO})', n):
             continue
         cand = set(idx.get(f, ()))
         storici = {q for q in cand if 'stato storico' in classi(q)}

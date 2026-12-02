@@ -118,7 +118,7 @@
   "referred_to_by": [
     {
       "type": "LinguisticObject",
-      "content": "colbase: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム); kameyama: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
+      "content": "colbase: CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300435434",
