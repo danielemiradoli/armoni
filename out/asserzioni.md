@@ -2,7 +2,7 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15606 · asserzioni: 104136 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15606 · asserzioni: 104135 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
@@ -28,7 +28,7 @@ Entità: 15606 · asserzioni: 104136 · asserzioni fuori dall'accordo (comune.py
 | produzione.artefice | dichiarato | 2242 |
 | produzione.data | dedotto | 6460 |
 | produzione.data | dichiarato | 6021 |
-| produzione.luogo | dichiarato | 13621 |
+| produzione.luogo | dichiarato | 13620 |
 | produzione.luogo | dedotto | 475 |
 | produzione.periodo | dichiarato | 10731 |
 | produzione.tecnica | dichiarato | 339 |

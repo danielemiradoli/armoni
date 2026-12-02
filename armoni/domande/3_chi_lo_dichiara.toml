@@ -1,0 +1,25 @@
+id = "chi_lo_dichiara"
+nome = "Chi lo dichiara"
+frase = "Che cosa dichiarano le diverse fonti sui pezzi di {che_cosa} fatti in {dove} nel periodo {quando}?"
+risposta = "per_fonte"
+orienta = "Mette le fonti una accanto all'altra: quanti pezzi, come li datano, che cosa dichiarano e che cosa ArMoni ha dedotto. Dove le fonti non concordano, lo mostra."
+
+[[caselle]]
+id = "che_cosa"
+etichetta = "che cosa"
+concetti = ["materiale", "tecnica"]
+relazione = ["materiale", "produzione.tecnica"]
+facoltativa = true
+
+[[caselle]]
+id = "dove"
+etichetta = "dove"
+concetti = ["luogo"]
+relazione = ["produzione.luogo"]
+facoltativa = true
+
+[[caselle]]
+id = "quando"
+etichetta = "quale periodo"
+concetti = ["periodo"]
+relazione = ["produzione.periodo"]

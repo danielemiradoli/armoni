@@ -47,3 +47,7 @@ def test_luoghi_accanto_ai_periodi():
     assert [L.etichetta(q) for _, q, _ in L.luoghi_di_produzione('Japan (Arita), Edo period', 1660, 1680) if q] == \
         ['Giappone (territorio attuale)', 'Arita']
     assert [L.etichetta(q) for _, q, _ in L.luoghi_di_produzione('조선 시대 한국', 1600, 1700) if q] == ['Corea']
+
+
+def test_uno_stato_storico_non_e_un_luogo_neppure_dalla_riserva():
+    assert L.come_luogo('Q9903', 1500, 1600)[0] is None   # la dinastia Ming

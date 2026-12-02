@@ -1,0 +1,31 @@
+id = "dove_tacciono"
+nome = "Dove tacciono le fonti"
+frase = "Dove tacciono le fonti sui pezzi di {che_cosa} fatti in {dove}, fra il {da} e il {a}?"
+risposta = "silenzi"
+orienta = "Per ogni fonte, che cosa manca: date, date precise, luogo, materiale, destinazione. È il punto da cui partire per capire che cosa i dati non possono dire."
+
+[[caselle]]
+id = "che_cosa"
+etichetta = "che cosa"
+concetti = ["materiale", "tecnica"]
+relazione = ["materiale", "produzione.tecnica"]
+facoltativa = true
+
+[[caselle]]
+id = "dove"
+etichetta = "dove"
+concetti = ["luogo"]
+relazione = ["produzione.luogo"]
+facoltativa = true
+
+[[caselle]]
+id = "da"
+etichetta = "dall'anno"
+tipo = "anno"
+facoltativa = true
+
+[[caselle]]
+id = "a"
+etichetta = "all'anno"
+tipo = "anno"
+facoltativa = true

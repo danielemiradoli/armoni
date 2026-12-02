@@ -100,6 +100,8 @@ def luoghi_di_produzione(testo, inizio=None, fine=None):
 def come_luogo(q, inizio=None, fine=None):
     """(luogo, motivo | None): se q è uno stato che al tempo dell'oggetto non esisteva, o se le date mancano e non si
     può verificare, vale il territorio (omonimo, o quello attuale dello stato)."""
+    if 'stato storico' in classi(q):  # un'entità politica (la dinastia Ming), non un luogo
+        return None, 'entità politica (la tratta il vocabolario dei periodi), non luogo'
     if 'stato' not in classi(q) or not (fine is None or anacronistico(q, inizio, fine)):
         return q, None
     perche = 'date assenti' if fine is None else 'lo stato è posteriore o anteriore all\'oggetto'

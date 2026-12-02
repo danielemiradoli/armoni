@@ -67,7 +67,9 @@ def asserzioni_pezzo(o, nome_filo):
           prova=o['cultura'][:200] or None)
     if not trovati and (o['origine'] or o.get('origine_dedotta')):
         q, m = L.come_luogo(luogo_id(o['origine'] or o['origine_dedotta'])[6:], o['inizio'], o['fine'])
-        if o['origine']:
+        if q is None:
+            pass
+        elif o['origine']:
             D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo, riconosciuto con il gazzettiere del filo '
               '(transitorio)' + (f'; {m}' if m else ''), oggetto='luogo:' + q, prova=o['cultura'][:200] or None)
         else:
