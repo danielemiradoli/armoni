@@ -4,7 +4,10 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[1]
 FORME = {'serie_temporale', 'custodi', 'per_fonte', 'silenzi'}   # le forme che domanda.js sa disegnare
-IND = json.load(open(RADICE / 'atlante/web/domanda/indice.json', encoding='utf-8'))
+CARTELLA = RADICE / 'atlante/web/domanda'
+CAT = json.load(open(CARTELLA / 'catalogo.json', encoding='utf-8'))
+C = CAT['concetti']
+per_id = {v['id']: v for v in C}
 
 
 def test_ogni_tipo_di_domanda_e_coerente():
@@ -21,26 +24,38 @@ def test_ogni_tipo_di_domanda_e_coerente():
                 assert next(c for c in t['caselle'] if c['id'] == id).get('facoltativa'), (f.name, id)
 
 
-def test_indice_coerente():
-    con = IND['concetti']
-    for p in IND['pezzi']:
-        for col in (4, 6, 7, 8, 11):
-            assert all(c in con for c in p[col]), p[0]
-    assert {t['id'] for t in IND['tipi']} >= {x['tipo'] for x in IND['bussola']['partenze']}
-    assert all(v in con for x in IND['bussola']['partenze'] for v in x['valori'].values() if isinstance(v, str))
+def test_catalogo_e_temi_coerenti():
+    for k, v in enumerate(C):
+        assert all(0 <= j < len(C) for j in v['su'] + v['giu']), v['id']
+        righe = json.load(open(CARTELLA / f'temi/{k}.json', encoding='utf-8'))['pezzi']
+        assert len(righe) == v['n'], v['id']
+        if k < 20:  # i file delle prove sono allineati ai pezzi
+            assert len(json.load(open(CARTELLA / f'prove/{k}.json', encoding='utf-8'))) == v['n']
+
+
+def test_un_tema_contiene_i_temi_piu_specifici():
+    porcellana, ceramica = per_id['materiale:Q130693'], per_id['materiale:Q45621']
+    assert C.index(ceramica) in porcellana['su'] and ceramica['n'] >= porcellana['n']
+    cina = per_id['luogo:Q29520']
+    assert any(C[j]['e'][0] == 'Jingdezhen' for j in cina['giu'])
 
 
 def test_la_bussola_non_confronta_un_luogo_con_uno_che_sta_dentro_di_lui():
-    nomi = [tuple(sorted((x['nomi']['dove_a'], x['nomi']['dove_b']))) for x in IND['bussola']['partenze'] if x['tipo'] == 'confronta_nel_tempo']
+    nomi = [tuple(sorted((x['nomi']['dove_a'], x['nomi']['dove_b']))) for x in CAT['partenze'] if x['tipo'] == 'confronta_nel_tempo']
     assert nomi and ('Cina', 'Jingdezhen') not in nomi and ('Delft', 'Olanda') not in nomi
 
 
 def test_il_caso_di_prova_e_fra_i_punti_di_partenza():
-    # la porcellana di Cina e Giappone dopo i Ming: i dati la propongono da soli
     assert any(x['nomi'].get('che_cosa') == 'porcellana' and {x['nomi'].get('dove_a'), x['nomi'].get('dove_b')} ==
-               {'Cina', 'Giappone (territorio attuale)'} for x in IND['bussola']['partenze'])
+               {'Cina', 'Giappone (territorio attuale)'} for x in CAT['partenze'])
 
 
 def test_si_cerca_in_ogni_lingua():
-    porcellana = IND['concetti']['materiale:Q130693']['e']
+    porcellana = per_id['materiale:Q130693']['e']
     assert {'porcellana', 'porcelain'} <= set(porcellana) and any('磁器' in e for e in porcellana)
+
+
+def test_i_file_di_tema_restano_piccoli():
+    # la pagina scarica solo il tema scelto: nessun file deve diventare l'intera base
+    assert max(f.stat().st_size for f in (CARTELLA / 'temi').glob('*.json')) < 1_000_000
+    assert (CARTELLA / 'catalogo.json').stat().st_size < 1_000_000

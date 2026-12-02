@@ -159,6 +159,24 @@ def date_stati():
     print(len(ids), 'stati;', len(date), 'con almeno una data')
 
 
+def gerarchia():
+    """I genitori diretti (P279, sottoclasse di) di ogni concetto AAT, fra i concetti del vocabolario: la scala dal
+    generale al particolare (ceramica → porcellana). La gerarchia è quella di Wikidata sui concetti Getty, non nostra."""
+    from .vocabolari import vocabolario
+    ids = sorted(vocabolario('concetto')[0])
+    noti = set(ids)
+    lavori = [(f"SELECT ?i ?p WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in ids[i:i + 300])} }} ?i wdt:P279 ?p }}",
+               f'genitori_{i}_{zlib.crc32(" ".join(ids[i:i + 300]).encode())}') for i in range(0, len(ids), 300)]
+    gen = {}
+    for r in (r for righe in in_parallelo(lavori) for r in righe):
+        i, p = qid(r['i']), qid(r['p'])
+        if p in noti and p != i:
+            gen.setdefault(i, []).append(p)
+    json.dump({'fonte': 'Wikidata (CC0): P279 fra i concetti con identificativo Getty AAT', 'genitori': gen},
+              open(DATI / 'concetti_genitori.json', 'w', encoding='utf-8'), separators=(',', ':'))
+    print(len(gen), 'concetti con almeno un genitore nel vocabolario')
+
+
 if __name__ == '__main__':
-    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati']:
-        {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati}[cosa]()
+    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia']:
+        {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati, 'gerarchia': gerarchia}[cosa]()

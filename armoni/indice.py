@@ -200,16 +200,120 @@ def bussola(ind):
                        'vicini': 'concetti presenti negli stessi pezzi (almeno 5), ordinati per co-presenza rispetto alla frequenza di ciascuno'}}
 
 
+GENITORI = Path(__file__).parent / 'dati/concetti_genitori.json'
+CARTELLA = ATLANTE / 'web/domanda'
+
+
+def genitori(c, voci_c, gen):
+    """I temi che contengono c: per i concetti AAT i genitori su Wikidata; per un luogo il territorio del suo paese."""
+    tipo, q = c.split(':', 1)
+    if tipo in ('materiale', 'tipo'):
+        out = []
+        for p in gen.get(q, []):
+            amb = voci_c.get(p, {}).get('ambiti', [])
+            if p in RADICI or not amb:
+                continue
+            out.append(('materiale:' if 'materiale' in amb else 'tipo:') + p)
+        return out
+    if tipo == 'luogo' and not q.startswith('territorio:'):
+        paese = V.vocabolario('luogo')[0].get(q, {}).get('paese')
+        if paese and paese != q:
+            t, _ = L.come_luogo(paese, None, None)
+            if t and t != q:
+                return ['luogo:' + t]
+    return []
+
+
+RADICI = {q for qs in __import__('armoni.scarica_vocabolari', fromlist=['x']).AMBITI.values() for q in qs}
+
+
 def scrivi():
+    """Un catalogo piccolo per cercare e orientarsi, e un file per tema: la pagina scarica solo ciò che serve."""
+    import shutil
     ind = costruisci()
     ind['tipi'] = [tomllib.load(open(f, 'rb')) for f in sorted(DOMANDE.glob('*.toml'))]
     ind['bussola'] = bussola(ind)
-    ind['parametri'] = {'precisa': PRECISA, 'quarto': QUARTO}
-    USCITA.parent.mkdir(exist_ok=True)
-    json.dump(ind, open(USCITA, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(f'{len(ind["pezzi"])} pezzi, {len(ind["concetti"])} concetti, {len(ind["tipi"])} tipi di domanda, '
-          f'{len(ind["bussola"]["partenze"])} punti di partenza → {USCITA.relative_to(RADICE)} '
-          f'({USCITA.stat().st_size // 1024} KB)')
+    voci_c = V.vocabolario('concetto')[0]
+    gen = json.load(open(GENITORI, encoding='utf-8'))['genitori']
+    con = dict(ind['concetti'])
+    # la scala: si risale dai concetti presenti ai loro antenati, anche se nessun pezzo li nomina direttamente
+    su, coda = {}, list(con)
+    while coda:
+        c = coda.pop()
+        if c in su:
+            continue
+        su[c] = [p for p in genitori(c, voci_c, gen) if p != c]
+        for p in su[c]:
+            if p not in con:
+                tipo = p.split(':', 1)[0]
+                con[p] = {'k': {'materiale': 'materiale', 'tipo': 'tecnica'}.get(tipo, tipo), 'n': 0,
+                          'e': etichette(tipo, p[len(tipo) + 1:] if tipo == 'luogo' else p)}
+                if tipo in ('materiale', 'tipo'):
+                    con[p]['aat'] = voci_c[p.split(':')[1]]['aat']
+                coda.append(p)
+    # i pezzi di un tema: quelli del concetto e di tutto ciò che contiene
+    figli = defaultdict(set)
+    for c, ps in su.items():
+        for p in ps:
+            figli[p].add(c)
+    def discendenti(c, visti=None):
+        visti = visti if visti is not None else set()
+        for f in figli[c]:
+            if f not in visti:
+                visti.add(f)
+                discendenti(f, visti)
+        return visti
+    ids = sorted(con, key=lambda c: (-con[c]['n'], c))
+    num = {c: i for i, c in enumerate(ids)}
+    per_tema = defaultdict(list)
+    for j, p in enumerate(ind['pezzi']):
+        for c in set(p[4]) | set(p[6]) | set(p[7]) | set(p[8]):
+            per_tema[c].append(j)
+    if (CARTELLA / 'temi').exists():
+        shutil.rmtree(CARTELLA / 'temi')
+        shutil.rmtree(CARTELLA / 'prove', ignore_errors=True)
+    (CARTELLA / 'temi').mkdir(parents=True)
+    (CARTELLA / 'prove').mkdir()
+    catalogo = []
+    for c in ids:
+        js = sorted(set(per_tema.get(c, [])).union(*(per_tema.get(d, []) for d in discendenti(c))))
+        if not js:
+            continue
+        righe = []
+        for j in js:
+            p = ind['pezzi'][j]
+            d = p[3] or [None, None, 0]
+            righe.append([p[2], d[0], d[1], d[2], [num[x] for x in p[4]], p[5], [num[x] for x in p[6]],
+                          [num[x] for x in p[7] + p[8]], p[9], len(p[11])])
+        json.dump({'id': c, 'pezzi': righe}, open(CARTELLA / f'temi/{num[c]}.json', 'w', encoding='utf-8'), separators=(',', ':'))
+        json.dump([[ind['pezzi'][j][1], ind['pezzi'][j][10]] for j in js],
+                  open(CARTELLA / f'prove/{num[c]}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        v = con[c]
+        voce = {'id': c, 'k': v['k'], 'e': v['e'], 'n': len(js), 'su': [num[p] for p in su.get(c, [])],
+                'giu': [num[f] for f in figli[c] if per_tema.get(f) or figli[f]]}
+        for k in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
+            if k in v:
+                voce[k] = v[k]
+        catalogo.append(voce)
+    presenti = {v['id'] for v in catalogo}
+    quanti = {v['id']: v['n'] for v in catalogo}
+    for v in catalogo:  # solo i rimandi a temi che hanno pezzi; i temi interni dal più ricco
+        v['su'] = [i for i in v['su'] if ids[i] in presenti]
+        v['giu'] = sorted((i for i in v['giu'] if ids[i] in presenti), key=lambda i: -quanti[ids[i]])
+    vic = {num[c]: [[num[b], n] for b, n in l] for c, l in ind['bussola']['vicini'].items()}
+    partenze = []
+    for x in ind['bussola']['partenze']:
+        x = dict(x, valori={k: (num[v] if isinstance(v, str) else v) for k, v in x['valori'].items()})
+        partenze.append(x)
+    json.dump({'concetti': catalogo, 'fonti': ind['fonti'], 'custodi': ind['custodi'], 'tipi': ind['tipi'],
+               'partenze': partenze, 'vicini': vic, 'regole': ind['bussola']['regole'],
+               'parametri': {'precisa': PRECISA, 'quarto': QUARTO}},
+              open(CARTELLA / 'catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    (CARTELLA / 'indice.json').unlink(missing_ok=True)
+    temi = list((CARTELLA / 'temi').glob('*.json'))
+    print(f'{len(catalogo)} temi ({len(catalogo) - len(ind["concetti"])} aggiunti dalla scala); catalogo '
+          f'{(CARTELLA / "catalogo.json").stat().st_size // 1024} KB; file di tema: il più grande '
+          f'{max(f.stat().st_size for f in temi) // 1024} KB')
 
 
 if __name__ == '__main__':
