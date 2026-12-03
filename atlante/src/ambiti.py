@@ -1,7 +1,7 @@
 """I livelli degli ambiti: quanta materia ha ogni ambito dell'arte, e dove.
 
 Legge la configurazione `data/ambiti.json` e i file che la base pubblica per la
-pagina «Cerca un tema» (`web/domanda/catalogo.json`, `temi/`, `prove/`). Scrive
+pagina «Cerca un tema» (`web/domanda/catalogo.json`, `elenchi/`, `pezzi/`). Scrive
 `web/ambiti.json` per la pagina dell'Atlante e `out/ambiti.md` con le misure.
 
 Non rigenera nulla di quello che gia' esiste: aggiunge un file nuovo, ricavato
@@ -15,7 +15,7 @@ scende l'albero delle sottoclassi quando costruisce l'indice. Per una radice,
 quindi, le righe del suo tema sono gia' l'insieme completo, e qui non si
 riscende nulla.
 
-I pezzi si contano distinti per indirizzo della scheda della fonte. Un oggetto
+I pezzi si contano distinti per posizione nei file dei pezzi (ognuno vi compare una volta). Un oggetto
 che dichiara sia «ceramica» sia «porcellana» sta in un tema solo, ma uno che
 dichiara «ceramica» e «legno» sta in due, e sommando le radici di un ambito
 comparirebbe due volte. Fra ceramica e lacca i pezzi in comune sono 110.
@@ -49,9 +49,13 @@ def _pacchetto(cartella, f, cache={}):
 
 
 def tema(cat, i):
-    """Le righe di un tema e le sue prove, nello stesso ordine."""
-    f = cat['concetti'][i]['f']
-    return _pacchetto('temi', f)[str(i)], _pacchetto('prove', f)[str(i)]
+    """I pezzi di un tema: {posizione: riga}. Dal 3 dicembre 2026 la base scrive ogni pezzo una volta sola
+    (`pezzi/`, per posizione) e per ogni tema l'elenco delle posizioni (`elenchi/`, come intervalli [inizio,
+    lunghezza]): la posizione identifica il pezzo, quindi i pezzi si contano distinti senza passare dagli indirizzi.
+    La riga ha le colonne di prima: fonte, inizio, fine, data scritta, luoghi, ..."""
+    f, ppf = cat['concetti'][i]['f'], cat['parametri']['pezzi_per_file']
+    pos = [a + k for a, n in _pacchetto('elenchi', f)[str(i)] for k in range(n)]
+    return {p: _pacchetto('pezzi', p // ppf)[p % ppf][2:] for p in pos}
 
 
 def indice_radici(cat):
@@ -81,9 +85,7 @@ def livello(cat, per_q, per_aat, amb):
 
     pezzi = {}
     for r in trovate:
-        righe, prove = tema(cat, r['i'])
-        for riga, prova in zip(righe, prove):
-            pezzi.setdefault(prova[1], riga)   # prova[1] = indirizzo della scheda
+        pezzi.update(tema(cat, r['i']))   # la posizione identifica il pezzo
 
     luoghi, quarti, con_data, con_luogo = Counter(), Counter(), 0, 0
     for riga in pezzi.values():
@@ -127,7 +129,7 @@ def main():
 def scrivi_misure(cfg, liv):
     r = ['# Livelli degli ambiti', '',
          'Generato da `src/ambiti.py` dalla configurazione `data/ambiti.json` e dai file che la',
-         'base pubblica per «Cerca un tema». I pezzi sono distinti per indirizzo della scheda.', '',
+         'base pubblica per «Cerca un tema». I pezzi sono distinti: ognuno compare una volta.', '',
          '| ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |',
          '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |']
     for l in liv:

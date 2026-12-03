@@ -34,9 +34,26 @@ def test_ogni_tipo_di_domanda_e_coerente():
 def test_catalogo_e_temi_coerenti():
     for k, v in enumerate(C):
         assert all(0 <= j < len(C) for j in v['su'] + v['giu']), v['id']
-        righe = PAC('temi', v['f'])[str(k)]
-        assert len(righe) == v['n'], v['id']
-        assert len(PAC('prove', v['f'])[str(k)]) == v['n'], v['id']   # le prove sono allineate ai pezzi
+        assert PAC('temi', v['f'])[str(k)]['n'] == v['n'], v['id']
+        assert sum(n for _, n in PAC('elenchi', v['f'])[str(k)]) == v['n'], v['id']   # l'elenco ha tutti i pezzi
+
+
+def pezzi_del_tema(k):
+    ppf = CAT['parametri']['pezzi_per_file']
+    pos = [a + j for a, n in PAC('elenchi', C[k]['f'])[str(k)] for j in range(n)]
+    return [PAC('pezzi', p // ppf)[p % ppf] for p in pos]
+
+
+def test_i_sommari_sono_i_conti_dei_pezzi():
+    # il sommario di un tema deve dire ciò che si conterebbe sui suoi pezzi: luoghi, fonti, date
+    from collections import Counter
+    for id in ('materiale:Q130693', 'luogo:Q29520'):
+        k = C.index(per_id[id])
+        righe, S = pezzi_del_tema(k), PAC('temi', C[k]['f'])[str(k)]
+        assert len(righe) == S['n']
+        assert dict(Counter(x for r in righe for x in r[6]).most_common(300)) == {x: n for x, n in S['lu']}
+        assert {f: n for f, n, *_ in S['fonti']} == dict(Counter(r[2] for r in righe))
+        assert S['nd'] == sum(1 for r in righe if r[3] is not None)
 
 
 def test_un_tema_contiene_i_temi_piu_specifici():

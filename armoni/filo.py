@@ -154,7 +154,12 @@ def costruisci(nome):
             rec['_lingua'] = s.get('lingua')
             rec['_tipo_in_materia'] = s.get('tipo_in_materia') or []
             rec['_materia'] = (s.get('materia') or s.get('tecnica') or '', s.get('materiali'))
-            rec['_custode'] = (s['custode'] if 'custode' in s else s.get('sede'), s.get('custode_qid'))
+            if 'custode' in s:
+                rec['_custode'] = (s['custode'], s.get('custode_qid'))
+            elif s.get('sede'):  # il museo della fonte (un QID): il nome viene da Wikidata (armoni/dati/sedi.json)
+                rec['_custode'] = (L.scheda(s['sede'])['nome'], s['sede'])
+            else:
+                rec['_custode'] = (None, None)
             # periodi dichiarati dal catalogo e riconosciuti nel vocabolario comune (armoni/periodi.py): solo i QID
             rec['periodi'] = list(dict.fromkeys(q for k in ('periodo', 'dinastia') for _, q, _ in PER.riconosci(s.get(k, ''), ini, fin) if q))
             opere.append(rec)

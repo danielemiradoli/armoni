@@ -1,5 +1,6 @@
 // ArMoni · Cerca un tema. Si parte da un tema e si vede subito il quadro; le domande vengono dopo, come lenti.
-// Nessuna AI: i numeri vengono da catalogo.json e temi/*.json (armoni/indice.py), le frasi da modelli fissi qui sotto.
+// Nessuna AI: i numeri vengono da catalogo.json e dai sommari dei temi (temi/*.json, armoni/indice.py), già contati;
+// i pezzi stanno una volta sola in pezzi/*.json e si scaricano solo per l'elenco. Le frasi sono modelli fissi qui sotto.
 'use strict';
 const $ = s => document.querySelector(s);
 const el = (tag, attr = {}, ...figli) => {
@@ -14,14 +15,15 @@ const el = (tag, attr = {}, ...figli) => {
 const NUM = n => Math.round(n).toLocaleString('it-IT');
 const FONTI = {met: 'The Met, New York', cma: 'Cleveland Museum of Art', aic: 'Art Institute of Chicago',
   colbase: 'ColBase, musei nazionali del Giappone', emuseum: 'e뮤지엄, musei della Corea', wd: 'Wikidata'};
-// colonne di un pezzo nei file di tema
-const F = 0, D0 = 1, D1 = 2, DS = 3, LU = 4, LS = 5, PE = 6, MA = 7, CU = 8, ME = 9;
+// colonne di un pezzo in pezzi/*.json
+const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11;
 let CAT, C, STATO = {};
 const CACHE = {};
 const nome = i => C[i].e[0];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fonte = f => FONTI[CAT.fonti[f]] || CAT.fonti[f];
 const preciso = r => r[D0] !== null && r[D1] - r[D0] <= CAT.parametri.precisa;
+const quota = (a, n) => Math.round(100 * a / Math.max(1, n)) + '%';
 const elenco = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1];
 const GENERE = {materiale: 'materiale', tecnica: 'tecnica', tipo: "tipo d'opera", luogo: 'luogo', periodo: 'periodo'};
 
@@ -97,13 +99,6 @@ async function pacchetto(cartella, f) {
   return CACHE[k];
 }
 const tema = async i => (await pacchetto('temi', C[i].f))[i];
-function conta(righe, col) {
-  const c = new Map();
-  for (const r of righe) for (const x of [].concat(r[col])) if (x !== null) c.set(x, (c.get(x) || 0) + 1);
-  return [...c].sort((a, b) => b[1] - a[1]);
-}
-const percentile = (xs, p) => { const s = xs.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
-const decina = a => Math.round(a / 10) * 10;
 function soggetto(i, n) {
   const N = NUM(n);
   switch (C[i].k) {
@@ -115,30 +110,25 @@ function soggetto(i, n) {
   }
 }
 // le frasi: modelli fissi riempiti con i numeri del tema
-function frasi(i, righe) {
+function frasi(i, S) {
   const out = [];
-  const fonti = new Set(righe.map(r => r[F])).size, ist = new Set(righe.map(r => r[CU]).filter(x => x !== null)).size;
-  out.push(`Nelle collezioni consultate ci sono ${soggetto(i, righe.length)}, da ${fonti} ${fonti === 1 ? 'fonte' : 'fonti'} e ${ist} ${ist === 1 ? 'istituzione' : 'istituzioni'}.`);
+  out.push(`Nelle collezioni consultate ci sono ${soggetto(i, S.n)}, da ${S.nf} ${S.nf === 1 ? 'fonte' : 'fonti'} e ${S.ni} ${S.ni === 1 ? 'istituzione' : 'istituzioni'}.`);
   if (C[i].k !== 'luogo') {
-    const tutti = conta(righe, LU), primi = new Set(tutti.slice(0, 4).map(([x]) => x));
-    // un luogo dentro un altro già in elenco (Jingdezhen dentro la Cina) non si ripete
+    const primi = new Set(S.lu.slice(0, 4).map(([x]) => x));
     // un luogo dentro un altro già in elenco (Jingdezhen dentro la Cina) non si ripete; sotto il 5% del tema è rumore
-    const top = tutti.filter(([x, n]) => !C[x].su.some(s => primi.has(s)) && n >= .05 * righe.length).slice(0, 3);
+    const top = S.lu.filter(([x, n]) => !C[x].su.some(s => primi.has(s)) && n >= .05 * S.n).slice(0, 3);
     if (top.length) out.push(`Vengono soprattutto da ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
   } else {
-    const top = conta(righe, MA).filter(([x, n]) => C[x].k === 'materiale' && n >= .05 * righe.length).slice(0, 3);
+    const top = S.ma.filter(([x, n]) => C[x].k === 'materiale' && n >= .05 * S.n).slice(0, 3);
     if (top.length) out.push(`I materiali più presenti sono ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
   }
-  const datati = righe.filter(r => r[D0] !== null);
-  if (datati.length >= 10) {
-    const mezzi = datati.map(r => (r[D0] + r[D1]) / 2);
-    const da = decina(percentile(mezzi, .1)), a = decina(percentile(mezzi, .9));
+  if (S.nd >= 10) {
     // se molti pezzi hanno la stessa datazione (l'intera durata di un periodo), si dice quella, non un punto di mezzo
-    const [[d, n]] = [...d3.rollup(datati, v => v.length, r => r[D0] + '–' + r[D1])].sort((x, y) => y[1] - x[1]);
-    if (n >= .5 * datati.length) out.push(`${Math.round(10 * n / righe.length)} pezzi su 10 hanno la stessa datazione: ${d}.`);
-    else out.push(`Otto su dieci sono datati fra il ${da} e il ${a}.`);
+    const [d0, d1, n] = S.moda;
+    if (n >= .5 * S.nd) out.push(`${Math.round(10 * n / S.n)} pezzi su 10 hanno la stessa datazione: ${d0}–${d1}.`);
+    else out.push(`Otto su dieci sono datati fra il ${S.p10} e il ${S.p90}.`);
   }
-  const vaghi = righe.filter(r => !preciso(r)).length / righe.length;
+  const vaghi = S.vaghi / S.n;
   out.push(vaghi >= .95 ? 'Per quasi tutti i pezzi le fonti danno solo un\'epoca larga, o nessuna data.'
     : vaghi >= .3 ? `Per ${Math.round(vaghi * 10)} pezzi su 10 le fonti danno solo un'epoca larga, o nessuna data.`
     : `Quasi tutti hanno una data con un'incertezza di ${CAT.parametri.precisa} anni al massimo.`);
@@ -158,13 +148,13 @@ function scala(i) {
   return el('div', {class: 'scala'}, catena.map(p => [el('button', {onclick: () => vai({t: p})}, nome(p)), ' › ']), nome(i));
 }
 let TERRE;
-function mappa(righe) {
+function mappa(luoghi) {
   const W = 520, H = 270;
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%').attr('role', 'img')
     .attr('aria-label', 'Mappa dei luoghi di produzione indicati dalle fonti: più grande il cerchio, più pezzi');
   const pr = d3.geoNaturalEarth1().fitSize([W, H], {type: 'Sphere'});
   svg.append('path').attr('d', d3.geoPath(pr)(TERRE)).attr('fill', 'var(--terra)').attr('stroke', 'var(--line)').attr('stroke-width', .5);
-  const punti = conta(righe, LU).filter(([x]) => C[x].lat !== undefined);
+  const punti = luoghi.filter(([x]) => C[x].lat !== undefined);
   const max = punti.length ? punti[0][1] : 1;
   for (const [x, n] of punti.slice().reverse()) {
     const [px, py] = pr([C[x].lon, C[x].lat]);
@@ -175,13 +165,9 @@ function mappa(righe) {
   return svg.node();
 }
 function tempo(serie, colori, alto = 150, largo = 420) {
-  // serie: [[etichetta, righe]]; conta i pezzi con una data precisa per quarto di secolo
+  // serie: [[etichetta, {quarto di secolo: pezzi con una data precisa}]], già contate
   const Q = CAT.parametri.quarto;
-  const conti = serie.map(([, righe]) => {
-    const c = {};
-    for (const r of righe) if (preciso(r)) { const q = Math.floor((r[D0] + r[D1]) / 2 / Q) * Q; c[q] = (c[q] || 0) + 1; }
-    return c;
-  });
+  const conti = serie.map(([, q]) => q);
   const tutti = conti.flatMap(c => Object.keys(c).map(Number));
   if (!tutti.length) return el('p', {class: 'sub'}, 'Nessun pezzo ha una data abbastanza precisa per questo grafico.');
   const quarti = d3.range(Math.min(...tutti), Math.max(...tutti) + 1, Q);
@@ -202,7 +188,7 @@ function tempo(serie, colori, alto = 150, largo = 420) {
 
 const LENTI = [['confronta', 'Confronta nel tempo'], ['fonti', 'Chi lo dichiara'], ['custodi', 'Dove si trova oggi'], ['silenzi', 'Dove tacciono le fonti'], ['pezzi', 'Vedi i pezzi']];
 async function vistaTema(s) {
-  const i = +s.t, righe = await tema(i), v = C[i];
+  const i = +s.t, S = await tema(i), v = C[i];
   const rif = v.aat ? `Getty AAT ${v.aat}` : v.q ? `Wikidata ${v.q}` : '';
   const dentro = v.giu.slice(0, 12);
   const vicini = (CAT.vicini[i] || []).filter(([b]) => !v.giu.includes(b) && !v.su.includes(b)).slice(0, 8);
@@ -210,11 +196,11 @@ async function vistaTema(s) {
     el('p', {style: 'margin:22px 0 0'}, el('button', {class: 'indietro', onclick: () => vai({})}, '← Tutti i temi')),
     el('section', {class: 'blocco', style: 'margin-top:14px'},
       scala(i), el('h2', {}, cap(nome(i))), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${GENERE[v.k]}${rif ? ' · ' + rif : ''}`),
-      el('div', {class: 'frasi'}, frasi(i, righe).map(f => el('p', {}, f))),
+      el('div', {class: 'frasi'}, frasi(i, S).map(f => el('p', {}, f))),
       el('div', {class: 'quadro'},
-        el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(righe)),
+        el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(S.lu)),
         el('div', {class: 'riquadro'}, el('p', {class: 't'}, `Quando: pezzi con una data precisa (incertezza di ${CAT.parametri.precisa} anni al massimo), per quarto di secolo`),
-          tempo([[nome(i), righe]], ['var(--co)']))),
+          tempo([[nome(i), S.q]], ['var(--co)']))),
       dentro.length ? el('div', {class: 'blocco', style: 'margin-top:22px'}, el('h3', {}, 'Dentro questo tema'),
         el('div', {class: 'chips'}, dentro.map(b => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(C[b].n)))))) : null,
       vicini.length ? el('div', {class: 'blocco', style: 'margin-top:18px'}, el('h3', {}, 'Spesso negli stessi pezzi'),
@@ -224,7 +210,7 @@ async function vistaTema(s) {
         LENTI.map(([id, t]) => el('button', {'aria-pressed': String(s.l === id), onclick: () => vai(s.l === id ? {t: i} : {t: i, l: id})}, t))),
       el('div', {id: 'lente'})),
     metodo());
-  if (s.l && LENTE[s.l]) await LENTE[s.l](i, righe, s);
+  if (s.l && LENTE[s.l]) await LENTE[s.l](i, S, s);
 }
 
 // ---------- le lenti ----------
@@ -236,65 +222,69 @@ const ORIENTA = {
   pezzi: 'I pezzi del tema. Il titolo porta alla scheda della fonte.'};
 const tabella = (teste, righe) => el('table', {}, el('thead', {}, el('tr', {}, teste.map(t => el('th', {}, t)))),
   el('tbody', {}, righe.map(r => el('tr', {}, r.map(c => el('td', {class: typeof c === 'number' ? 'n' : null}, typeof c === 'number' ? NUM(c) : c))))));
-const pc = (righe, f) => Math.round(100 * righe.filter(f).length / Math.max(1, righe.length)) + '%';
 function lente(id, ...contenuto) {
   $('#lente').replaceChildren(el('div', {class: 'lente'}, el('p', {class: 'orienta'}, ORIENTA[id]), contenuto));
 }
 const LENTE = {
-  async confronta(i, righe, s) {
-    // si confrontano luoghi; dentro un tema che è un luogo, si confrontano materiali
-    const col = C[i].k === 'luogo' ? MA : LU;
-    const opz = conta(righe, col).filter(([x]) => x !== i && (col === LU || C[x].k === 'materiale')).slice(0, 12);
-    if (opz.length < 2) return lente('confronta', el('p', {}, 'In questo tema non ci sono abbastanza luoghi diversi da confrontare.'));
-    const a = s.a !== undefined ? +s.a : opz[0][0], b = s.b !== undefined ? +s.b : opz[1][0];
+  async confronta(i, S, s) {
+    // si confrontano luoghi; dentro un tema che è un luogo, si confrontano materiali (le voci le ha scelte indice.py)
+    const opz = S.cf;
+    if (opz.length < 2) return lente('confronta', el('p', {}, `In questo tema non ci sono abbastanza ${C[i].k === 'luogo' ? 'materiali' : 'luoghi'} diversi da confrontare.`));
+    const a = s.a !== undefined && opz.some(o => o[0] === +s.a) ? +s.a : opz[0][0];
+    const b = s.b !== undefined && opz.some(o => o[0] === +s.b) ? +s.b : opz[1][0];
     const scelta = (val, chiave) => el('select', {'aria-label': chiave === 'a' ? 'Primo termine del confronto' : 'Secondo termine del confronto',
       onchange: e => vai({...s, a, b, [chiave]: e.target.value})},
       opz.map(([x, n]) => el('option', {value: x, selected: x === val}, `${nome(x)} (${NUM(n)})`)));
-    const ra = righe.filter(r => [].concat(r[col]).includes(a)), rb = righe.filter(r => [].concat(r[col]).includes(b));
+    const oa = opz.find(o => o[0] === a), ob = opz.find(o => o[0] === b);
     const colori = ['var(--co)', 'var(--fe)'];
     lente('confronta', el('p', {}, 'Confronta ', scelta(a, 'a'), ' con ', scelta(b, 'b')),
-      el('div', {class: 'legenda'}, [[a, ra], [b, rb]].map(([x, rr], j) => el('span', {}, el('i', {style: `background:${colori[j]}`}),
-        `${nome(x)}: ${NUM(rr.filter(preciso).length)} pezzi con data precisa su ${NUM(rr.length)}`))),
-      tempo([[nome(a), ra], [nome(b), rb]], colori, 200, 760),
-      el('p', {class: 'sub'}, `Ogni pezzo conta nel quarto di secolo in cui cade il centro della sua datazione. ${destinazioni(ra.concat(rb))}`));
+      el('div', {class: 'legenda'}, [oa, ob].map(([x, n, np], j) => el('span', {}, el('i', {style: `background:${colori[j]}`}),
+        `${nome(x)}: ${NUM(np)} pezzi con data precisa su ${NUM(n)}`))),
+      tempo([[nome(a), oa[3]], [nome(b), ob[3]]], colori, 200, 760),
+      el('p', {class: 'sub'}, `Ogni pezzo conta nel quarto di secolo in cui cade il centro della sua datazione. ${destinazioni(oa[4] + ob[4])}`));
   },
-  async fonti(i, righe) {
-    const per = d3.group(righe, r => r[F]);
+  async fonti(i, S) {
     lente('fonti', tabella(['fonte', 'pezzi', 'date scritte dalla fonte', 'datazione tipica', 'luogo scritto dalla fonte'],
-      [...per].sort((x, y) => y[1].length - x[1].length).map(([f, rr]) => {
-        const dat = rr.filter(r => r[D0] !== null);
-        return [fonte(f), rr.length, dat.length ? pc(dat, r => r[DS]) : '–',
-          dat.length ? `${Math.round(d3.median(dat, r => r[D0]))}–${Math.round(d3.median(dat, r => r[D1]))}` : 'nessuna data', pc(rr, r => r[LS])];
-      })),
+      S.fonti.map(([f, n, nd, nds, m0, m1, nls]) => [fonte(f), n, nd ? quota(nds, nd) : '–', nd ? `${m0}–${m1}` : 'nessuna data', quota(nls, n)])),
       el('p', {class: 'sub'}, 'La datazione tipica è l\'anno di inizio e di fine più comune che quella fonte dà ai suoi pezzi (la mediana). Se una fonte data quasi tutto con l\'intera durata di un periodo, qui si vede.'));
   },
-  async custodi(i, righe) {
-    const c = conta(righe, CU);
-    const max = c.length ? c[0][1] : 1;
-    lente('custodi', tabella(['istituzione', 'pezzi', ''], c.slice(0, 25).map(([x, n]) => [CAT.custodi[x], n, el('span', {class: 'barra', style: `width:${Math.max(2, 100 * n / max)}%`})])),
-      el('p', {class: 'sub'}, `${NUM(righe.filter(r => r[CU] === null).length)} pezzi senza un'istituzione indicata.`));
+  async custodi(i, S) {
+    const max = S.cu.length ? S.cu[0][1] : 1;
+    lente('custodi', tabella(['istituzione', 'pezzi', ''], S.cu.map(([x, n]) => [CAT.custodi[x], n, el('span', {class: 'barra', style: `width:${Math.max(2, 100 * n / max)}%`})])),
+      el('p', {class: 'sub'}, `${NUM(S.cu0)} pezzi senza un'istituzione indicata.`));
   },
-  async silenzi(i, righe) {
-    const per = d3.group(righe, r => r[F]);
+  async silenzi(i, S) {
     lente('silenzi', tabella(['fonte', 'pezzi', 'senza data', 'data troppo larga', 'senza luogo', 'senza materiale', 'mercato indicato'],
-      [...per].sort((x, y) => y[1].length - x[1].length).map(([f, rr]) => [fonte(f), rr.length, pc(rr, r => r[D0] === null),
-        pc(rr, r => r[D0] !== null && !preciso(r)), pc(rr, r => !r[LU].length), pc(rr, r => !r[MA].some(x => C[x].k === 'materiale')), pc(rr, r => r[ME] > 0)])),
+      S.fonti.map(([f, n, nd, , , , , larga, senzaLuogo, senzaMat, mercato]) =>
+        [fonte(f), n, quota(n - nd, n), quota(larga, n), quota(senzaLuogo, n), quota(senzaMat, n), quota(mercato, n)])),
       el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
   },
-  async pezzi(i, righe) {
-    const prove = (await pacchetto('prove', C[i].f))[i], MOSTRA = 40;
+  async pezzi(i, S) {
+    // l'elenco del tema è fatto di intervalli di posizioni; i pezzi si scaricano a pagine, dai file che li contengono
+    const intervalli = (await pacchetto('elenchi', C[i].f))[i], PAGINA = 40, PPF = CAT.parametri.pezzi_per_file;
+    const posizioni = function* () { for (const [a, n] of intervalli) for (let k = 0; k < n; k++) yield a + k; }();
     const lista = el('ul', {class: 'prove'});
-    const riga = k => {
-      const r = righe[k], [titolo, url] = prove[k];
-      return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, titolo) : titolo),
-        el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
-          ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
+    let mostrati = 0;
+    const altri = async () => {
+      const pos = [];
+      for (let k = 0; k < PAGINA; k++) { const x = posizioni.next(); if (x.done) break; pos.push(x.value); }
+      const file = await Promise.all([...new Set(pos.map(p => Math.floor(p / PPF)))].map(f => pacchetto('pezzi', f).then(d => [f, d])));
+      const per = Object.fromEntries(file);
+      lista.append(...pos.map(p => {
+        const r = per[Math.floor(p / PPF)][p % PPF];
+        return el('li', {}, el('div', {class: 'tt'}, r[URL] ? el('a', {href: r[URL], target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
+          el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
+            ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
+      }));
+      mostrati += pos.length;
+      bottone.hidden = mostrati >= S.n;
+      bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, S.n - mostrati))} (${NUM(mostrati)} su ${NUM(S.n)})`;
     };
-    lista.append(...righe.slice(0, MOSTRA).map((_, k) => riga(k)));
-    lente('pezzi', lista, righe.length > MOSTRA ? el('button', {onclick: e => { lista.append(...righe.slice(MOSTRA).map((_, k) => riga(k + MOSTRA))); e.target.remove(); }}, `Mostra tutti i ${NUM(righe.length)} pezzi`) : null);
+    const bottone = el('button', {onclick: altri});
+    lente('pezzi', lista, bottone);
+    await altri();
   }};
-function destinazioni(righe) {
-  const n = righe.filter(r => r[ME] > 0).length;
+function destinazioni(n) {
   return n ? `${NUM(n)} di questi pezzi indicano il mercato per cui sono stati fatti.` : 'Nessuno di questi pezzi indica il mercato per cui è stato fatto: su questo le fonti tacciono.';
 }
 function metodo() {

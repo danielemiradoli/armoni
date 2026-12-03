@@ -211,7 +211,61 @@ def bussola(ind):
 
 GENITORI = Path(__file__).parent / 'dati/concetti_genitori.json'
 CARTELLA = ATLANTE / 'web/domanda'
+PEZZI_PER_FILE = 500  # pezzi per file: un file pesa circa 100 KB
 PER_PACCHETTO = 8  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
+
+
+def intervalli(xs):
+    """[3, 4, 5, 9] → [[3, 3], [9, 1]]: inizio e lunghezza delle sequenze consecutive."""
+    out = []
+    for x in xs:
+        if out and out[-1][0] + out[-1][1] == x:
+            out[-1][1] += 1
+        else:
+            out.append([x, 1])
+    return out
+
+
+def sommario(k, righe, genere_di):
+    """I conteggi di un tema, gli stessi che la pagina mostrava calcolandoli sui pezzi: la pagina scarica questi, non i
+    pezzi. Colonne di una riga: fonte, inizio, fine, data scritta dalla fonte, luoghi, luogo scritto, periodi,
+    materiali e tipi, custode, mercati."""
+    F, D0, D1, DS, LU, LS, PE, MA, CU, ME = range(10)
+    preciso = lambda r: r[D0] is not None and r[D1] - r[D0] <= PRECISA
+    quarto = lambda r: (r[D0] + r[D1]) // 2 // QUARTO * QUARTO
+    conta = lambda col, rr: Counter(x for r in rr for x in r[col]).most_common()
+    def quarti(rr):
+        return dict(sorted(Counter(quarto(r) for r in rr if preciso(r)).items()))
+    datati = [r for r in righe if r[D0] is not None]
+    s = {'n': len(righe), 'nf': len({r[F] for r in righe}), 'ni': len({r[CU] for r in righe if r[CU] is not None}),
+         'lu': conta(LU, righe)[:300], 'ma': conta(MA, righe)[:60], 'nd': len(datati),
+         'vaghi': sum(1 for r in righe if not preciso(r)), 'q': quarti(righe)}
+    if datati:
+        mezzi = sorted((r[D0] + r[D1]) / 2 for r in datati)
+        pct = lambda p: mezzi[min(len(mezzi) - 1, int(p * len(mezzi)))]
+        (d0, d1), n = Counter((r[D0], r[D1]) for r in datati).most_common(1)[0]
+        s.update(p10=round(pct(.1) / 10) * 10, p90=round(pct(.9) / 10) * 10, moda=[d0, d1, n])
+    # fonte per fonte: pezzi, datati, con data scritta, mediane, luogo scritto, silenzi
+    per = defaultdict(list)
+    for r in righe:
+        per[r[F]].append(r)
+    med = lambda xs: sorted(xs)[len(xs) // 2] if xs else None
+    s['fonti'] = sorted(([f, len(rr), sum(1 for r in rr if r[D0] is not None), sum(1 for r in rr if r[D0] is not None and r[DS]),
+                          med([r[D0] for r in rr if r[D0] is not None]), med([r[D1] for r in rr if r[D0] is not None]),
+                          sum(1 for r in rr if r[LS]), sum(1 for r in rr if r[D0] is not None and not preciso(r)),
+                          sum(1 for r in rr if not r[LU]), sum(1 for r in rr if not any(genere_di[x] == 'materiale' for x in r[MA])),
+                          sum(1 for r in rr if r[ME])] for f, rr in per.items()), key=lambda x: -x[1])
+    cu = Counter(r[CU] for r in righe)
+    s['cu'] = [[c, n] for c, n in cu.most_common() if c is not None][:25]
+    s['cu0'] = cu.get(None, 0)
+    # il confronto: dentro un luogo si confrontano materiali, altrimenti luoghi; le dodici voci più presenti
+    col = MA if genere_di[k] == 'luogo' else LU
+    opz = [x for x, _ in conta(col, righe) if x != k and (col == LU or genere_di[x] == 'materiale')][:12]
+    s['cf'] = []
+    for x in opz:
+        rr = [r for r in righe if x in r[col]]
+        s['cf'].append([x, len(rr), sum(1 for r in rr if preciso(r)), quarti(rr), sum(1 for r in rr if r[ME])])
+    return s
 
 
 def genitori(c, voci_c, gen):
@@ -285,21 +339,33 @@ def scrivi():
     pezzi_di = {c: sorted(set(per_tema.get(c, [])).union(*(per_tema.get(d, []) for d in discendenti(c)))) for c in ids}
     ids = [c for c in ids if pezzi_di[c]]
     num = {c: i for i, c in enumerate(ids)}
-    for d in ('temi', 'prove'):
+    # 1. i pezzi, una volta sola, in file da PEZZI_PER_FILE, ordinati per fonte, luogo, materiale e data: così i pezzi
+    #    di un tema stanno vicini e una pagina dell'elenco tocca pochi file
+    P = ind['pezzi']
+    ordine = sorted(range(len(P)), key=lambda j: (P[j][2], P[j][4][:1], (P[j][7] + P[j][8])[:1], (P[j][3] or [9999])[0], P[j][0]))
+    pos = {j: k for k, j in enumerate(ordine)}
+    for d in ('temi', 'prove', 'pezzi', 'elenchi'):
         shutil.rmtree(CARTELLA / d, ignore_errors=True)
+    for d in ('temi', 'pezzi', 'elenchi'):
         (CARTELLA / d).mkdir(parents=True)
+    riga = {}
+    for k in range(0, len(ordine), PEZZI_PER_FILE):
+        blocco = []
+        for j in ordine[k:k + PEZZI_PER_FILE]:
+            p = P[j]
+            d = p[3] or [None, None, 0]
+            riga[j] = (p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
+                       [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11]))
+            blocco.append([p[1], p[10], *riga[j]])
+        json.dump(blocco, open(CARTELLA / f'pezzi/{k // PEZZI_PER_FILE}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # 2. per ogni tema, i conteggi già fatti (sommario) e l'elenco dei suoi pezzi come intervalli di posizioni
+    genere_di = [con[c]['k'] for c in ids]
     n_pac = max(1, math.ceil(len(ids) / PER_PACCHETTO))
-    temi_pac, prove_pac, catalogo = defaultdict(dict), defaultdict(dict), []
+    temi_pac, elenchi_pac, catalogo = defaultdict(dict), defaultdict(dict), []
     for c in ids:
         js, k = pezzi_di[c], num[c]
-        righe = []
-        for j in js:
-            p = ind['pezzi'][j]
-            d = p[3] or [None, None, 0]
-            righe.append([p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
-                          [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11])])
-        temi_pac[k % n_pac][k] = righe
-        prove_pac[k % n_pac][k] = [[ind['pezzi'][j][1], ind['pezzi'][j][10]] for j in js]
+        temi_pac[k % n_pac][k] = sommario(k, [riga[j] for j in js], genere_di)
+        elenchi_pac[k % n_pac][k] = intervalli(sorted(pos[j] for j in js))
         v = con[c]
         voce = {'id': c, 'k': v['k'], 'e': v['e'], 'n': len(js), 'f': k % n_pac,
                 'su': [num[p] for p in su.get(c, []) if p in num],
@@ -310,7 +376,7 @@ def scrivi():
         catalogo.append(voce)
     for pac in range(n_pac):
         json.dump(temi_pac[pac], open(CARTELLA / f'temi/{pac}.json', 'w', encoding='utf-8'), separators=(',', ':'))
-        json.dump(prove_pac[pac], open(CARTELLA / f'prove/{pac}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        json.dump(elenchi_pac[pac], open(CARTELLA / f'elenchi/{pac}.json', 'w', encoding='utf-8'), separators=(',', ':'))
     vic = {num[c]: [[num[b], n] for b, n in l if b in num] for c, l in ind['bussola']['vicini'].items() if c in num}
     partenze = []
     for x in ind['bussola']['partenze']:
@@ -318,13 +384,14 @@ def scrivi():
         partenze.append(x)
     json.dump({'concetti': catalogo, 'fonti': ind['fonti'], 'custodi': ind['custodi'], 'tipi': ind['tipi'],
                'partenze': partenze, 'vicini': vic, 'regole': ind['bussola']['regole'],
-               'parametri': {'precisa': PRECISA, 'quarto': QUARTO}},
+               'parametri': {'precisa': PRECISA, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE}},
               open(CARTELLA / 'catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     (CARTELLA / 'indice.json').unlink(missing_ok=True)
-    temi = list((CARTELLA / 'temi').glob('*.json'))
-    print(f'{len(catalogo)} temi ({len(catalogo) - len(ind["concetti"])} aggiunti dalla scala); catalogo '
-          f'{(CARTELLA / "catalogo.json").stat().st_size // 1024} KB; file di tema: il più grande '
-          f'{max(f.stat().st_size for f in temi) // 1024} KB ({len(temi)} pacchetti)')
+    kb = lambda d: sum(f.stat().st_size for f in (CARTELLA / d).glob('*.json')) // 1024
+    massimo = lambda d: max(f.stat().st_size for f in (CARTELLA / d).glob('*.json')) // 1024
+    print(f'{len(catalogo)} temi ({len(catalogo) - len(ind["concetti"])} aggiunti dalla scala), {len(P)} pezzi; catalogo '
+          f'{(CARTELLA / "catalogo.json").stat().st_size // 1024} KB; sommari {kb("temi")} KB (il file più grande '
+          f'{massimo("temi")} KB); elenchi {kb("elenchi")} KB; pezzi {kb("pezzi")} KB (il file più grande {massimo("pezzi")} KB)')
 
 
 if __name__ == '__main__':

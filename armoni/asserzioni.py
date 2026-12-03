@@ -110,9 +110,10 @@ def asserzioni_pezzo(o, nome_filo):
         D('produzione.data', 'dedotto' if ded else 'dichiarato',
           'anni ricavati dall\'epoca o dal secolo nominati dalla scheda' if ded else 'anni scritti dal catalogo',
           valore=f"{o['inizio']}/{o['fine']}", prova=o['data_testo'] or None)
-    custode, _ = o.get('_custode') or (None, None)
-    if custode:
-        D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + custode)
+    custode, cq = o.get('_custode') or (None, None)
+    if custode:  # la stessa istituzione nominata in lingue diverse è una sola, se la fonte ne dà il QID
+        D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + (cq or custode),
+          prova=custode)
     if o['mercato']:
         D('mercato_destinazione', 'dichiarato', 'mercato di destinazione scritto nel catalogo («for the … market»)',
           oggetto='luogo:' + o['mercato'], prova=o['cultura'][:200])
@@ -224,7 +225,9 @@ def costruisci(fili):
             ent['oggetto:' + o['id']] = ('oggetto', o['titolo'], o.get('wikidata') or None, {'url': o['url']})
             c, cq = o.get('_custode') or (None, None)
             if c:
-                ent.setdefault('gruppo:' + c, ('gruppo', c, cq, {'ruolo': 'istituzione custode'}))
+                # il nome: quello italiano di Wikidata per i musei che i lettori conoscono, altrimenti quello della fonte
+                nome = L.scheda(cq)['nome'] if cq in L._sedi() else c
+                ent.setdefault('gruppo:' + (cq or c), ('gruppo', nome, cq, {'ruolo': 'istituzione custode'}))
             for a in asserzioni_pezzo(o, n):
                 for p in problemi(a):
                     errori[p] += 1

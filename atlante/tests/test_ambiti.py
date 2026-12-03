@@ -65,8 +65,8 @@ def test_i_pezzi_si_contano_distinti():
     cat = A.leggi()[1]
     pq, pa = A.indice_radici(cat)
     i_cer, i_lac = pq['Q45621'], pq['Q81683']
-    url_cer = {u for _, u in A.tema(cat, i_cer)[1]}
-    url_lac = {u for _, u in A.tema(cat, i_lac)[1]}
+    url_cer = set(A.tema(cat, i_cer))   # le posizioni dei pezzi: ognuno compare una volta nei file della base
+    url_lac = set(A.tema(cat, i_lac))
     assert url_cer and url_lac, 'temi vuoti: i file della base non sono stati letti'
     comuni = url_cer & url_lac
     assert comuni, 'nessun pezzo in comune fra ceramica e lacca: deduplicazione sospetta'
