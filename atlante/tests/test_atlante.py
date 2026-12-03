@@ -411,6 +411,20 @@ def test_comune_e_coerente_con_se_stesso():
     assert not comune.incoerenze(), comune.incoerenze()
 
 
+def test_ogni_dato_pubblicato_sta_nella_pagina_delle_fonti():
+    """Ogni file di dati che il sito pubblica deve comparire nella pagina delle fonti,
+    con la sua licenza.
+
+    Serve perche' un file nuovo si aggiunge in un momento e la pagina delle fonti si
+    aggiorna in un altro: in mezzo il sito distribuisce dati senza dire da dove
+    vengono e a quali condizioni. E' successo con i livelli degli ambiti, pubblicati
+    il 3 dicembre e scritti nella pagina solo dopo. I file dei confini, delle terre e
+    di «Cerca un tema» sono nominati per cartella, non uno per uno."""
+    pagina = (ROOT / 'web/fonti.html').read_text(encoding='utf-8')
+    mancanti = [f.name for f in sorted((ROOT / 'web').glob('*.json')) if f.name not in pagina]
+    assert not mancanti, f"pubblicati ma non nella pagina delle fonti: {mancanti}"
+
+
 if __name__ == "__main__":
     # Senza questo blocco il file, lanciato direttamente, definiva i test e non
     # ne eseguiva nessuno, uscendo 0.

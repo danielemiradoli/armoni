@@ -36,7 +36,8 @@ python3 src/filo_lacca.py  # filo lacca (nucleo: ../armoni/fili/lacca.toml): web
 python3 -m armoni.asserzioni blu lacca   # dalla radice del repository: l'archivio delle asserzioni (out/armoni.sqlite, out/asserzioni.md)
 cd src && python3 regioni_luoghi.py && cd ..   # macro-regione di ogni luogo, la stessa dei contesti
 python3 src/periodo.py && python3 src/letteratura.py
-python3 src/fetch_vam.py && python3 src/densita_vam.py && rm data/raw/vam.csv   # V&A: solo conteggi, il grezzo si cancella subito
+python3 src/fetch_vam.py && sha256sum data/raw/vam.csv | cut -c1-16   # l'impronta si prende PRIMA di cancellare, e va in MANIFEST.md
+python3 src/densita_vam.py && rm data/raw/vam.csv   # V&A: solo conteggi, il grezzo si cancella subito
 python3 src/scarica_wikidata.py contesti ceramiche   # le query di Wikidata, prima a mano su query.wikidata.org
 python3 src/contesti.py    # richiede shapely; scrive web/contesti.json e out/contesti.md
 python3 src/scarica_wikidata.py paesi --rifai && python3 src/qualita.py   # dopo i luoghi nuovi: altrimenti finiscono in «regione non determinata»
