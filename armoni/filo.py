@@ -121,6 +121,10 @@ def costruisci(nome):
             # il custode come lo dichiara la fonte (un'istituzione, in qualunque lingua): distinto dalla «sede»,
             # che è il punto sulla mappa scelto per la vista
             # la materia come la dichiara la fonte; i concetti, se il lettore ha una tabella di corrispondenza
+            rec['_tipo_dichiarato'] = s.get('tipo_dichiarato') or ''
+            rec['_nazionalita'] = s.get('nazionalita') or ''
+            rec['_lingua'] = s.get('lingua')
+            rec['_tipo_in_materia'] = s.get('tipo_in_materia') or []
             rec['_materia'] = (s.get('materia') or s.get('tecnica') or '', s.get('materiali'))
             rec['_custode'] = (s['custode'] if 'custode' in s else s.get('sede'), s.get('custode_qid'))
             # periodi dichiarati dal catalogo e riconosciuti nel vocabolario comune (armoni/periodi.py): solo i QID

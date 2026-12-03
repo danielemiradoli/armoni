@@ -1,5 +1,5 @@
 """Art Institute of Chicago, API pubblica (metadati CC0). File: atlante/data/raw/aic/lacca.jsonl (src/fetch_aic.py)"""
-from .inglese import materia as materia_inglese
+from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese
 import json
 
 from .. import GREZZI
@@ -17,9 +17,9 @@ def schede(ctx):
         if not ctx.passa(campi):
             continue
         luogo = d['place_of_origin'] or ''
-        yield dict(campi=campi, id='aic:%d' % d['id'], fonte='aic', titolo=d['title'], cultura=luogo,
+        yield dict(campi=campi, id='aic:%d' % d['id'], fonte='aic', titolo=d['title'], cultura=cultura_inglese(luogo), lingua='en', tipo_dichiarato=tipo_inglese(d['artwork_type_title']),
                    data_testo=d['date_display'] or '', inizio=d['date_start'], fine=d['date_end'],
-                   tecnica=d['medium_display'], materia=materia_inglese(d['medium_display']), classe=d['artwork_type_title'] or '',
+                   tecnica=d['medium_display'], materia=materia_inglese(d['medium_display']), tipo_in_materia=tipo_inglese(d['medium_display']), classe=d['artwork_type_title'] or '',
                    centro=' | '.join([luogo, d['title'] or '', d['style_title'] or '']),
                    paese=' | '.join([luogo, d['style_title'] or '']),
                    url='https://www.artic.edu/artworks/%d' % d['id'], sede=SEDE, wikidata='',

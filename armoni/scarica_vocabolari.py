@@ -23,29 +23,32 @@ DATI = Path(__file__).resolve().parent / 'dati'
 CACHE = Path('/tmp/armoni_vocabolari')
 SOGLIA_LUOGHI = 10
 PARALLELE = 4  # richieste contemporanee a Wikidata (il servizio ne accetta poche per indirizzo)
-AMBITI = {'materiale': ['Q214609'], 'tecnica': ['Q2695280'], 'oggetto': ['Q16686448', 'Q4502142']}
+# radici degli ambiti. Per i materiali anche le sostanze e gli elementi chimici: su Wikidata il ferro è un «elemento
+# chimico», non un sottotipo di «materiale», e senza questa radice ferro, rame o marmo non risultavano materiali
+AMBITI = {'materiale': ['Q214609', 'Q79529', 'Q11344'], 'tecnica': ['Q2695280'], 'oggetto': ['Q16686448', 'Q4502142']}
 SENZA_SOGLIA = {'Q6256': 'stato', 'Q3624078': 'stato', 'Q3024240': 'stato storico', 'Q5107': 'continente'}
 
 
 def sparql(q, chiave=None):
+    """Una query a Wikidata. Le risposte arrivano in JSON: una risposta troncata (succede, anche alla fine esatta di una
+    riga) non è un JSON valido, quindi si riconosce sempre e si riprova. In CSV non si poteva distinguere."""
     if chiave:
         f = CACHE / f'{chiave}.json'
         if f.exists():
             return json.load(open(f))
-    for t in range(4):
+    for t in range(5):
         r = subprocess.run(['curl', '-sS', '-m', '200', '-G', 'https://query.wikidata.org/sparql', '--data-urlencode', f'query={q}',
-                            '-H', 'Accept: text/csv', '-H', f'User-Agent: {UA}'], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout and not r.stdout.lstrip().startswith('<'):
-            righe = list(csv.DictReader(io.StringIO(r.stdout)))
-            # una risposta troncata lascia l'ultima riga a metà: si riprova invece di salvarla
-            if righe and (None in righe[-1].values() or not all(v.startswith('http://www.wikidata.org/entity/')
-                                                                 for k, v in righe[-1].items() if k in ('i', 'p') and v)):
-                time.sleep(10 * (t + 1)); continue
-            if chiave:
-                CACHE.mkdir(exist_ok=True)
-                json.dump(righe, open(CACHE / f'{chiave}.json', 'w'))
-            return righe
-        time.sleep(10 * (t + 1))
+                            '-H', 'Accept: application/sparql-results+json', '-H', f'User-Agent: {UA}'], capture_output=True, text=True)
+        try:
+            dati = json.loads(r.stdout)
+            righe = [{k: v['value'] for k, v in b.items()} for b in dati['results']['bindings']]
+        except (ValueError, KeyError):
+            time.sleep(10 * (t + 1))
+            continue
+        if chiave:
+            CACHE.mkdir(exist_ok=True)
+            json.dump(righe, open(CACHE / f'{chiave}.json', 'w'))
+        return righe
     raise RuntimeError((r.stdout or '')[:300] + r.stderr[:300])
 
 
@@ -63,7 +66,7 @@ def etichette(ids, prefisso, gentilizi=False):
     lavori = [(f'''SELECT ?p ?t ?l ?k WHERE {{ VALUES ?p {{ {' '.join('wd:' + q for q in ids[i:i + 250])} }}
               {{ ?p rdfs:label ?t BIND("n" AS ?k) }} UNION {{ ?p skos:altLabel ?t BIND("a" AS ?k) }}{gent}
               BIND(LANG(?t) AS ?l) FILTER(?l IN ({filtro})) }}''',
-               f'{prefisso}2_etichette_{i}_{zlib.crc32(" ".join(ids[i:i + 250]).encode())}') for i in range(0, len(ids), 250)]
+               f'{prefisso}2_etichette{"_g" if gentilizi else ""}_{i}_{zlib.crc32(" ".join(ids[i:i + 250]).encode())}') for i in range(0, len(ids), 250)]
     for righe in in_parallelo(lavori):
         for r in righe:
             q = qid(r['p'])
@@ -76,6 +79,20 @@ def etichette(ids, prefisso, gentilizi=False):
         for l, n in nomi[q].items():
             out[q][l].remove(n); out[q][l].insert(0, n)
     return out, nomi
+
+
+def perdite(file, chiave, nuove):
+    """Wikidata cambia: prima di sovrascrivere un vocabolario, dice quali voci ed etichette spariscono. Un'etichetta
+    tolta può essere una correzione o una perdita (il gentilizio «Korean» della Corea, 2026); chi rigenera decide, e
+    le perdite da recuperare vanno in dati/etichette_aggiunte.csv con il motivo."""
+    if not file.exists():
+        return
+    vecchie = {v['qid']: v for v in json.load(gzip.open(file, 'rt', encoding='utf-8'))[chiave]}
+    nuove = {v['qid']: v for v in nuove}
+    voci = sorted(set(vecchie) - set(nuove))
+    etich = [(q, l, e) for q, v in vecchie.items() if q in nuove for l, ts in v['etichette'].items()
+             for e in ts if e not in nuove[q]['etichette'].get(l, [])]
+    print(f'{file.name}: {len(voci)} voci e {len(etich)} etichette che la versione precedente aveva', voci[:10], etich[:20])
 
 
 def in_parallelo(lavori):
@@ -91,7 +108,7 @@ def concetti():
     radici = {q: a for a, qs in AMBITI.items() for q in qs}
     vr = ' '.join('wd:' + q for q in radici)
     lavori = [(f"SELECT DISTINCT ?i ?r WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in ids[i:i + 300])} }} VALUES ?r {{ {vr} }} ?i wdt:P279* ?r }}",
-               f'aat_ambiti_{i}') for i in range(0, len(ids), 300)]
+               f'aat_ambiti_{i}_{zlib.crc32(vr.encode())}') for i in range(0, len(ids), 300)]
     for r in (r for righe in in_parallelo(lavori) for r in righe):
             a = radici[qid(r['r'])]
             c = base[qid(r['i'])]
@@ -101,6 +118,7 @@ def concetti():
     for q in ids:
         base[q]['etichette'], base[q]['nomi'] = et[q], nomi[q]
     tieni = [base[q] for q in ids if base[q]['ambiti'] and base[q]['etichette']]
+    perdite(DATI / "concetti_aat.json.gz", "concetti", tieni)
     json.dump({'fonte': 'Wikidata (CC0), ponte verso Getty AAT (P1014)', 'ambiti': AMBITI, 'lingue': LINGUE, 'concetti': tieni},
               gzip.open(DATI / 'concetti_aat.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(len(ids), 'voci con AAT;', len(tieni), 'con un ambito (materiale, tecnica, oggetto)')
@@ -133,6 +151,7 @@ def luoghi():
     for q in ids:
         base[q]['etichette'], base[q]['nomi'] = et[q], nomi[q]
     tieni = [base[q] for q in ids if base[q]['etichette']]
+    perdite(DATI / 'luoghi_wikidata.json.gz', 'luoghi', tieni)
     json.dump({'fonte': 'Wikidata (CC0), con identificativi Getty TGN (P1667)', 'soglia_sitelinks': SOGLIA_LUOGHI,
                'senza_soglia': SENZA_SOGLIA, 'lingue': LINGUE, 'luoghi': tieni},
               gzip.open(DATI / 'luoghi_wikidata.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

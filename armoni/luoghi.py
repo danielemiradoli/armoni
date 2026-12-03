@@ -14,7 +14,9 @@ Regole, uguali per ogni fonte:
 5. se le date mancano, uno stato non si può verificare: vale il territorio;
 6. un nome seguito da una parola di periodo («Edo period», «江戸時代») è l'epoca, non il luogo; altrimenti resta un
    luogo («China», «Japan (Arita)», anche se su Wikidata sono alias della dinastia Ming o dello shogunato);
-7. per tutto il resto valgono le regole di vocabolari.scegli; la sostituzione riguarda il concetto che ha vinto,
+7. un nome di una sola parola e poco documentato (meno di 60 edizioni di Wikipedia) vale come luogo solo se nello
+   stesso testo compare anche il suo paese («Early» da «Early Christian» no; «Japan (Arita)» sì);
+8. per tutto il resto valgono le regole di vocabolari.scegli; la sostituzione riguarda il concetto che ha vinto,
    non gli sconfitti («French» non diventa un territorio d'oltremare perché la Francia è anacronistica).
 """
 import json, math, re
@@ -26,6 +28,7 @@ from . import periodi as PER
 STATI = {'stato', 'stato storico'}
 QUALIF_O_SPAZIO = r'\s*'
 VICINO = 1500  # km
+POCO_DOCUMENTATO = 60  # edizioni di Wikipedia: molti piccoli centri ne hanno decine create in automatico
 
 
 @lru_cache(None)
@@ -86,15 +89,32 @@ def luoghi_di_produzione(testo, inizio=None, fine=None):
         storici = {q for q in cand if 'stato storico' in classi(q)}
         cand -= storici
         if not cand:
-            out.append((f, None, 'entità politica (la tratta il vocabolario dei periodi), non luogo'))
+            out.append((f, None, 'entità politica (la tratta il vocabolario dei periodi), non luogo', None))
             continue
         q, m = V.scegli('luogo', cand, chiave=f)
         # la sostituzione riguarda chi ha vinto, non gli sconfitti
         if q:
+            q0 = q
             q, m2 = come_luogo(q, inizio, fine)
             m = m2 or m
-        out.append((f, q, m))
-    return out
+            out.append((f, q, m, q0))
+        else:
+            out.append((f, q, m, None))
+    # un nome di una sola parola, poco documentato, vale come luogo solo se nel testo compare anche il suo paese:
+    # «Early» (da «Early Christian») e «Mat» sono piccoli centri omonimi di parole comuni; «Japan (Arita)» resta
+    voci = V.vocabolario('luogo')[0]
+    nominati = {x[3] for x in out if x[3]} | {x[1] for x in out if x[1]}
+    finale = []
+    for f, q, m, q0 in out:
+        v = voci.get(q0 or '', {})
+        if q0 and ' ' not in f and not V.CJK.search(f) and v.get('sitelinks', 0) < POCO_DOCUMENTATO \
+                and not classi(q0) & STATI and v.get('paese'):
+            paese = v['paese']
+            if paese not in nominati and come_luogo(paese, None, None)[0] not in nominati:
+                finale.append((f, None, 'nome di una parola poco documentato, senza il suo paese nel testo'))
+                continue
+        finale.append((f, q, m))
+    return finale
 
 
 def come_luogo(q, inizio=None, fine=None):

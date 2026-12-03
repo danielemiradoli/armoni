@@ -51,3 +51,13 @@ def test_luoghi_accanto_ai_periodi():
 
 def test_uno_stato_storico_non_e_un_luogo_neppure_dalla_riserva():
     assert L.come_luogo('Q9903', 1500, 1600)[0] is None   # la dinastia Ming
+
+
+def test_un_nome_di_una_parola_poco_documentato_vuole_il_suo_paese():
+    assert [q for _, q, _ in L.luoghi_di_produzione('Early Christian', 400, 500) if q] == []   # Early, Texas
+    assert 'Arita' in [L.etichetta(q) for _, q, _ in L.luoghi_di_produzione('Japan (Arita)', 1660, 1680) if q]
+
+
+def test_american_nelle_fonti_statunitensi():
+    from armoni.fonti.inglese import cultura
+    assert cultura('American') == 'United States' and cultura('Native American, Lakota') == 'Native American, Lakota'

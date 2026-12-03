@@ -23,7 +23,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fonte = f => FONTI[CAT.fonti[f]] || CAT.fonti[f];
 const preciso = r => r[D0] !== null && r[D1] - r[D0] <= CAT.parametri.precisa;
 const elenco = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1];
-const GENERE = {materiale: 'materiale', tecnica: 'tecnica', luogo: 'luogo', periodo: 'periodo'};
+const GENERE = {materiale: 'materiale', tecnica: 'tecnica', tipo: "tipo d'opera", luogo: 'luogo', periodo: 'periodo'};
 
 // ---------- la ricerca, in qualunque lingua ----------
 const norma = t => (t || '').normalize('NFKC').toLowerCase().replace(/[\-‐–—_/.,;:'’"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -82,7 +82,7 @@ function vistaIniziale() {
   const gruppo = (k, titolo) => el('div', {}, el('h3', {}, titolo), el('div', {class: 'chips'},
     C.map((v, i) => [v, i]).filter(([v]) => v.k === k).slice(0, 12).map(([v, i]) => el('button', {onclick: () => vai({t: i})}, v.e[0], el('small', {}, NUM(v.n))))));
   $('#vista').replaceChildren(
-    el('p', {class: 'aiuto'}, 'Scrivi un materiale, un luogo, un periodo o una tecnica. Per ogni tema si vedono subito quanti pezzi ci sono, da dove vengono, di quando sono e dove le fonti tacciono.'),
+    el('p', {class: 'aiuto'}, 'Scrivi un materiale, un tipo d\'opera, un luogo, un periodo o una tecnica. Per ogni tema si vedono subito quanti pezzi ci sono, da dove vengono, di quando sono e dove le fonti tacciono.'),
     el('section', {class: 'blocco'}, el('h3', {}, 'Da dove partire'),
       el('p', {class: 'sub', style: 'margin:0 0 10px'}, 'Domande a cui i dati rispondono bene, scelte con regole fisse. Passa sopra una proposta per leggere la regola.'),
       el('div', {class: 'proposte'}, prop)),
@@ -109,6 +109,7 @@ function soggetto(i, n) {
   switch (C[i].k) {
     case 'materiale': return `${N} pezzi di ${nome(i)}`;
     case 'luogo': return `${N} pezzi fatti in ${nome(i)}`;
+    case 'tipo': return `${N} pezzi che le fonti chiamano «${nome(i)}»`;
     case 'periodo': return `${N} pezzi che le fonti attribuiscono a «${nome(i)}»`;
     default: return `${N} pezzi in cui le fonti indicano «${nome(i)}»`;
   }
@@ -277,7 +278,7 @@ const LENTE = {
     const per = d3.group(righe, r => r[F]);
     lente('silenzi', tabella(['fonte', 'pezzi', 'senza data', 'data troppo larga', 'senza luogo', 'senza materiale', 'mercato indicato'],
       [...per].sort((x, y) => y[1].length - x[1].length).map(([f, rr]) => [fonte(f), rr.length, pc(rr, r => r[D0] === null),
-        pc(rr, r => r[D0] !== null && !preciso(r)), pc(rr, r => !r[LU].length), pc(rr, r => !r[MA].length), pc(rr, r => r[ME] > 0)])),
+        pc(rr, r => r[D0] !== null && !preciso(r)), pc(rr, r => !r[LU].length), pc(rr, r => !r[MA].some(x => C[x].k === 'materiale')), pc(rr, r => r[ME] > 0)])),
       el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
   },
   async pezzi(i, righe) {
@@ -287,7 +288,7 @@ const LENTE = {
       const r = righe[k], [titolo, url] = prove[k];
       return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, titolo) : titolo),
         el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
-          ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale non indicato', ' · ', fonte(r[F])]));
+          ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
     };
     lista.append(...righe.slice(0, MOSTRA).map((_, k) => riga(k)));
     lente('pezzi', lista, righe.length > MOSTRA ? el('button', {onclick: e => { lista.append(...righe.slice(MOSTRA).map((_, k) => riga(k + MOSTRA))); e.target.remove(); }}, `Mostra tutti i ${NUM(righe.length)} pezzi`) : null);

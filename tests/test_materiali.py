@@ -53,3 +53,36 @@ def test_il_motivo_decorativo_non_e_un_materiale():
 
 def test_etichette_italiane_corrette():
     assert V.etichetta('concetto', 'Q1570182', ('it',)) == 'rivestimento'   # su Wikidata «film»
+
+
+def test_il_tipo_dichiarato_dalla_fonte():
+    from armoni.asserzioni import tipo_dichiarato
+    from armoni.fonti.inglese import tipo
+    from armoni import vocabolari as V
+    nome = lambda testo: V.etichetta('concetto', tipo_dichiarato(tipo(testo), 'en')[1] or 'nessuno', ('en',))
+    assert nome('Vessel') == 'vessel'                    # il recipiente, non la nave
+    assert nome('Box') == 'box'                          # la scatola, non il box per bambini (in italiano)
+    assert nome('Cabinet with drawers') == 'cabinetry'   # «drawers» non sono le mutande
+    assert tipo_dichiarato(tipo('Blade and mounting for Dagger (Tantō)'), 'en')[0] == 'Blade'
+
+
+def test_il_luogo_dalla_nazionalita_e_dedotto():
+    from armoni.asserzioni import asserzioni_pezzo
+    o = {'id': 'met:1', 'fonte': 'met', 'licenza': 'CC0', 'titolo': 'Side chair', 'cultura': '', 'inizio': 1760,
+         'fine': 1770, 'data_testo': '1760-70', 'criterio': '', 'grado': 'dichiarato', 'origine': '',
+         'origine_dedotta': '', 'tipo': '', 'url': '', 'mercato': '',
+         '_nazionalita': 'United States', '_tipo_dichiarato': ['Side chair', 'chair'], '_lingua': 'en'}
+    a = [x for x in asserzioni_pezzo(o, 'prova') if x['relazione'] == 'produzione.luogo']
+    assert a and all(x['grado'] == 'dedotto' and 'nazionalità' in x['metodo'] for x in a)
+
+
+def test_il_genere_d_immagine_nel_campo_della_tecnica():
+    from armoni.asserzioni import asserzioni_pezzo
+    from armoni.fonti.inglese import tipo
+    base = {'id': 'met:2', 'fonte': 'met', 'licenza': 'CC0', 'titolo': 'Poster', 'cultura': 'French', 'inizio': 1890,
+            'fine': 1895, 'data_testo': '1890-95', 'criterio': '', 'grado': 'dichiarato', 'origine': '',
+            'origine_dedotta': '', 'tipo': '', 'url': '', 'mercato': '', '_lingua': 'en', '_tipo_dichiarato': ['Print']}
+    tipi = lambda medium: {a['oggetto'] for a in asserzioni_pezzo(dict(base, _tipo_in_materia=tipo(medium),
+                           _materia=(medium, None)), 'prova') if a['relazione'] == 'classificato_come'}
+    assert len(tipi('Commercial color lithograph')) == 2   # stampa, e litografia a colori
+    assert len(tipi('Silk')) == 1                           # la seta è un materiale, non un tipo

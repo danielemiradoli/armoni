@@ -56,6 +56,11 @@ def vocabolario(tipo):
     if tipo == 'luogo' and agg.exists():
         for v in json.load(gzip.open(agg, 'rt', encoding='utf-8'))['luoghi']:
             voci.setdefault(v['qid'], v)
+    # etichette aggiunte, ciascuna con il motivo (dati/etichette_aggiunte.csv): un nostro supplemento dichiarato, solo per
+    # voci che Wikidata ha perso e che le fonti usano
+    for r in csv.DictReader(open(DATI / 'etichette_aggiunte.csv', encoding='utf-8')):
+        if r['qid'] in voci and r['etichetta'] not in voci[r['qid']]['etichette'].setdefault(r['lingua'], []):
+            voci[r['qid']]['etichette'][r['lingua']].append(r['etichetta'])
     idx, principali, lingue = defaultdict(set), defaultdict(set), defaultdict(set)
     for v in voci.values():
         nomi = {norma(n) for n in v.get('nomi', {}).values()}

@@ -1,5 +1,5 @@
 """Metropolitan Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/MetObjects.csv"""
-from .inglese import materia as materia_inglese
+from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese
 from .. import GREZZI
 from ..testo import anno
 
@@ -20,14 +20,16 @@ def schede(ctx):
     cols = list(df.columns)
     for row in df.itertuples(index=False, name=None):
         d = dict(zip(cols, row))
-        cult = d['Culture']
+        cult = cultura_inglese(d['Culture'])
         yield dict(campi=d, id='met:' + d['Object ID'], fonte='met', titolo=d['Title'] or d['Object Name'],
                    cultura=cult, data_testo=d['Object Date'], inizio=anno(d['Object Begin Date']),
-                   fine=anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), classe=d['Classification'],
+                   fine=anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), tipo_in_materia=tipo_inglese(d['Medium']), classe=d['Classification'],
                    centro=' | '.join([d['City'], d['State'], d['Region'], cult, d['Title'], d['Period']]),
                    paese=' | '.join([d['Country'], cult.split(',')[0], d['Period'], d['Dynasty']]),
                    url=d['Link Resource'], sede=SEDE,
                    licenza='CC0' if d['Is Public Domain'] == 'True' else 'metadati CC0; immagine non di pubblico dominio',
                    wikidata=d['Object Wikidata URL'].rsplit('/', 1)[-1] if d['Object Wikidata URL'] else '',
                    # dichiarati dal catalogo, per le asserzioni: periodo e artefice
-                   periodo=d['Period'], dinastia=d['Dynasty'], artefice=d['Artist Display Name'])
+                   periodo=d['Period'], dinastia=d['Dynasty'], artefice=d['Artist Display Name'],
+                   lingua='en', tipo_dichiarato=tipo_inglese(d['Object Name'] or d['Classification']),
+                   nazionalita=cultura_inglese(next((x.strip() for x in d['Artist Nationality'].split('|') if x.strip()), '')))

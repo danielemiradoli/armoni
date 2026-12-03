@@ -76,7 +76,7 @@ def costruisci():
             p['p'].append(o)
         elif r == 'materiale':
             p['m'].append(o)
-        elif r == 'produzione.tecnica':
+        elif r in ('produzione.tecnica', 'classificato_come') and o:
             p['t'].append(o)
         elif r == 'custode':
             p['c'] = o
@@ -88,7 +88,7 @@ def costruisci():
     concetti = {}
     for c, n in conta.items():
         tipo = c.split(':', 1)[0]
-        tipo_c = {'materiale': 'materiale', 'tipo': 'tecnica'}.get(tipo, tipo)
+        tipo_c = genere(c)
         if c not in ent:
             continue
         voce = {'k': tipo_c, 'n': n, 'e': etichette(tipo, c[len(tipo) + 1:] if tipo == 'luogo' else c, ent[c]['nome'] if c in ent else None)}
@@ -107,6 +107,15 @@ def costruisci():
                       sorted(set(p['p'])), sorted(set(p['m'])), sorted(set(p['t'])),
                       custodi.index(p['c']) if p.get('c') else None, dati.get('url'), sorted(set(p['mer'])), p.get('fili', [])])
     return {'pezzi': pezzi, 'fonti': fonti, 'custodi': [ent[c]['nome'] for c in custodi], 'concetti': concetti}
+
+
+def genere(c):
+    """Il genere di un tema: per i concetti Getty AAT lo dice il loro ambito (una tecnica, o un tipo d'opera)."""
+    tipo, q = c.split(':', 1)
+    if tipo != 'tipo':
+        return tipo
+    amb = V.vocabolario('concetto')[0].get(q, {}).get('ambiti', [])
+    return 'tecnica' if 'tecnica' in amb or 'oggetto' not in amb else 'tipo'
 
 
 def preciso(d):
@@ -212,7 +221,7 @@ def genitori(c, voci_c, gen):
         out = []
         for p in gen.get(q, []):
             amb = voci_c.get(p, {}).get('ambiti', [])
-            if p in RADICI or not amb:
+            if p in GENERICI or not amb:
                 continue
             out.append(('materiale:' if 'materiale' in amb else 'tipo:') + p)
         return out
@@ -226,6 +235,9 @@ def genitori(c, voci_c, gen):
 
 
 RADICI = {q for qs in __import__('armoni.scarica_vocabolari', fromlist=['x']).AMBITI.values() for q in qs}
+# temi troppo larghi per orientare: le radici degli ambiti, ciò che sta sopra di loro su Wikidata («opera», «opera
+# d'arte», «entità artificiale») e «oggetto fisico artificiale», che è la stessa radice ristretta agli oggetti materiali
+GENERICI = RADICI | {p for r in RADICI for p in __import__('armoni.asserzioni', fromlist=['x']).antenati(r)} | {'Q8205328'}
 
 
 def scrivi():
@@ -247,7 +259,7 @@ def scrivi():
         for p in su[c]:
             if p not in con:
                 tipo = p.split(':', 1)[0]
-                con[p] = {'k': {'materiale': 'materiale', 'tipo': 'tecnica'}.get(tipo, tipo), 'n': 0,
+                con[p] = {'k': genere(p), 'n': 0,
                           'e': etichette(tipo, p[len(tipo) + 1:] if tipo == 'luogo' else p)}
                 if tipo in ('materiale', 'tipo'):
                     con[p]['aat'] = voci_c[p.split(':')[1]]['aat']

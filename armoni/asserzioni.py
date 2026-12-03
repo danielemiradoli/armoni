@@ -34,6 +34,42 @@ create index a_s on asserzioni(soggetto); create index a_o on asserzioni(oggetto
 # datazioni che il catalogo non scrive in anni: le ricava ArMoni (epoca → anni, secolo → anni)
 
 
+IMMAGINI = {'Q110910970', 'Q56055236'}  # opera visuale; stampa fotografica (su Wikidata non sta sotto opera visuale)
+
+
+@lru_cache(None)
+def genitori_concetti():
+    return json.load(open(RADICE / 'armoni/dati/concetti_genitori.json', encoding='utf-8'))['genitori']
+
+
+@lru_cache(None)
+def antenati(q):
+    gen = genitori_concetti()
+    out, coda = set(), list(gen.get(q, []))
+    while coda:
+        p = coda.pop()
+        if p not in out:
+            out.add(p)
+            coda += gen.get(p, [])
+    return frozenset(out)
+
+
+def tipo_dichiarato(testi, lingua=None):
+    """(termine, concetto | None, motivo): il primo dei termini (il nome dell'oggetto e le sue riduzioni, dal più lungo)
+    che corrisponde per intero a un concetto Getty AAT di tipo oggetto."""
+    voci, idx = V.vocabolario('concetto')[:2]
+    for t in ([testi] if isinstance(testi, str) else testi):
+        k = V.norma(t)
+        cand = idx.get(k, set())
+        # il termine scritto dal catalogo è il nome del tipo: vale prima il concetto che lo porta come nome principale
+        # nella lingua della fonte («vessel» il recipiente, non la nave; «box» la scatola, non il box per bambini)
+        nel_nome = {q for q in cand if V.norma(voci[q].get('nomi', {}).get(lingua or '', '')) == k}
+        q, m = V.scegli('concetto', nel_nome or cand, 'oggetto', k)
+        if q:
+            return t, q, m
+    return None, None, 'nessun tipo riconosciuto'
+
+
 @lru_cache(None)
 def qid_gazzettiere():
     """I luoghi dei vecchi gazzettieri dei fili, già riconciliati con Wikidata (transitorio: servono finché i fili
@@ -65,6 +101,13 @@ def asserzioni_pezzo(o, nome_filo):
     for q, motivi in per_luogo.items():
         D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo (' + '; '.join(motivi) + ')', oggetto='luogo:' + q,
           prova=o['cultura'][:200] or None)
+    # senza un luogo scritto, la nazionalità dell'artefice dichiarata dalla fonte indica un luogo probabile: dedotto
+    if not trovati and o.get('_nazionalita'):
+        naz = [(f, q, m) for f, q, m in L.luoghi_di_produzione(o['_nazionalita'], o['inizio'], o['fine']) if q]
+        for f, q, m in naz:
+            D('produzione.luogo', 'dedotto', f'luogo ricavato dalla nazionalità dell\'artefice scritta dal catalogo («{f}»), '
+              f'{m}; un\'opera può essere fatta altrove', oggetto='luogo:' + q, prova=o['_nazionalita'][:200])
+        trovati = naz
     if not trovati and (o['origine'] or o.get('origine_dedotta')):
         q, m = L.come_luogo(luogo_id(o['origine'] or o['origine_dedotta'])[6:], o['inizio'], o['fine'])
         if q is None:
@@ -98,6 +141,7 @@ def asserzioni_pezzo(o, nome_filo):
     # materiali e tecniche: con la tabella di corrispondenza del lettore, se c'è; altrimenti riconosciuti nel testo
     # in cui la fonte dichiara materia e tecnica, solo fra i concetti AAT di quegli ambiti (vocabolari.py)
     materia, tabella = o.get('_materia') or ('', None)
+    tipi_dich = set()
     if tabella is not None:
         for q in tabella:
             D('materiale', 'dichiarato', f'materiale del vocabolario della fonte («{materia}»), con la tabella di '
@@ -112,7 +156,25 @@ def asserzioni_pezzo(o, nome_filo):
             rel, ent = ('materiale', 'materiale:') if 'materiale' in amb else ('produzione.tecnica', 'tipo:')
             D(rel, 'dichiarato', f'«{f}» scritto nel campo materia e tecnica del catalogo, riconosciuto fra i concetti '
               'Getty AAT', oggetto=ent + q, prova=materia[:200])
-    if o.get('tipo'):
+    # il tipo d'opera: il nome dell'oggetto che la fonte dichiara, cercato per intero fra i concetti Getty AAT di tipo
+    # oggetto (il lettore passa il nome e le sue riduzioni al nome principale); se nessuno corrisponde, niente: un
+    # pezzo di frase non basta («drawers» non sono le mutande). L'elenco di parole chiave dei titoli
+    # (atlante/src/tipi.py) resta solo come riserva, dedotta
+    tipo_testo = o.get('_tipo_dichiarato') or []
+    t, q, m = tipo_dichiarato(tipo_testo, o.get('_lingua'))
+    if q:
+        tipi_dich.add(q)
+        D('classificato_come', 'dichiarato', f'tipo d\'opera scritto dal catalogo («{t}»), {m} fra i concetti Getty AAT',
+          oggetto='tipo:' + q, prova=' | '.join(tipo_testo)[:200] if not isinstance(tipo_testo, str) else tipo_testo)
+    # nel campo della tecnica le fonti scrivono spesso il genere d'immagine («Commercial color lithograph», «Albumen
+    # silver print»): vale come tipo solo se è un'opera visiva o una stampa fotografica (Wikidata P279), non un
+    # materiale («Silk», «Paper»)
+    t, q, m = tipo_dichiarato(o.get('_tipo_in_materia') or [], o.get('_lingua'))
+    if q and q not in tipi_dich and antenati(q) & IMMAGINI:
+        tipi_dich.add(q)
+        D('classificato_come', 'dichiarato', f'genere d\'immagine scritto nel campo materia e tecnica («{t}»), {m} fra i '
+          'concetti Getty AAT', oggetto='tipo:' + q, prova=materia[:200])
+    if not tipi_dich and o.get('tipo'):
         D('classificato_come', 'dedotto', 'tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)',
           valore=o['tipo'], prova=o.get('tipo_parola'))
     return a

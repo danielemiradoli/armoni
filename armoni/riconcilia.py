@@ -27,7 +27,7 @@ from collections import Counter, defaultdict
 from . import ATLANTE
 from . import vocabolari as V
 from . import periodi as PER
-from .scarica_vocabolari import etichette, in_parallelo, qid, sparql
+from .scarica_vocabolari import etichette, in_parallelo, perdite, qid, sparql
 
 USCITA = V.DATI / 'luoghi_riconciliati.json.gz'
 LATINE = ('en', 'fr', 'de', 'it', 'es', 'nl', 'pt')
@@ -155,6 +155,7 @@ def main(fili):
         if q and q not in noti:
             origine.setdefault(q, f'riconciliazione: «{f}»' + (f' in {paese}' if paese else ''))
     voci = scheda(origine, origine)
+    perdite(USCITA, 'luoghi', voci)
     json.dump({'fonte': 'Wikidata (CC0), riconciliazione dei luoghi nominati dalle fonti', 'luoghi': voci,
                'esiti': {f'{f}|{p or ""}': [q, m] for (f, p), (q, m) in sorted(esito.items(), key=lambda x: (x[0][0], x[0][1] or ""))}},
               gzip.open(USCITA, 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
