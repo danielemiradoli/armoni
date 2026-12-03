@@ -2,34 +2,35 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15604 · asserzioni: 104121 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15890 · asserzioni: 105224 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
 | oggetto | 14117 |
-| luogo | 604 |
+| luogo | 591 |
 | periodo | 439 |
-| materiale | 231 |
+| tipo | 308 |
+| materiale | 238 |
 | autorita | 128 |
 | gruppo | 60 |
-| tipo | 16 |
 | fonte | 7 |
 | filo | 2 |
 
 | relazione | grado | asserzioni |
 | --- | --- | ---: |
-| classificato_come | dedotto | 12800 |
+| classificato_come | dedotto | 8716 |
+| classificato_come | dichiarato | 4700 |
 | custode | dichiarato | 14135 |
-| materiale | dichiarato | 21778 |
+| materiale | dichiarato | 22274 |
 | membro_di | documentato | 13499 |
 | membro_di | ipotetico | 636 |
-| mercato_destinazione | dichiarato | 18 |
+| mercato_destinazione | dichiarato | 12 |
 | periodo.definizione | dichiarato | 1371 |
 | produzione.artefice | dichiarato | 2242 |
 | produzione.data | dedotto | 6460 |
 | produzione.data | dichiarato | 6021 |
-| produzione.luogo | dichiarato | 13617 |
-| produzione.luogo | dedotto | 475 |
+| produzione.luogo | dichiarato | 13577 |
+| produzione.luogo | dedotto | 512 |
 | produzione.periodo | dichiarato | 10731 |
 | produzione.tecnica | dichiarato | 338 |
 
