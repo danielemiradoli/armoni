@@ -22,10 +22,15 @@
 #  Esportare in: data/raw/contesti/natura_luogo.csv
 #  Se il file manca, contesti.py tiene «luogo» per tutti e il build non si rompe.
 
+#  CAMBIATO IL 3/12/2026. La query cercava da se' i luoghi, con un SELECT DISTINCT
+#  su tutto cio' che un fenomeno artistico nomina: il servizio di Wikidata non lo
+#  regge piu' e risponde «upstream request timeout». I luoghi ora arrivano dalla
+#  colonna ?x di contesti_dove.csv, cioe' esattamente i luoghi che i contesti usano
+#  (#LUOGHI#, riempito da src/scarica_wikidata.py). Non e' un insieme piu' largo ne'
+#  piu' stretto di quello che serve: contesti.py cerca qui solo i luoghi che ha.
+
 SELECT ?x ?classe WHERE {
-  {
-    SELECT DISTINCT ?x WHERE { ?c wdt:P31/wdt:P279* wd:Q968159 . ?c ?p ?x . ?x wdt:P17 ?paese }
-  }
+  VALUES ?x { #LUOGHI# }
   ?x wdt:P31 ?t .
   VALUES (?radice ?classe) {
     (wd:Q33506  "museo")
