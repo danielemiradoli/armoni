@@ -2,64 +2,65 @@
 
 Rigenerato da `src/build.py` (nucleo: `armoni/fili/blu.toml`). Ogni cifra si ricalcola dai file in `data/`.
 
-Pezzi: **8909** — Met 1643, Cleveland 381, Wikidata fuori dagli Stati Uniti 101, ColBase 1707, eMuseum 5077.
+Pezzi: **8977** — Met 1649, Cleveland 381, Wikidata fuori dagli Stati Uniti 102, ColBase 1747, eMuseum 5098.
 
 ## Inclusione
 
 | grado | pezzi |
 | --- | ---: |
-| documentato | 8273 (92.9%) |
-| ipotetico | 636 (7.1%) |
+| documentato | 8342 (92.9%) |
+| ipotetico | 635 (7.1%) |
 
 ## Precisione del luogo d'origine
 
 | precisione | pezzi |
 | --- | ---: |
-| paese | 6549 (73.5%) |
-| nessun luogo | 1480 (16.6%) |
-| citta | 873 (9.8%) |
-| regione | 6 (0.1%) |
-| zona | 1 (0.0%) |
+| paese | 5558 (61.9%) |
+| nessun luogo | 1329 (14.8%) |
+| zona | 1078 (12.0%) |
+| citta | 1009 (11.2%) |
+| non dichiarata | 2 (0.0%) |
+| regione | 1 (0.0%) |
 
-Attribuzione del luogo dichiarata incerta dal catalogo: 36 (0.4%).
+Attribuzione del luogo dichiarata incerta dal catalogo: 35 (0.4%).
 
-Senza luogo dichiarato ma con luogo dedotto (Giappone, ColBase/Tokyo, strato separato): 676.
+Senza luogo dichiarato ma con luogo dedotto (Giappone, ColBase/Tokyo, strato separato): 496.
 
 ## Origine (prime 15)
 
 | luogo | pezzi |
 | --- | ---: |
-| Corea | 4691 |
-| — | 1480 |
-| Cina | 949 |
-| Giappone | 679 |
-| Jingdezhen | 353 |
-| Delft | 202 |
-| Iznik | 107 |
-| Vietnam | 73 |
-| Paesi Bassi | 70 |
+| Corea | 4666 |
+| — | 1329 |
+| Cina | 958 |
+| Giappone (territorio attuale) | 671 |
+| Jingdezhen | 340 |
+| Delft | 201 |
+| Imari | 182 |
+| İznik | 106 |
+| Vietnam (territorio attuale) | 72 |
+| Corea del Sud | 40 |
+| Paesi Bassi | 37 |
 | Kashan | 35 |
-| Iran | 32 |
-| Arita | 25 |
-| Kyoto | 17 |
-| Hoshigaoka Kiln | 14 |
-| Kütahya | 13 |
+| Olanda | 34 |
+| Gran Bretagna | 28 |
+| Iran (territorio attuale) | 28 |
 
 ## Dove sono conservati
 
 | sede | pezzi |
 | --- | ---: |
-| Museo nazionale di Corea | 2620 |
-| Corea | 2457 |
-| Metropolitan Museum, New York | 1643 |
-| Museo nazionale di Tokyo | 1161 |
-| Museo nazionale di Kyoto | 462 |
+| Museo nazionale della Corea | 2620 |
+| Corea del Sud | 2478 |
+| Metropolitan Museum of Art | 1649 |
+| Museo nazionale di Tokyo | 1191 |
+| Museo Nazionale di Kyoto | 471 |
 | Cleveland Museum of Art | 381 |
-| Museo nazionale del Kyushu | 85 |
+| Museo nazionale di Kyushu | 86 |
 | Coleção Museu Paulista | 65 |
 | Setagaya Art Museum | 11 |
 | Museu do Centro Científico e Cultural de Macau | 8 |
-| National Palace Museum | 5 |
+| National Palace Museum | 6 |
 | Coleção Museu de Itaipu | 2 |
 
 Origine Wikidata = Repubblica Popolare Cinese per oggetti anteriori al 1949: 0.
@@ -70,28 +71,28 @@ Con mercato riconosciuto: 9. «Export» senza destinazione: 3.
 
 ## Date
 
-Senza intervallo utilizzabile: 1482.
+Senza intervallo utilizzabile: 1513.
 
 ## Licenze
 
 | licenza | pezzi |
 | --- | ---: |
 | KOGL tipo 1 — fonte: 국립중앙박물관, eMuseum (emuseum.go.kr) | 2620 |
-| CC0 | 1904 |
-| CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム) | 1707 |
+| CC0 | 1908 |
+| CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム) | 1747 |
 | KOGL tipo 1 — fonte: 국립고궁박물관, eMuseum (emuseum.go.kr) | 793 |
-| KOGL tipo 1 — fonte: 국립공주박물관, eMuseum (emuseum.go.kr) | 517 |
+| KOGL tipo 1 — fonte: 국립공주박물관, eMuseum (emuseum.go.kr) | 516 |
 | KOGL tipo 1 — fonte: 국립춘천박물관, eMuseum (emuseum.go.kr) | 204 |
+| KOGL tipo 1 — fonte: 중원대학교박물관, eMuseum (emuseum.go.kr) | 169 |
 | KOGL tipo 1 — fonte: 국립민속박물관, eMuseum (emuseum.go.kr) | 159 |
-| KOGL tipo 1 — fonte: 중원대학교박물관, eMuseum (emuseum.go.kr) | 156 |
-| metadati CC0; immagine non di pubblico dominio | 111 |
+| metadati CC0; immagine non di pubblico dominio | 113 |
 | KOGL tipo 1 — fonte: 국립청주박물관, eMuseum (emuseum.go.kr) | 108 |
-| CC0 (Wikidata) | 101 |
+| CC0 (Wikidata) | 102 |
 | KOGL tipo 1 — fonte: 국립대구박물관, eMuseum (emuseum.go.kr) | 100 |
 | KOGL tipo 1 — fonte: 국립김해박물관, eMuseum (emuseum.go.kr) | 52 |
 | KOGL tipo 1 — fonte: 국립나주박물관, eMuseum (emuseum.go.kr) | 48 |
+| KOGL tipo 1 — fonte: 고려청자박물관, eMuseum (emuseum.go.kr) | 48 |
 | KOGL tipo 1 — fonte: 부산광역시립박물관, eMuseum (emuseum.go.kr) | 43 |
-| KOGL tipo 1 — fonte: 고려청자박물관, eMuseum (emuseum.go.kr) | 39 |
 | KOGL tipo 1 — fonte: 국립전주박물관, eMuseum (emuseum.go.kr) | 37 |
 | KOGL tipo 1 — fonte: 국립부여박물관, eMuseum (emuseum.go.kr) | 36 |
 | KOGL tipo 1 — fonte: 국립광주박물관, eMuseum (emuseum.go.kr) | 30 |

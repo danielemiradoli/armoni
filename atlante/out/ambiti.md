@@ -5,10 +5,10 @@ base pubblica per «Cerca un tema». I pezzi sono distinti: ognuno compare una v
 
 | ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ceramica | materia | A | pezzi | 7941 | 7005 (88%) | 7695 (97%) | 89 | 1 |
-| Lacca | materia | A | pezzi | 3198 | 3160 (99%) | 3186 (100%) | 91 | 3 |
-| Metallo | materia | A | pezzi | 1108 | 1094 (99%) | 1107 (100%) | 58 | 1 |
-| Legno | materia | A | pezzi | 2011 | 1909 (95%) | 1988 (99%) | 66 | 1 |
+| Ceramica | materia | A | pezzi | 8010 | 7047 (88%) | 7762 (97%) | 91 | 1 |
+| Lacca | materia | A | pezzi | 3207 | 3169 (99%) | 3195 (100%) | 91 | 3 |
+| Metallo | materia | A | pezzi | 1109 | 1095 (99%) | 1108 (100%) | 58 | 1 |
+| Legno | materia | A | pezzi | 2013 | 1911 (95%) | 1990 (99%) | 66 | 1 |
 | Tessili e fibre | materia | A | pezzi | 276 | 275 (100%) | 276 (100%) | 22 | 3 |
 | Vetro | materia | A | pezzi | 54 | 54 (100%) | 53 (98%) | 25 | 1 |
 | Pittura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
@@ -32,10 +32,10 @@ modello il dato che servirebbe. Si mostra come tale.
 
 ## Radici di ogni ambito
 
-- **Ceramica**: ceramica (7941)
-- **Lacca**: lacca (3198), lacca (rivestimento) (3195), lacca (resina) (1)
-- **Metallo**: metallo (1108)
-- **Legno**: legno (2011)
+- **Ceramica**: ceramica (8010)
+- **Lacca**: lacca (3207), lacca (rivestimento) (3204), lacca (resina) (1)
+- **Metallo**: metallo (1109)
+- **Legno**: legno (2013)
 - **Tessili e fibre**: fibra naturale (276), seta (269), cotone (19)
 - **Vetro**: vetro (54)
 - **Pittura**: nessuna radice dichiarata (ambito previsto, non ancora definito).

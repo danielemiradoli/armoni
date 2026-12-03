@@ -91,6 +91,13 @@ RELAZIONI = {
 # contesti. Ora controlla anche `web/luoghi.json`.
 PRECISIONE_LUOGO = ("citta", "zona", "paese", "regione", "istituzione")
 
+# Un luogo puo' non avere nessuna precisione. La base la ricava dalle classi che
+# Wikidata dichiara (P31, poi P279*), e per qualche luogo Wikidata non dice di che
+# cosa si tratta: il campo allora resta vuoto invece di prendere un livello a caso.
+# E' la regola 4 applicata ai luoghi: dove la fonte tace, lo si dice. Misurato il
+# 3/12/2026 sui fili blu e lacca: 2 luoghi su 213.
+PRECISIONE_ASSENTE = None
+
 # Transitorio, non canonico: il secchio unico che `atlante/src/contesti.py`
 # assegnava a tutto cio' che sta dentro un paese, senza distinguere una citta'
 # da un'area culturale da un museo. La suddivisione e' scritta e misurata

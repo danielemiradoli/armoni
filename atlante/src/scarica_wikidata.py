@@ -45,6 +45,7 @@ PASSO = {'contesti_natura_luogo': 150}
 GRUPPI = {
     'ceramiche': {'wikidata_ceramiche': 'data/raw/wikidata_ceramiche.csv'},
     'aree': {'aree': 'data/raw/aree.csv'},
+    'paesi': {'paesi_luoghi': 'data/paesi_luoghi.csv'},
     # l'ordine conta: prima le query che stanno in piedi da sole, poi quelle che
     # chiedono una lista ricavata dalle risposte precedenti (vedi DIPENDE)
     'contesti': {f'contesti_{a}': f'data/raw/contesti/{b}.csv' for a, b in (
@@ -99,6 +100,13 @@ def luoghi_dell_atlante():
     if f.exists():
         for l in json.load(open(f, encoding='utf-8')):
             ids |= {str(l.get('qid') or ''), str(l.get('id') or ''), str(l.get('paese') or '')}
+    f = ROOT / 'web/densita_vam.json'
+    if f.exists():
+        for l in json.load(open(f, encoding='utf-8'))['luoghi']:
+            ids.add(str(l.get('qid') or ''))
+    for d in sorted((ROOT / 'web/fili').glob('*/luoghi.json')):
+        for l in json.load(open(d, encoding='utf-8')):
+            ids |= {str(l.get('qid') or ''), str(l.get('id') or ''), str(l.get('paese') or '')}
     f = ROOT / 'web/contesti.json'
     if f.exists():
         for e in json.load(open(f, encoding='utf-8'))['elementi']:
@@ -114,8 +122,8 @@ def luoghi_dell_atlante():
 def riempi(nome, testo):
     """Il testo della query con il segnaposto riempito, a blocchi: una lista di
     decine di migliaia di voci in una query sola fa scadere il tempo del servizio."""
-    if nome == 'aree':
-        ids, segno = luoghi_dell_atlante(), '#LUOGHI#'
+    if nome in ('aree', 'paesi_luoghi'):
+        ids, segno, da = luoghi_dell_atlante(), '#LUOGHI#', 'i file dell\'Atlante'
     elif nome in DIPENDE:
         segno, da, colonna = DIPENDE[nome]
         ids = voci(da, colonna)

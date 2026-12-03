@@ -8,8 +8,8 @@ Atlante storico e geografico della storia dell'arte globale, costruito sul model
 | --- | --- | --- |
 | 0 · spazio-tempo | confini storici per istantanee (700–2010, 29 anni), terre emerse | `web/confini/`, `web/terre.json` |
 | 1 · periodi | **PeriodO** più le epoche di **Japan Search** (in giapponese): 1.237 definizioni di periodo per 10 regioni, ognuna con l'autorità che la definisce e la lingua del nome; in alternativa le dinastie di Wikidata | `data/p0d.json`, `web/periodo.json`, `data/periodi.csv` |
-| 2 · luoghi | centri di produzione, paesi, zone, sedi; ognuno con QID, **precisione** e metodo di risoluzione | `data/luoghi.csv` |
-| 3 · entità | 2.024 pezzi con data da Met e Cleveland, più 101 da Wikidata conservati fuori dagli Stati Uniti (39 con data): origine, sede attuale, mercato dichiarato, intervallo | `web/opere.json` |
+| 2 · luoghi | i luoghi vengono dalla base (`armoni/luoghi.py`): 109 nel filo blu, 104 in quello della lacca, ognuno con QID, **precisione** letta da Wikidata, metodo e macro-regione. `data/luoghi.csv` resta il gazzettiere di ripiego | `web/luoghi.json` |
+| 3 · entità | 8.977 pezzi del filo blu e bianco: eMuseum 5.098, ColBase 1.747, Met 1.649, Cleveland 381, Wikidata fuori dagli Stati Uniti 102. Ognuno con origine, sede attuale, mercato dichiarato e intervallo di datazione; 7.464 hanno una data. Il filo della lacca ne ha altri 5.235 (`web/fili/lacca/`) | `web/opere.json` |
 | 4 · relazioni | origine → sede (spostamento), origine → mercato (solo se il catalogo scrive «for … market») | calcolate nella pagina |
 | 3b · densità V&A | 6.396 ceramiche del V&A ridotte a conteggi per luogo e decennio, senza schede (condizioni d'uso del museo) | `web/densita_vam.json` |
 | 3c · consumo dalla letteratura | siti archeologici (costa swahili e oltre) con i numeri dei frammenti cinesi ricavati da articoli; ogni numero con autore e pagina; `src/letteratura.py` rifiuta righe senza provenienza | `data/siti_consumo.csv`, `data/bibliografia.csv`, `data/letteratura.csv` |
@@ -35,18 +35,21 @@ python3 src/build.py       # filo blu e bianco (nucleo: ../armoni/fili/blu.toml)
 python3 src/filo_lacca.py  # filo lacca (nucleo: ../armoni/fili/lacca.toml): web/fili/lacca/*.json, out/filo_lacca.md
 python3 -m armoni.asserzioni blu lacca   # dalla radice del repository: l'archivio delle asserzioni (out/armoni.sqlite, out/asserzioni.md)
 cd src && python3 regioni_luoghi.py && cd ..   # macro-regione di ogni luogo, la stessa dei contesti
-python3 src/periodo.py && python3 src/letteratura.py && python3 src/qualita.py
-python3 src/fetch_vam.py && python3 src/densita_vam.py   # V&A: solo conteggi; cancellare data/raw/vam.csv entro 4 settimane
-# contesti: eseguire le query data/query/contesti_*.rq su query.wikidata.org, CSV in data/raw/contesti/
+python3 src/periodo.py && python3 src/letteratura.py
+python3 src/fetch_vam.py && python3 src/densita_vam.py && rm data/raw/vam.csv   # V&A: solo conteggi, il grezzo si cancella subito
+python3 src/scarica_wikidata.py contesti ceramiche   # le query di Wikidata, prima a mano su query.wikidata.org
 python3 src/contesti.py    # richiede shapely; scrive web/contesti.json e out/contesti.md
-python3 src/aree.py        # aloni: superficie da Wikidata (data/query/aree.rq) o dai confini 2010; scrive web/aree.json
-python3 -m pytest tests    # 31 guardie
+python3 src/scarica_wikidata.py paesi --rifai && python3 src/qualita.py   # dopo i luoghi nuovi: altrimenti finiscono in «regione non determinata»
+python3 src/scarica_wikidata.py aree --rifai && python3 src/aree.py   # aloni: superficie dichiarata su Wikidata, o il poligono del paese quando il luogo è un paese
+cd .. && python3 -m armoni.indice && cd atlante   # «Cerca un tema», che i livelli degli ambiti leggono
+python3 src/ambiti.py      # livelli degli ambiti: web/ambiti.json, out/ambiti.md
+python3 -m pytest tests    # 45 guardie (122 con quelle della base)
 cd web && python3 -m http.server
 ```
 
 ## Cosa i dati dicono già (out/metrics.md)
 
-- **Il 75% dei pezzi è localizzato solo per paese.** Jingdezhen è nominata in 59 schede: «Cina» in 679.
+- **Il 62% dei pezzi è localizzato solo per paese**, l'11% per città. Jingdezhen compare in 340 schede, «Cina» in 959, «Corea» in 4.666: i musei coreani di eMuseum portano 5.098 pezzi e quasi mai dicono dove sono stati fatti, oltre al paese.
 - Il V&A, anche se solo in forma di conteggi, ribalta la precisione: **il 68% dei suoi pezzi collocati è localizzato per città**, contro il 25% delle altre fonti; Jingdezhen vi compare 1.339 volte. Ma è un museo inglese, e la sua densità si concentra in Inghilterra.
 - Con ColBase (1.707 ceramiche dei musei nazionali giapponesi, CC BY) le schede conservate negli Stati Uniti scendono dal 95% al **53%**. Ma ColBase porta il proprio silenzio: 1.332 pezzi senza luogo d'origine nel record (quasi tutti nel dipartimento di ceramica giapponese, che non lo dichiara; non lo deduciamo dal dipartimento perché vi compaiono anche pezzi olandesi) e 760 senza data.
 - In precedenza il 95% dei pezzi era conservato in **due musei degli Stati Uniti**. La terza fonte (Wikidata, collezioni fuori dagli USA) aggiunge São Paulo, Tokyo, Taipei, Macao, ma porta solo 101 pezzi, 68 dei quali azulejos del Museu Paulista senza data: entrano nei dati e non nel tempo.
@@ -56,7 +59,8 @@ cd web && python3 -m http.server
 
 - In Asia il colore è quasi sempre dichiarato (90-100%) ma il luogo raramente è una città (Giappone 1-14%); in Europa e Anatolia il contrario (città 65-100%, colore dichiarato 3-30% dal Cinquecento: Iznik e Delft). Dove i cataloghi sanno il luogo non sanno il colore, e viceversa.
 - Asia meridionale e Africa sono vuote nei cataloghi museali; l'Africa compare solo nello strato bibliografico.
-- Fuori dalla tabella: 609 pezzi senza luogo, 834 senza data.
+- Fuori dalla tabella: 470 pezzi senza luogo (98 con un luogo dedotto), 1.513 senza data, 4 prima dell'800.
+- Dentro la tabella, **74% dei pezzi ha una datazione più larga di 60 anni**: il secolo di una cella è quello del punto medio, quindi un pezzo datato «dinastia Joseon» sta in una colonna sola come se fosse datato a un anno.
 
 ## Chi definisce il tempo (out/periodo.md)
 

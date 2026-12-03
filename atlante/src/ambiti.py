@@ -96,7 +96,10 @@ def livello(cat, per_q, per_aat, amb):
     # «precisa» anni. Un test confronta questi conti con il sommario della base.
     par = cat['parametri']
     precisa, quarto = par['precisa'], par['quarto']
-    luoghi, quarti, con_data, con_luogo, vaghi = Counter(), Counter(), 0, 0, 0
+    # Colonna 5 della riga: la fonte il luogo lo ha scritto, oppure ArMoni lo ha
+    # ricavato (quasi sempre dalla nazionalita' di chi ha fatto il pezzo). Si contano
+    # separati, come fa il sommario della base: dichiarato e dedotto restano distinti.
+    luoghi, scritti, quarti, con_data, con_luogo, vaghi = Counter(), Counter(), Counter(), 0, 0, 0
     for riga in pezzi.values():
         d0, d1 = riga[1], riga[2]
         if d0 is not None and d1 - d0 <= precisa:
@@ -109,6 +112,8 @@ def livello(cat, per_q, per_aat, amb):
             con_luogo += 1
         for li in riga[4]:
             luoghi[li] += 1
+            if riga[5]:
+                scritti[li] += 1
 
     con = cat['concetti']
     return {
@@ -122,7 +127,8 @@ def livello(cat, per_q, per_aat, amb):
                     'i': r['i'], 'pezzi': con[r['i']]['n']} for r in trovate],
         'radici_mancanti': [{'nome': r['nome'], 'aat': r['aat']} for r in mancanti],
         'luoghi': [{'nome': con[i]['e'][0], 'q': con[i].get('q'),
-                    'lat': con[i].get('lat'), 'lon': con[i].get('lon'), 'pezzi': n}
+                    'lat': con[i].get('lat'), 'lon': con[i].get('lon'), 'pezzi': n,
+                    'scritto': scritti.get(i, 0)}
                    for i, n in luoghi.most_common() if con[i].get('lat') is not None],
         'quarti': [[a, n] for a, n in sorted(quarti.items())],
     }

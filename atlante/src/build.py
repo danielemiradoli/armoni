@@ -37,7 +37,11 @@ def main():
 def scrivi_metriche(opere, luoghi, scarti):
     n = len(opere)
     pct = lambda k: f'{k} ({100 * k / n:.1f}%)'
-    prec = Counter(luoghi[o['origine']]['precisione'] if o['origine'] else 'nessun luogo' for o in opere)
+    # «non dichiarata»: il luogo c'e', ma Wikidata non dice di che cosa si tratta e la
+    # base lascia il campo vuoto (comune.PRECISIONE_ASSENTE). Scritto «None» sembrava
+    # un guasto del programma.
+    prec = Counter(luoghi[o['origine']]['precisione'] or 'non dichiarata' if o['origine']
+                   else 'nessun luogo' for o in opere)
     righe = ['# Metriche dell\'atlante — taglio «blu e bianco»', '',
              'Rigenerato da `src/build.py` (nucleo: `armoni/fili/blu.toml`). Ogni cifra si ricalcola dai file in `data/`.', '',
              f'Pezzi: **{n}** — Met {sum(o["fonte"] == "met" for o in opere)}, Cleveland {sum(o["fonte"] == "cma" for o in opere)}, '

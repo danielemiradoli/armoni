@@ -178,6 +178,10 @@ def test_la_radice_dice_quello_che_dice_il_sommario_della_base():
         assert liv['con_luogo'] == s['n'] - senza_luogo, f"{a['id']}: con un luogo"
         assert liv['vaghi'] == s['vaghi'], f"{a['id']}: datazioni larghe {liv['vaghi']} contro {s['vaghi']}"
         assert dict(liv['quarti']) == {int(k): v for k, v in s['q'].items()}, f"{a['id']}: il tempo non coincide"
+        scritti_qui = {l['nome']: l['scritto'] for l in liv['luoghi']}
+        scritti_la = {cat['concetti'][j]['e'][0]: w for j, _, w in s['lu']
+                      if cat['concetti'][j].get('lat') is not None}
+        assert scritti_qui == scritti_la, f"{a['id']}: i luoghi scritti dalla fonte non coincidono"
         provati += 1
     assert provati >= 3, 'troppo pochi livelli con una radice sola: il confronto non prova niente'
 

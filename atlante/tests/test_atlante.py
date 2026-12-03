@@ -14,6 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OPERE = json.load(open(ROOT / 'web/opere.json', encoding='utf-8'))
 LUOGHI = {r['id']: r for r in csv.DictReader(open(ROOT / 'data/luoghi.csv', encoding='utf-8'))}
+# I luoghi come l'atlante li pubblica, cioe' come li da' la base: la chiave e'
+# l'identificativo Wikidata, e dentro c'e' il nome italiano. Diverso da LUOGHI, che
+# e' il gazzettiere, cioe' l'elenco di nomi che resta come ripiego.
+LUOGHI_WEB = {l['id']: l for l in json.load(open(ROOT / 'web/luoghi.json', encoding='utf-8'))}
 
 
 def test_nessun_tessile():
@@ -57,8 +61,15 @@ def test_mercato_non_inventato():
 
 
 def test_cina_per_portogallo():
+    """Il catalogo scrive «Chinese, for Portuguese market»: l'origine e' la Cina e il
+    mercato il Portogallo. Da quando i luoghi vengono dalla base, un'opera porta
+    l'identificativo del luogo e non il suo nome, quindi il controllo passa per
+    luoghi.json: quello che deve restare vero e' il nome, non la forma dell'id."""
     o = [o for o in OPERE if o['cultura'] == 'Chinese, for Portuguese market']
-    assert o and all(x['origine'] == 'China' and x['mercato'] == 'Portugal' for x in o)
+    assert o
+    for x in o:
+        assert LUOGHI_WEB[x['origine']]['nome'].startswith('Cina'), LUOGHI_WEB[x['origine']]['nome']
+        assert LUOGHI_WEB[x['mercato']]['nome'].startswith('Portogallo'), LUOGHI_WEB[x['mercato']]['nome']
 
 
 WD = [o for o in OPERE if o['fonte'] == 'wd']
@@ -165,8 +176,14 @@ def test_qualita_conta_tutti_i_pezzi():
 
 
 def test_luogo_dedotto_non_tocca_il_dichiarato():
+    """Il luogo dedotto vale solo per le schede del Museo nazionale di Tokyo che il
+    luogo non lo dichiarano, e non riempie mai il campo dichiarato. La sede ora e' il
+    QID del museo (Q653433), non il suo nome inglese."""
     ded = [o for o in OPERE if o.get('origine_dedotta')]
-    assert ded and all(o['fonte'] == 'colbase' and o['origine'] is None and o['sede'] == 'Tokyo National Museum' for o in ded)
+    assert ded
+    for o in ded:
+        assert o['fonte'] == 'colbase' and o['origine'] is None, o['id']
+        assert LUOGHI_WEB[o['sede']]['nome'] == 'Museo nazionale di Tokyo', LUOGHI_WEB[o['sede']]['nome']
 
 
 def test_fonti_mancanti_dichiarate():
@@ -293,7 +310,10 @@ def test_vocabolari_rispettano_l_accordo_comune():
     # contesti, cioe' l'unico file che non li usa tutti.
     for f in [ROOT / "web/luoghi.json", *ROOT.glob("web/fili/*/luoghi.json")]:
         pr = {l.get("precisione") for l in json.load(open(f, encoding="utf-8"))}
-        fuori = pr - set(comune.PRECISIONE_LUOGO)
+        # Ammesso in piu' il campo vuoto, che la base usa quando Wikidata non dice
+        # di che cosa si tratta: una precisione mancante dichiarata vale piu' di una
+        # scelta a caso (comune.PRECISIONE_ASSENTE).
+        fuori = pr - set(comune.PRECISIONE_LUOGO) - {comune.PRECISIONE_ASSENTE}
         assert not fuori, "%s: precisioni non dichiarate %s" % (f, fuori)
 
     # I CONTESTI: ammesso in piu' il solo valore transitorio, e confinato qui.

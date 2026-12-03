@@ -1,50 +1,260 @@
 item,paese,paeseLabel
+http://www.wikidata.org/entity/Q15,,
+http://www.wikidata.org/entity/Q16,http://www.wikidata.org/entity/Q16,Canada
 http://www.wikidata.org/entity/Q17,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q20,http://www.wikidata.org/entity/Q20,Norway
 http://www.wikidata.org/entity/Q21,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q22,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q25,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q27,http://www.wikidata.org/entity/Q27,Ireland
+http://www.wikidata.org/entity/Q28,http://www.wikidata.org/entity/Q28,Hungary
 http://www.wikidata.org/entity/Q29,http://www.wikidata.org/entity/Q29,Spain
 http://www.wikidata.org/entity/Q30,http://www.wikidata.org/entity/Q30,United States
 http://www.wikidata.org/entity/Q31,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q32,http://www.wikidata.org/entity/Q32,Luxembourg
+http://www.wikidata.org/entity/Q33,http://www.wikidata.org/entity/Q33,Finland
 http://www.wikidata.org/entity/Q34,http://www.wikidata.org/entity/Q34,Sweden
 http://www.wikidata.org/entity/Q35,http://www.wikidata.org/entity/Q756617,Kingdom of Denmark
+http://www.wikidata.org/entity/Q36,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q37,http://www.wikidata.org/entity/Q37,Lithuania
 http://www.wikidata.org/entity/Q38,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q39,,
 http://www.wikidata.org/entity/Q40,http://www.wikidata.org/entity/Q40,Austria
+http://www.wikidata.org/entity/Q41,http://www.wikidata.org/entity/Q41,Greece
 http://www.wikidata.org/entity/Q43,http://www.wikidata.org/entity/Q43,Turkey
 http://www.wikidata.org/entity/Q45,http://www.wikidata.org/entity/Q45,Portugal
 http://www.wikidata.org/entity/Q46,,
 http://www.wikidata.org/entity/Q55,http://www.wikidata.org/entity/Q29999,Kingdom of the Netherlands
+http://www.wikidata.org/entity/Q60,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q61,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q62,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q64,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q65,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q77,http://www.wikidata.org/entity/Q77,Uruguay
+http://www.wikidata.org/entity/Q78,http://www.wikidata.org/entity/Q39,Switzerland
 http://www.wikidata.org/entity/Q79,http://www.wikidata.org/entity/Q79,Egypt
 http://www.wikidata.org/entity/Q84,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q85,http://www.wikidata.org/entity/Q79,Egypt
 http://www.wikidata.org/entity/Q90,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q96,http://www.wikidata.org/entity/Q96,Mexico
+http://www.wikidata.org/entity/Q100,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q117,http://www.wikidata.org/entity/Q117,Ghana
 http://www.wikidata.org/entity/Q142,http://www.wikidata.org/entity/Q142,France
 http://www.wikidata.org/entity/Q145,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q148,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q155,http://www.wikidata.org/entity/Q155,Brazil
 http://www.wikidata.org/entity/Q159,http://www.wikidata.org/entity/Q159,Russia
 http://www.wikidata.org/entity/Q183,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q184,http://www.wikidata.org/entity/Q184,Belarus
+http://www.wikidata.org/entity/Q189,http://www.wikidata.org/entity/Q189,Iceland
+http://www.wikidata.org/entity/Q191,http://www.wikidata.org/entity/Q191,Estonia
+http://www.wikidata.org/entity/Q211,http://www.wikidata.org/entity/Q211,Latvia
+http://www.wikidata.org/entity/Q212,http://www.wikidata.org/entity/Q212,Ukraine
+http://www.wikidata.org/entity/Q213,http://www.wikidata.org/entity/Q213,Czech Republic
+http://www.wikidata.org/entity/Q215,http://www.wikidata.org/entity/Q215,Slovenia
+http://www.wikidata.org/entity/Q216,http://www.wikidata.org/entity/Q37,Lithuania
+http://www.wikidata.org/entity/Q218,http://www.wikidata.org/entity/Q218,Romania
+http://www.wikidata.org/entity/Q219,http://www.wikidata.org/entity/Q219,Bulgaria
+http://www.wikidata.org/entity/Q220,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q221,http://www.wikidata.org/entity/Q221,North Macedonia
+http://www.wikidata.org/entity/Q224,http://www.wikidata.org/entity/Q224,Croatia
+http://www.wikidata.org/entity/Q227,http://www.wikidata.org/entity/Q227,Azerbaijan
+http://www.wikidata.org/entity/Q230,http://www.wikidata.org/entity/Q230,Georgia
+http://www.wikidata.org/entity/Q239,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q252,http://www.wikidata.org/entity/Q252,Indonesia
+http://www.wikidata.org/entity/Q258,http://www.wikidata.org/entity/Q258,South Africa
+http://www.wikidata.org/entity/Q262,http://www.wikidata.org/entity/Q262,Algeria
 http://www.wikidata.org/entity/Q265,http://www.wikidata.org/entity/Q265,Uzbekistan
 http://www.wikidata.org/entity/Q270,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q298,http://www.wikidata.org/entity/Q298,Chile
+http://www.wikidata.org/entity/Q365,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q403,http://www.wikidata.org/entity/Q403,Serbia
+http://www.wikidata.org/entity/Q406,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q408,http://www.wikidata.org/entity/Q408,Australia
+http://www.wikidata.org/entity/Q414,http://www.wikidata.org/entity/Q414,Argentina
+http://www.wikidata.org/entity/Q419,http://www.wikidata.org/entity/Q419,Peru
+http://www.wikidata.org/entity/Q423,http://www.wikidata.org/entity/Q423,North Korea
+http://www.wikidata.org/entity/Q424,http://www.wikidata.org/entity/Q424,Cambodia
+http://www.wikidata.org/entity/Q472,http://www.wikidata.org/entity/Q219,Bulgaria
+http://www.wikidata.org/entity/Q490,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q588,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q617,http://www.wikidata.org/entity/Q38,Italy
 http://www.wikidata.org/entity/Q641,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q649,http://www.wikidata.org/entity/Q159,Russia
+http://www.wikidata.org/entity/Q656,http://www.wikidata.org/entity/Q159,Russia
+http://www.wikidata.org/entity/Q664,http://www.wikidata.org/entity/Q664,New Zealand
 http://www.wikidata.org/entity/Q668,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q678,http://www.wikidata.org/entity/Q678,Tonga
 http://www.wikidata.org/entity/Q690,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q711,http://www.wikidata.org/entity/Q711,Mongolia
+http://www.wikidata.org/entity/Q717,,
+http://www.wikidata.org/entity/Q727,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q736,http://www.wikidata.org/entity/Q736,Ecuador
+http://www.wikidata.org/entity/Q739,http://www.wikidata.org/entity/Q739,Colombia
+http://www.wikidata.org/entity/Q750,http://www.wikidata.org/entity/Q750,Bolivia
+http://www.wikidata.org/entity/Q766,,
+http://www.wikidata.org/entity/Q790,http://www.wikidata.org/entity/Q790,Haiti
 http://www.wikidata.org/entity/Q794,http://www.wikidata.org/entity/Q794,Iran
 http://www.wikidata.org/entity/Q796,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q801,http://www.wikidata.org/entity/Q801,Israel
+http://www.wikidata.org/entity/Q803,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q810,http://www.wikidata.org/entity/Q810,Jordan
+http://www.wikidata.org/entity/Q817,http://www.wikidata.org/entity/Q817,Kuwait
+http://www.wikidata.org/entity/Q822,http://www.wikidata.org/entity/Q822,Lebanon
+http://www.wikidata.org/entity/Q836,http://www.wikidata.org/entity/Q836,Myanmar
+http://www.wikidata.org/entity/Q846,http://www.wikidata.org/entity/Q846,Qatar
+http://www.wikidata.org/entity/Q851,http://www.wikidata.org/entity/Q851,Saudi Arabia
+http://www.wikidata.org/entity/Q854,http://www.wikidata.org/entity/Q854,Sri Lanka
 http://www.wikidata.org/entity/Q858,http://www.wikidata.org/entity/Q858,Syria
+http://www.wikidata.org/entity/Q865,http://www.wikidata.org/entity/Q865,Taiwan
+http://www.wikidata.org/entity/Q869,,
 http://www.wikidata.org/entity/Q881,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q884,http://www.wikidata.org/entity/Q884,South Korea
+http://www.wikidata.org/entity/Q889,http://www.wikidata.org/entity/Q889,Afghanistan
+http://www.wikidata.org/entity/Q945,http://www.wikidata.org/entity/Q945,Togo
+http://www.wikidata.org/entity/Q948,http://www.wikidata.org/entity/Q948,Tunisia
+http://www.wikidata.org/entity/Q956,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q962,,
+http://www.wikidata.org/entity/Q1008,http://www.wikidata.org/entity/Q1008,Ivory Coast
+http://www.wikidata.org/entity/Q1009,http://www.wikidata.org/entity/Q1009,Cameroon
+http://www.wikidata.org/entity/Q1022,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q1025,http://www.wikidata.org/entity/Q1025,Mauritania
 http://www.wikidata.org/entity/Q1028,http://www.wikidata.org/entity/Q1028,Morocco
+http://www.wikidata.org/entity/Q1033,http://www.wikidata.org/entity/Q1033,Nigeria
+http://www.wikidata.org/entity/Q1041,http://www.wikidata.org/entity/Q1041,Senegal
+http://www.wikidata.org/entity/Q1044,http://www.wikidata.org/entity/Q1044,Sierra Leone
+http://www.wikidata.org/entity/Q1049,http://www.wikidata.org/entity/Q1049,Sudan
+http://www.wikidata.org/entity/Q1061,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1216,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q1243,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q1273,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q1280,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q1296,http://www.wikidata.org/entity/Q31,Belgium
 http://www.wikidata.org/entity/Q1345,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q1353,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1361,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1437,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1460,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q1486,http://www.wikidata.org/entity/Q414,Argentina
+http://www.wikidata.org/entity/Q1489,http://www.wikidata.org/entity/Q96,Mexico
+http://www.wikidata.org/entity/Q1490,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q1492,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q1530,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q1726,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q1729,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q1731,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q1735,http://www.wikidata.org/entity/Q40,Austria
+http://www.wikidata.org/entity/Q1741,http://www.wikidata.org/entity/Q40,Austria
 http://www.wikidata.org/entity/Q1748,http://www.wikidata.org/entity/Q35,Denmark
+http://www.wikidata.org/entity/Q1754,http://www.wikidata.org/entity/Q34,Sweden
+http://www.wikidata.org/entity/Q1757,http://www.wikidata.org/entity/Q33,Finland
+http://www.wikidata.org/entity/Q1761,http://www.wikidata.org/entity/Q27,Ireland
+http://www.wikidata.org/entity/Q1773,http://www.wikidata.org/entity/Q211,Latvia
+http://www.wikidata.org/entity/Q1781,http://www.wikidata.org/entity/Q28,Hungary
+http://www.wikidata.org/entity/Q1792,http://www.wikidata.org/entity/Q36,Poland
 http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q7318,Nazi Germany
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q12548,Holy Roman Empire
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q27306,Kingdom of Prussia
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q41304,Weimar Republic
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q146246,Francia
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q151624,German Confederation
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q153080,East Francia
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q704300,Free City of Frankfurt
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q704312,Grand Duchy of Frankfurt
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q1206012,German Reich
+http://www.wikidata.org/entity/Q1794,http://www.wikidata.org/entity/Q2415901,allied-occupied Germany
+http://www.wikidata.org/entity/Q1858,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q1861,http://www.wikidata.org/entity/Q869,Thailand
+http://www.wikidata.org/entity/Q1861,http://www.wikidata.org/entity/Q841364,Ayutthaya Kingdom
+http://www.wikidata.org/entity/Q1861,http://www.wikidata.org/entity/Q1062422,Konbaung dynasty
+http://www.wikidata.org/entity/Q1861,http://www.wikidata.org/entity/Q1115291,Thonburi Kingdom
+http://www.wikidata.org/entity/Q1861,http://www.wikidata.org/entity/Q1155700,Rattanakosin Kingdom
+http://www.wikidata.org/entity/Q1891,http://www.wikidata.org/entity/Q38,Italy
 http://www.wikidata.org/entity/Q2044,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q2079,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q2090,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q2135,http://www.wikidata.org/entity/Q16,Canada
+http://www.wikidata.org/entity/Q2235,http://www.wikidata.org/entity/Q159,Russia
+http://www.wikidata.org/entity/Q2256,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q2277,,
 http://www.wikidata.org/entity/Q2634,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q2749,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q2751,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q2841,http://www.wikidata.org/entity/Q739,Colombia
+http://www.wikidata.org/entity/Q2865,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q2887,http://www.wikidata.org/entity/Q298,Chile
+http://www.wikidata.org/entity/Q2978,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q3141,http://www.wikidata.org/entity/Q408,Australia
+http://www.wikidata.org/entity/Q3557,http://www.wikidata.org/entity/Q252,Indonesia
+http://www.wikidata.org/entity/Q3572,http://www.wikidata.org/entity/Q948,Tunisia
+http://www.wikidata.org/entity/Q3579,http://www.wikidata.org/entity/Q1016,Libya
+http://www.wikidata.org/entity/Q3579,http://www.wikidata.org/entity/Q284568,Italian Libya
+http://www.wikidata.org/entity/Q3579,http://www.wikidata.org/entity/Q3433694,Italian Tripolitania
+http://www.wikidata.org/entity/Q3616,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q3718,http://www.wikidata.org/entity/Q1041,Senegal
 http://www.wikidata.org/entity/Q3766,http://www.wikidata.org/entity/Q858,Syria
 http://www.wikidata.org/entity/Q3802,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q3908,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q3923,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q3955,http://www.wikidata.org/entity/Q183,Germany
 http://www.wikidata.org/entity/Q4093,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q4712,http://www.wikidata.org/entity/Q70972,Kingdom of France
+http://www.wikidata.org/entity/Q4803,http://www.wikidata.org/entity/Q252,Indonesia
+http://www.wikidata.org/entity/Q4948,http://www.wikidata.org/entity/Q4948,Republic of Venice
+http://www.wikidata.org/entity/Q5477,http://www.wikidata.org/entity/Q159,Russia
 http://www.wikidata.org/entity/Q5753,http://www.wikidata.org/entity/Q265,Uzbekistan
+http://www.wikidata.org/entity/Q5764,http://www.wikidata.org/entity/Q265,Uzbekistan
+http://www.wikidata.org/entity/Q5826,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q6247,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q79,Egypt
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q657,Chad
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q912,Mali
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q948,Tunisia
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q1025,Mauritania
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q1028,Morocco
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q1032,Niger
+http://www.wikidata.org/entity/Q6583,http://www.wikidata.org/entity/Q1049,Sudan
+http://www.wikidata.org/entity/Q7859,http://www.wikidata.org/entity/Q159,Russia
+http://www.wikidata.org/entity/Q8606,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q8652,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q8684,http://www.wikidata.org/entity/Q884,South Korea
+http://www.wikidata.org/entity/Q8686,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q8717,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q8733,,
 http://www.wikidata.org/entity/Q8738,http://www.wikidata.org/entity/Q183,Germany
-http://www.wikidata.org/entity/Q9903,,
+http://www.wikidata.org/entity/Q9920,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q10282,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q11767,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q11768,http://www.wikidata.org/entity/Q79,Egypt
+http://www.wikidata.org/entity/Q11772,,
+http://www.wikidata.org/entity/Q12439,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q12536,,
+http://www.wikidata.org/entity/Q12544,http://www.wikidata.org/entity/Q2277,Roman Empire
+http://www.wikidata.org/entity/Q12548,http://www.wikidata.org/entity/Q12548,Holy Roman Empire
+http://www.wikidata.org/entity/Q12560,http://www.wikidata.org/entity/Q12560,Ottoman Empire
+http://www.wikidata.org/entity/Q12603,http://www.wikidata.org/entity/Q16,Canada
+http://www.wikidata.org/entity/Q12603,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q12837,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q12837,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q12837,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q12837,http://www.wikidata.org/entity/Q228,Andorra
+http://www.wikidata.org/entity/Q12837,http://www.wikidata.org/entity/Q1410,Gibraltar
+http://www.wikidata.org/entity/Q12892,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q12994,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q13362,http://www.wikidata.org/entity/Q38,Italy
 http://www.wikidata.org/entity/Q13367,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q13377,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q14314,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q14580,http://www.wikidata.org/entity/Q39,Switzerland
+http://www.wikidata.org/entity/Q14960,http://www.wikidata.org/entity/Q213,Czech Republic
+http://www.wikidata.org/entity/Q15180,http://www.wikidata.org/entity/Q15180,Soviet Union
+http://www.wikidata.org/entity/Q15581,http://www.wikidata.org/entity/Q15581,Principality of Catalonia
+http://www.wikidata.org/entity/Q16572,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q16666,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q16957,http://www.wikidata.org/entity/Q16957,East Germany
+http://www.wikidata.org/entity/Q17252,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q28179,Joseon
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q28208,Goryeo
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q28233,Korean Empire
@@ -52,75 +262,571 @@ http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q165292,Thr
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q188712,Empire of Japan
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q698268,Later Three Kingdoms
 http://www.wikidata.org/entity/Q18097,http://www.wikidata.org/entity/Q715257,Later Silla
+http://www.wikidata.org/entity/Q18419,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q18986,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q21195,http://www.wikidata.org/entity/Q20,Norway
+http://www.wikidata.org/entity/Q21195,http://www.wikidata.org/entity/Q34,Sweden
+http://www.wikidata.org/entity/Q21195,http://www.wikidata.org/entity/Q35,Denmark
 http://www.wikidata.org/entity/Q23103,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q23105,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q23154,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q23436,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q23666,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q24826,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q25748,http://www.wikidata.org/entity/Q34,Sweden
+http://www.wikidata.org/entity/Q27138,http://www.wikidata.org/entity/Q851,Saudi Arabia
+http://www.wikidata.org/entity/Q27212,http://www.wikidata.org/entity/Q843,Pakistan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q232,Kazakhstan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q265,Uzbekistan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q813,Kyrgyzstan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q863,Tajikistan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q874,Turkmenistan
+http://www.wikidata.org/entity/Q27275,http://www.wikidata.org/entity/Q889,Afghanistan
+http://www.wikidata.org/entity/Q27293,,
+http://www.wikidata.org/entity/Q27306,http://www.wikidata.org/entity/Q43287,German Empire
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q41,Greece
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q215,Slovenia
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q221,North Macedonia
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q222,Albania
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q224,Croatia
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q225,Bosnia and Herzegovina
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q228,Andorra
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q233,Malta
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q236,Montenegro
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q237,Vatican City
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q238,San Marino
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q403,Serbia
+http://www.wikidata.org/entity/Q27449,http://www.wikidata.org/entity/Q1410,Gibraltar
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q20,Norway
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q27,Ireland
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q33,Finland
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q34,Sweden
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q35,Denmark
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q37,Lithuania
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q189,Iceland
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q191,Estonia
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q211,Latvia
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q4628,Faroe Islands
+http://www.wikidata.org/entity/Q27479,http://www.wikidata.org/entity/Q9676,Isle of Man
+http://www.wikidata.org/entity/Q28025,http://www.wikidata.org/entity/Q28025,Ryukyu Kingdom
+http://www.wikidata.org/entity/Q28179,http://www.wikidata.org/entity/Q28179,Joseon
+http://www.wikidata.org/entity/Q28208,http://www.wikidata.org/entity/Q28208,Goryeo
+http://www.wikidata.org/entity/Q28233,http://www.wikidata.org/entity/Q28233,Korean Empire
+http://www.wikidata.org/entity/Q28513,http://www.wikidata.org/entity/Q28513,Austria–Hungary
+http://www.wikidata.org/entity/Q28587,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q29317,http://www.wikidata.org/entity/Q836,Myanmar
 http://www.wikidata.org/entity/Q29520,,
+http://www.wikidata.org/entity/Q29999,http://www.wikidata.org/entity/Q29999,Kingdom of the Netherlands
 http://www.wikidata.org/entity/Q30974,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q31487,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q33946,http://www.wikidata.org/entity/Q33946,Czechoslovakia
+http://www.wikidata.org/entity/Q34006,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q34261,http://www.wikidata.org/entity/Q790,Haiti
+http://www.wikidata.org/entity/Q34266,http://www.wikidata.org/entity/Q34266,Russian Empire
+http://www.wikidata.org/entity/Q34374,http://www.wikidata.org/entity/Q41,Greece
 http://www.wikidata.org/entity/Q34405,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q34600,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q212,Ukraine
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q15180,Soviet Union
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q28513,Austria–Hungary
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q131964,Austrian Empire
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q153136,Habsburg monarchy
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q172107,Polish–Lithuanian Commonwealth
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q207272,Second Polish Republic
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q577867,Kingdom of Poland
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q696908,Kingdom of Poland
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q1108445,Kievan Rus'
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q1649871,Kingdom of Poland
+http://www.wikidata.org/entity/Q36036,http://www.wikidata.org/entity/Q104863335,Duchy of Poland
+http://www.wikidata.org/entity/Q36081,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q36167,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q36600,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q36704,http://www.wikidata.org/entity/Q36704,Yugoslavia
 http://www.wikidata.org/entity/Q36729,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q36989,http://www.wikidata.org/entity/Q213,Czech Republic
+http://www.wikidata.org/entity/Q37024,,
+http://www.wikidata.org/entity/Q37043,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q37112,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q37112,http://www.wikidata.org/entity/Q374521,Bahmani Sultanate
+http://www.wikidata.org/entity/Q37211,http://www.wikidata.org/entity/Q843,Pakistan
+http://www.wikidata.org/entity/Q37320,http://www.wikidata.org/entity/Q30,United States
 http://www.wikidata.org/entity/Q38234,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q38272,http://www.wikidata.org/entity/Q27,Ireland
+http://www.wikidata.org/entity/Q38272,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q38272,http://www.wikidata.org/entity/Q785,Jersey
+http://www.wikidata.org/entity/Q38272,http://www.wikidata.org/entity/Q9676,Isle of Man
+http://www.wikidata.org/entity/Q38272,http://www.wikidata.org/entity/Q25230,Guernsey
 http://www.wikidata.org/entity/Q38283,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q38545,http://www.wikidata.org/entity/Q43,Turkey
 http://www.wikidata.org/entity/Q39121,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q39193,http://www.wikidata.org/entity/Q213,Czech Republic
+http://www.wikidata.org/entity/Q40898,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q41183,http://www.wikidata.org/entity/Q858,Syria
+http://www.wikidata.org/entity/Q41304,http://www.wikidata.org/entity/Q1206012,German Reich
+http://www.wikidata.org/entity/Q41496,http://www.wikidata.org/entity/Q668,India
 http://www.wikidata.org/entity/Q41705,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q42053,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q42308,http://www.wikidata.org/entity/Q212,Ukraine
 http://www.wikidata.org/entity/Q42392,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q42585,http://www.wikidata.org/entity/Q28513,Austria–Hungary
+http://www.wikidata.org/entity/Q42585,http://www.wikidata.org/entity/Q131964,Austrian Empire
+http://www.wikidata.org/entity/Q42585,http://www.wikidata.org/entity/Q153136,Habsburg monarchy
+http://www.wikidata.org/entity/Q42585,http://www.wikidata.org/entity/Q85775800,Lands of the Bohemian Crown (1348–1526)
+http://www.wikidata.org/entity/Q42800,http://www.wikidata.org/entity/Q155,Brazil
+http://www.wikidata.org/entity/Q43194,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q43287,,
 http://www.wikidata.org/entity/Q43382,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q43475,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q45313,http://www.wikidata.org/entity/Q889,Afghanistan
 http://www.wikidata.org/entity/Q45412,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q45670,http://www.wikidata.org/entity/Q45670,Kingdom of Portugal
+http://www.wikidata.org/entity/Q45670,http://www.wikidata.org/entity/Q377350,Iberian Union
+http://www.wikidata.org/entity/Q45670,http://www.wikidata.org/entity/Q903779,"United Kingdom of Portugal, Brazil and the Algarves"
+http://www.wikidata.org/entity/Q47048,http://www.wikidata.org/entity/Q33,Finland
+http://www.wikidata.org/entity/Q47690,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q47690,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q48195,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q48726,http://www.wikidata.org/entity/Q83891,Sasanian Empire
+http://www.wikidata.org/entity/Q48726,http://www.wikidata.org/entity/Q93180,Seleucid Empire
+http://www.wikidata.org/entity/Q48726,http://www.wikidata.org/entity/Q389688,Achaemenid Empire
+http://www.wikidata.org/entity/Q49231,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q51225,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q52981,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q57906,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q59898,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q59975,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q62567,,
+http://www.wikidata.org/entity/Q66485,http://www.wikidata.org/entity/Q668,India
 http://www.wikidata.org/entity/Q68814,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q69512,http://www.wikidata.org/entity/Q39,Switzerland
+http://www.wikidata.org/entity/Q70972,http://www.wikidata.org/entity/Q70972,Kingdom of France
+http://www.wikidata.org/entity/Q72111,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q72778,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q80053,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q80338,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q80338,http://www.wikidata.org/entity/Q902,Bangladesh
 http://www.wikidata.org/entity/Q80985,http://www.wikidata.org/entity/Q1028,Morocco
 http://www.wikidata.org/entity/Q82865,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q83286,http://www.wikidata.org/entity/Q83286,Socialist Federal Republic of Yugoslavia
+http://www.wikidata.org/entity/Q83317,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q83387,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q83891,http://www.wikidata.org/entity/Q83891,Sasanian Empire
+http://www.wikidata.org/entity/Q83958,http://www.wikidata.org/entity/Q83958,Macedonia
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q7318,Nazi Germany
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q27306,Kingdom of Prussia
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q41304,Weimar Republic
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q43287,German Empire
+http://www.wikidata.org/entity/Q92689,http://www.wikidata.org/entity/Q216173,Free City of Danzig
+http://www.wikidata.org/entity/Q93180,http://www.wikidata.org/entity/Q93180,Seleucid Empire
+http://www.wikidata.org/entity/Q95038,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q101625,http://www.wikidata.org/entity/Q1028,Morocco
+http://www.wikidata.org/entity/Q102911,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q104720,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q107401,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q109079,http://www.wikidata.org/entity/Q423,North Korea
 http://www.wikidata.org/entity/Q121157,http://www.wikidata.org/entity/Q794,Iran
 http://www.wikidata.org/entity/Q122607,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q75613,Almoravid dynasty
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q171740,Caliphate of Córdoba
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q199688,Almohad Caliphate
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q238445,Emirate of Granada
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q965692,taifa (first period)
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q1337854,Emirate of Córdoba
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q3025345,taifa (second period)
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q3540212,taifa (third period)
+http://www.wikidata.org/entity/Q123559,http://www.wikidata.org/entity/Q8575586,Umayyad Caliphate
+http://www.wikidata.org/entity/Q124129,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q125293,http://www.wikidata.org/entity/Q96,Mexico
 http://www.wikidata.org/entity/Q126675,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q126874,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q128904,,
+http://www.wikidata.org/entity/Q129286,http://www.wikidata.org/entity/Q8680,British Empire
+http://www.wikidata.org/entity/Q130191,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q130965,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q131290,http://www.wikidata.org/entity/Q227,Azerbaijan
 http://www.wikidata.org/entity/Q131350,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q131964,http://www.wikidata.org/entity/Q131964,Austrian Empire
+http://www.wikidata.org/entity/Q132272,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q132381,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q134902,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q136217,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q146246,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q146246,http://www.wikidata.org/entity/Q146246,Francia
 http://www.wikidata.org/entity/Q146747,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q147286,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q147909,,
+http://www.wikidata.org/entity/Q148540,http://www.wikidata.org/entity/Q148540,Republic of Florence
 http://www.wikidata.org/entity/Q148543,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q151536,http://www.wikidata.org/entity/Q151536,Novgorod Republic
+http://www.wikidata.org/entity/Q152750,,
+http://www.wikidata.org/entity/Q154741,,
+http://www.wikidata.org/entity/Q154849,,
+http://www.wikidata.org/entity/Q158835,,
 http://www.wikidata.org/entity/Q160236,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q160440,,
+http://www.wikidata.org/entity/Q160750,http://www.wikidata.org/entity/Q96,Mexico
+http://www.wikidata.org/entity/Q161885,http://www.wikidata.org/entity/Q161885,Kingdom of Great Britain
+http://www.wikidata.org/entity/Q165040,,
 http://www.wikidata.org/entity/Q166997,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q168518,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q168843,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q169132,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q169132,http://www.wikidata.org/entity/Q843,Pakistan
+http://www.wikidata.org/entity/Q169966,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q170072,http://www.wikidata.org/entity/Q170072,Dutch Republic
+http://www.wikidata.org/entity/Q170115,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q170295,http://www.wikidata.org/entity/Q41,Greece
+http://www.wikidata.org/entity/Q170770,http://www.wikidata.org/entity/Q170770,Grand Principality of Moscow
+http://www.wikidata.org/entity/Q171150,http://www.wikidata.org/entity/Q171150,Kingdom of Hungary
 http://www.wikidata.org/entity/Q171714,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q39,Switzerland
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q228,Andorra
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q1028,Morocco
+http://www.wikidata.org/entity/Q171740,http://www.wikidata.org/entity/Q1410,Gibraltar
+http://www.wikidata.org/entity/Q172579,,
+http://www.wikidata.org/entity/Q173065,,
+http://www.wikidata.org/entity/Q173121,http://www.wikidata.org/entity/Q96,Mexico
 http://www.wikidata.org/entity/Q173219,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q174002,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q174091,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q174193,http://www.wikidata.org/entity/Q174193,United Kingdom of Great Britain and Ireland
+http://www.wikidata.org/entity/Q177076,http://www.wikidata.org/entity/Q227,Azerbaijan
+http://www.wikidata.org/entity/Q178084,http://www.wikidata.org/entity/Q12557,Mongol Empire
+http://www.wikidata.org/entity/Q178913,,
+http://www.wikidata.org/entity/Q178948,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q179570,http://www.wikidata.org/entity/Q948,Tunisia
+http://www.wikidata.org/entity/Q179876,,
+http://www.wikidata.org/entity/Q180103,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q180379,http://www.wikidata.org/entity/Q211,Latvia
+http://www.wikidata.org/entity/Q180393,http://www.wikidata.org/entity/Q180393,Kingdom of the Two Sicilies
+http://www.wikidata.org/entity/Q180773,http://www.wikidata.org/entity/Q794,Iran
 http://www.wikidata.org/entity/Q181359,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q182844,http://www.wikidata.org/entity/Q889,Afghanistan
+http://www.wikidata.org/entity/Q182872,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q185134,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q186096,,
+http://www.wikidata.org/entity/Q187136,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q188586,http://www.wikidata.org/entity/Q188586,Kingdom of Sicily
+http://www.wikidata.org/entity/Q188712,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q188894,http://www.wikidata.org/entity/Q43,Turkey
 http://www.wikidata.org/entity/Q189153,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q189988,,
+http://www.wikidata.org/entity/Q191130,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q191135,http://www.wikidata.org/entity/Q45,Portugal
-http://www.wikidata.org/entity/Q205662,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q191771,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q193152,,
+http://www.wikidata.org/entity/Q193325,http://www.wikidata.org/entity/Q874,Turkmenistan
+http://www.wikidata.org/entity/Q193714,http://www.wikidata.org/entity/Q8680,British Empire
+http://www.wikidata.org/entity/Q199442,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q199442,http://www.wikidata.org/entity/Q199442,Kingdom of Aragon
+http://www.wikidata.org/entity/Q200119,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q200262,,
+http://www.wikidata.org/entity/Q201038,,
+http://www.wikidata.org/entity/Q202311,http://www.wikidata.org/entity/Q11768,Ancient Egypt
+http://www.wikidata.org/entity/Q202311,http://www.wikidata.org/entity/Q12544,Byzantine Empire
+http://www.wikidata.org/entity/Q202311,http://www.wikidata.org/entity/Q1747689,Ancient Rome
+http://www.wikidata.org/entity/Q203493,,
+http://www.wikidata.org/entity/Q204249,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q204920,,
+http://www.wikidata.org/entity/Q205708,http://www.wikidata.org/entity/Q29,Spain
 http://www.wikidata.org/entity/Q206493,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q207118,http://www.wikidata.org/entity/Q1747689,Ancient Rome
+http://www.wikidata.org/entity/Q207272,http://www.wikidata.org/entity/Q207272,Second Polish Republic
+http://www.wikidata.org/entity/Q207590,http://www.wikidata.org/entity/Q115,Ethiopia
+http://www.wikidata.org/entity/Q208404,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q208471,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q209065,http://www.wikidata.org/entity/Q209065,Kingdom of Greece
+http://www.wikidata.org/entity/Q209801,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q210628,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q212332,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q215530,http://www.wikidata.org/entity/Q215530,Kingdom of Ireland
+http://www.wikidata.org/entity/Q215646,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q215646,http://www.wikidata.org/entity/Q205662,Tokugawa shogunate
 http://www.wikidata.org/entity/Q217125,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q217196,http://www.wikidata.org/entity/Q217196,Crown of Castile
+http://www.wikidata.org/entity/Q217230,http://www.wikidata.org/entity/Q217230,Empire of Brazil
+http://www.wikidata.org/entity/Q217234,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q217265,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q219060,http://www.wikidata.org/entity/Q219060,Palestine
+http://www.wikidata.org/entity/Q228405,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q230104,http://www.wikidata.org/entity/Q227,Azerbaijan
+http://www.wikidata.org/entity/Q230791,http://www.wikidata.org/entity/Q230791,Kingdom of Scotland
+http://www.wikidata.org/entity/Q234061,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q234963,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q234963,http://www.wikidata.org/entity/Q38,Italy
+http://www.wikidata.org/entity/Q234963,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q234963,http://www.wikidata.org/entity/Q228,Andorra
+http://www.wikidata.org/entity/Q238445,http://www.wikidata.org/entity/Q238445,Emirate of Granada
+http://www.wikidata.org/entity/Q239303,http://www.wikidata.org/entity/Q30,United States
 http://www.wikidata.org/entity/Q240475,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q244230,http://www.wikidata.org/entity/Q1016,Libya
+http://www.wikidata.org/entity/Q249578,,
+http://www.wikidata.org/entity/Q256175,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q265682,http://www.wikidata.org/entity/Q34,Sweden
+http://www.wikidata.org/entity/Q275515,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q275515,http://www.wikidata.org/entity/Q1069609,Western Zhou
 http://www.wikidata.org/entity/Q281903,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q282428,http://www.wikidata.org/entity/Q79,Egypt
+http://www.wikidata.org/entity/Q313640,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q327510,http://www.wikidata.org/entity/Q869,Thailand
+http://www.wikidata.org/entity/Q328510,http://www.wikidata.org/entity/Q262,Algeria
 http://www.wikidata.org/entity/Q328601,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q331078,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q339271,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q349055,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q378225,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q389688,http://www.wikidata.org/entity/Q124003554,Medo-Persia
+http://www.wikidata.org/entity/Q391215,http://www.wikidata.org/entity/Q1028,Morocco
+http://www.wikidata.org/entity/Q391215,http://www.wikidata.org/entity/Q2277,Roman Empire
+http://www.wikidata.org/entity/Q400998,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q404529,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q420759,,
+http://www.wikidata.org/entity/Q429059,http://www.wikidata.org/entity/Q399,Armenia
+http://www.wikidata.org/entity/Q429059,http://www.wikidata.org/entity/Q2071857,Persarmenia
+http://www.wikidata.org/entity/Q429059,http://www.wikidata.org/entity/Q2571688,Sasanian Armenia
+http://www.wikidata.org/entity/Q430309,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q431729,http://www.wikidata.org/entity/Q117,Ghana
+http://www.wikidata.org/entity/Q459714,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q461922,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q464904,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q466054,http://www.wikidata.org/entity/Q948,Tunisia
+http://www.wikidata.org/entity/Q471765,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q475802,http://www.wikidata.org/entity/Q889,Afghanistan
+http://www.wikidata.org/entity/Q476222,http://www.wikidata.org/entity/Q869,Thailand
+http://www.wikidata.org/entity/Q484195,,
+http://www.wikidata.org/entity/Q484570,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q491106,http://www.wikidata.org/entity/Q34266,Russian Empire
+http://www.wikidata.org/entity/Q494407,http://www.wikidata.org/entity/Q884,South Korea
+http://www.wikidata.org/entity/Q494786,http://www.wikidata.org/entity/Q884,South Korea
 http://www.wikidata.org/entity/Q499493,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q500367,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q503585,http://www.wikidata.org/entity/Q188712,Empire of Japan
+http://www.wikidata.org/entity/Q533534,http://www.wikidata.org/entity/Q28513,Austria–Hungary
 http://www.wikidata.org/entity/Q540668,http://www.wikidata.org/entity/Q865,Taiwan
+http://www.wikidata.org/entity/Q542146,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q542366,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q565568,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q577668,,
+http://www.wikidata.org/entity/Q584971,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q593193,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q594798,http://www.wikidata.org/entity/Q258,South Africa
+http://www.wikidata.org/entity/Q599378,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q605021,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q614890,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q620765,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q622719,http://www.wikidata.org/entity/Q796,Iraq
+http://www.wikidata.org/entity/Q622855,http://www.wikidata.org/entity/Q12536,Abbasid Caliphate
+http://www.wikidata.org/entity/Q622855,http://www.wikidata.org/entity/Q8575586,Umayyad Caliphate
+http://www.wikidata.org/entity/Q636188,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q639003,http://www.wikidata.org/entity/Q1025,Mauritania
+http://www.wikidata.org/entity/Q646858,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q653433,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q657415,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q665203,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q668427,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q675568,http://www.wikidata.org/entity/Q851,Saudi Arabia
+http://www.wikidata.org/entity/Q694307,http://www.wikidata.org/entity/Q183,Germany
+http://www.wikidata.org/entity/Q699964,http://www.wikidata.org/entity/Q12548,Holy Roman Empire
+http://www.wikidata.org/entity/Q699964,http://www.wikidata.org/entity/Q28513,Austria–Hungary
+http://www.wikidata.org/entity/Q699964,http://www.wikidata.org/entity/Q131964,Austrian Empire
+http://www.wikidata.org/entity/Q709175,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q712521,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q713750,,
+http://www.wikidata.org/entity/Q721163,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q724182,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q727181,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q737538,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q738275,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q740246,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q743535,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q748106,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q756617,http://www.wikidata.org/entity/Q756617,Kingdom of Denmark
+http://www.wikidata.org/entity/Q756957,http://www.wikidata.org/entity/Q43,Turkey
+http://www.wikidata.org/entity/Q758379,http://www.wikidata.org/entity/Q40,Austria
+http://www.wikidata.org/entity/Q766445,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q770599,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q798059,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q800122,http://www.wikidata.org/entity/Q836,Myanmar
+http://www.wikidata.org/entity/Q804133,http://www.wikidata.org/entity/Q843,Pakistan
+http://www.wikidata.org/entity/Q815731,http://www.wikidata.org/entity/Q219,Bulgaria
+http://www.wikidata.org/entity/Q817218,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q823886,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q838261,,
+http://www.wikidata.org/entity/Q839456,http://www.wikidata.org/entity/Q79,Egypt
+http://www.wikidata.org/entity/Q844837,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q844930,http://www.wikidata.org/entity/Q41,Greece
+http://www.wikidata.org/entity/Q844930,http://www.wikidata.org/entity/Q844930,Classical Athens
+http://www.wikidata.org/entity/Q857266,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q863683,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q877229,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q877229,http://www.wikidata.org/entity/Q5066,Jin dynasty
+http://www.wikidata.org/entity/Q877609,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q906926,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q918723,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q918723,http://www.wikidata.org/entity/Q37,Lithuania
+http://www.wikidata.org/entity/Q918723,http://www.wikidata.org/entity/Q159,Russia
+http://www.wikidata.org/entity/Q918723,http://www.wikidata.org/entity/Q15180,Soviet Union
 http://www.wikidata.org/entity/Q986007,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q1021162,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1025633,http://www.wikidata.org/entity/Q183,Germany
 http://www.wikidata.org/entity/Q1051293,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q1058785,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1067720,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q1073644,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q1078602,,
+http://www.wikidata.org/entity/Q1108445,http://www.wikidata.org/entity/Q1108445,Kievan Rus'
+http://www.wikidata.org/entity/Q1131952,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q1136189,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q1148125,http://www.wikidata.org/entity/Q2277,Roman Empire
+http://www.wikidata.org/entity/Q1155700,,
+http://www.wikidata.org/entity/Q1181867,http://www.wikidata.org/entity/Q30,United States
 http://www.wikidata.org/entity/Q1183080,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q1188459,,
+http://www.wikidata.org/entity/Q1193412,http://www.wikidata.org/entity/Q836,Myanmar
+http://www.wikidata.org/entity/Q1203862,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q1206012,http://www.wikidata.org/entity/Q1206012,German Reich
+http://www.wikidata.org/entity/Q1290149,,
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q7352,Jin dynasty
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q49697,Liu Song dynasty
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q62454,Chen dynasty
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q62456,Southern Qi
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q274488,Eastern Wu
+http://www.wikidata.org/entity/Q1330294,http://www.wikidata.org/entity/Q1069868,Liang dynasty
+http://www.wikidata.org/entity/Q1363632,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q1367759,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q1534153,http://www.wikidata.org/entity/Q668,India
 http://www.wikidata.org/entity/Q1575653,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q1576192,http://www.wikidata.org/entity/Q739,Colombia
+http://www.wikidata.org/entity/Q1628788,http://www.wikidata.org/entity/Q29,Spain
 http://www.wikidata.org/entity/Q1646181,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q1747689,,
+http://www.wikidata.org/entity/Q1767796,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q1767796,http://www.wikidata.org/entity/Q4958,Liao dynasty
 http://www.wikidata.org/entity/Q1857589,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q1986139,http://www.wikidata.org/entity/Q1986139,Parthian Empire
+http://www.wikidata.org/entity/Q1999562,http://www.wikidata.org/entity/Q96,Mexico
+http://www.wikidata.org/entity/Q2135463,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q2151629,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q2162698,,
+http://www.wikidata.org/entity/Q2199759,http://www.wikidata.org/entity/Q836,Myanmar
+http://www.wikidata.org/entity/Q2305208,http://www.wikidata.org/entity/Q2305208,Russian Socialist Federative Soviet Republic
+http://www.wikidata.org/entity/Q2308237,,
 http://www.wikidata.org/entity/Q2353329,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q2388011,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q2401317,http://www.wikidata.org/entity/Q262,Algeria
+http://www.wikidata.org/entity/Q2421186,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q2427885,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q2470685,,
+http://www.wikidata.org/entity/Q2662063,http://www.wikidata.org/entity/Q212,Ukraine
+http://www.wikidata.org/entity/Q2826842,http://www.wikidata.org/entity/Q1028,Morocco
 http://www.wikidata.org/entity/Q2915922,http://www.wikidata.org/entity/Q145,United Kingdom
+http://www.wikidata.org/entity/Q2981019,,
+http://www.wikidata.org/entity/Q3125978,http://www.wikidata.org/entity/Q252,Indonesia
+http://www.wikidata.org/entity/Q3446117,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q3607443,http://www.wikidata.org/entity/Q858,Syria
+http://www.wikidata.org/entity/Q3746183,http://www.wikidata.org/entity/Q389688,Achaemenid Empire
 http://www.wikidata.org/entity/Q3892314,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q3960459,http://www.wikidata.org/entity/Q8680,British Empire
+http://www.wikidata.org/entity/Q4103696,http://www.wikidata.org/entity/Q265,Uzbekistan
+http://www.wikidata.org/entity/Q4119512,http://www.wikidata.org/entity/Q79,Egypt
+http://www.wikidata.org/entity/Q4141623,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q4312918,http://www.wikidata.org/entity/Q4958,Liao dynasty
+http://www.wikidata.org/entity/Q4515514,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q4515514,http://www.wikidata.org/entity/Q5066,Jin dynasty
+http://www.wikidata.org/entity/Q5054102,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q5073874,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q5362837,,
+http://www.wikidata.org/entity/Q6397066,http://www.wikidata.org/entity/Q794,Iran
+http://www.wikidata.org/entity/Q6412613,,
+http://www.wikidata.org/entity/Q6426513,http://www.wikidata.org/entity/Q794,Iran
 http://www.wikidata.org/entity/Q6452794,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q5066,Jin dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q7209,Han dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q7352,Jin dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q7405,Sui dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q7462,Song dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q9683,Tang dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q320930,Cao Wei
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q546282,Xia
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q551067,Northern Zhou
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q783489,Later Liang dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q875305,Northern Wei
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1069829,Later Han dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1143126,Later Tang
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1143164,Western Wei
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1149230,Western Yan
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1154540,Later Jin dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1154556,Later Zhou dynasty
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1188046,Yan
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1471995,Former Qin
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1574107,Han Zhao
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q1730130,Later Qin
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q2314907,Later Zhao
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q4505481,Liu Qi
+http://www.wikidata.org/entity/Q6501000,http://www.wikidata.org/entity/Q11180184,Qi (Huang Chao)
+http://www.wikidata.org/entity/Q6581823,,
+http://www.wikidata.org/entity/Q7223839,http://www.wikidata.org/entity/Q319460,Northern Song dynasty
+http://www.wikidata.org/entity/Q7496525,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q10359001,,
+http://www.wikidata.org/entity/Q10831101,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q10840768,http://www.wikidata.org/entity/Q881,Vietnam
+http://www.wikidata.org/entity/Q10923028,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q7313,Yuan dynasty
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q7462,Song dynasty
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q8733,Qing dynasty
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q9903,Ming dynasty
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q319460,Northern Song dynasty
+http://www.wikidata.org/entity/Q11065738,http://www.wikidata.org/entity/Q814959,Beiyang Government
+http://www.wikidata.org/entity/Q11105411,http://www.wikidata.org/entity/Q148,People's Republic of China
 http://www.wikidata.org/entity/Q11499516,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q11599987,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q12060881,,
+http://www.wikidata.org/entity/Q12150341,,
+http://www.wikidata.org/entity/Q12229205,,
+http://www.wikidata.org/entity/Q14234624,http://www.wikidata.org/entity/Q1033,Nigeria
+http://www.wikidata.org/entity/Q14716069,http://www.wikidata.org/entity/Q30,United States
+http://www.wikidata.org/entity/Q15102448,http://www.wikidata.org/entity/Q148,People's Republic of China
+http://www.wikidata.org/entity/Q15102448,http://www.wikidata.org/entity/Q4958,Liao dynasty
+http://www.wikidata.org/entity/Q15843470,http://www.wikidata.org/entity/Q1747689,Ancient Rome
+http://www.wikidata.org/entity/Q15936775,http://www.wikidata.org/entity/Q1147043,Southern Song dynasty
+http://www.wikidata.org/entity/Q16000109,http://www.wikidata.org/entity/Q1747689,Ancient Rome
+http://www.wikidata.org/entity/Q16510372,http://www.wikidata.org/entity/Q1147043,Southern Song dynasty
+http://www.wikidata.org/entity/Q16695655,http://www.wikidata.org/entity/Q15180,Soviet Union
 http://www.wikidata.org/entity/Q17167651,http://www.wikidata.org/entity/Q45,Portugal
+http://www.wikidata.org/entity/Q18234383,http://www.wikidata.org/entity/Q18234383,Safavid Iran
+http://www.wikidata.org/entity/Q18242285,http://www.wikidata.org/entity/Q265,Uzbekistan
+http://www.wikidata.org/entity/Q18677875,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q18678265,http://www.wikidata.org/entity/Q142,France
+http://www.wikidata.org/entity/Q21921673,http://www.wikidata.org/entity/Q31,Belgium
+http://www.wikidata.org/entity/Q23992507,http://www.wikidata.org/entity/Q29,Spain
+http://www.wikidata.org/entity/Q24945772,http://www.wikidata.org/entity/Q36,Poland
+http://www.wikidata.org/entity/Q25563103,http://www.wikidata.org/entity/Q668,India
 http://www.wikidata.org/entity/Q56677470,http://www.wikidata.org/entity/Q155,Brazil
 http://www.wikidata.org/entity/Q56694281,http://www.wikidata.org/entity/Q155,Brazil
+http://www.wikidata.org/entity/Q63134381,,
+http://www.wikidata.org/entity/Q63158027,,
 http://www.wikidata.org/entity/Q63997485,http://www.wikidata.org/entity/Q155,Brazil
+http://www.wikidata.org/entity/Q65665421,http://www.wikidata.org/entity/Q668,India
+http://www.wikidata.org/entity/Q70387406,http://www.wikidata.org/entity/Q55,Netherlands
+http://www.wikidata.org/entity/Q84610454,http://www.wikidata.org/entity/Q142,France
 http://www.wikidata.org/entity/Q100699893,http://www.wikidata.org/entity/Q155,Brazil
+http://www.wikidata.org/entity/Q109235938,http://www.wikidata.org/entity/Q668,India
 http://www.wikidata.org/entity/Q119443436,http://www.wikidata.org/entity/Q145,United Kingdom
 http://www.wikidata.org/entity/Q136482216,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q136486637,http://www.wikidata.org/entity/Q17,Japan
 http://www.wikidata.org/entity/Q136734069,http://www.wikidata.org/entity/Q17,Japan
+http://www.wikidata.org/entity/Q137211141,http://www.wikidata.org/entity/Q40,Austria

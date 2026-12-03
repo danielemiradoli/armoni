@@ -71,7 +71,8 @@ async function nodo(id, giu) {
     // la radice: i conteggi li ha già fatti src/ambiti.py, che toglie i doppioni
     // fra le radici di uno stesso ambito (un pezzo di lacca che dichiara anche la resina)
     d = {pezzi: l.pezzi, con_data: l.con_data, con_luogo: l.con_luogo, vaghi: l.vaghi, quarti: l.quarti,
-         luoghi: l.luoghi.map(x => ({nome: x.nome, q: x.q, lat: +x.lat, lon: +x.lon, pezzi: x.pezzi})),
+         luoghi: l.luoghi.map(x => ({nome: x.nome, q: x.q, lat: +x.lat, lon: +x.lon,
+                                     pezzi: x.pezzi, scritto: x.scritto})),
          i: l.radici.length === 1 ? l.radici[0].i : null,
          figli: l.radici.length > 1 ? l.radici.map(r => ({i: r.i, nome: r.nome, n: r.pezzi}))
                                     : (l.radici.length ? figliDi(l.radici[0].i) : [])};
@@ -83,7 +84,7 @@ async function nodo(id, giu) {
     const senza = (s.fonti || []).reduce((a, f) => a + f[8], 0);
     d = {pezzi: s.n || 0, con_data: s.nd || 0, con_luogo: (s.n || 0) - senza, vaghi: s.vaghi || 0, i,
          quarti: Object.entries(s.q || {}).map(([a, n]) => [+a, n]).sort((a, b) => a[0] - b[0]),
-         luoghi: (s.lu || []).map(([j, n]) => { const p = luogoDi(j); return p && {...p, pezzi: n}; })
+         luoghi: (s.lu || []).map(([j, n, scritto]) => { const p = luogoDi(j); return p && {...p, pezzi: n, scritto}; })
                    .filter(Boolean),
          figli: figliDi(i)};
   }
@@ -215,9 +216,11 @@ function renderLettura() {
     const max = d.luoghi[0].pezzi;
     fuori.push(el('h3', {class: 'sez'}, 'Dove'),
       el('div', {}, d.luoghi.slice(0, 8).map(p => el('div', {class: 'riga'},
-        el('span', {}, el('span', {class: 'b', style: `width:${Math.max(2, 100 * p.pezzi / max)}%`}), p.nome),
+        el('span', {}, el('span', {class: 'b', style: `width:${Math.max(2, 100 * p.pezzi / max)}%`}), p.nome,
+          p.scritto !== undefined && p.scritto < p.pezzi
+            ? el('span', {class: 'sub'}, ` · ${num(p.scritto)} dal catalogo`) : null),
         el('span', {class: 'n'}, num(p.pezzi))))),
-      el('p', {class: 'sub', style: 'margin-top:6px'}, `Il luogo è quello di produzione dichiarato dalla fonte, ed è un territorio, non uno Stato. ${num(d.pezzi - d.con_luogo)} ${d.pezzi - d.con_luogo === 1 ? 'pezzo non ha' : 'pezzi non hanno'} un luogo: sul globo non ${d.pezzi - d.con_luogo === 1 ? 'si vede' : 'si vedono'}.`));
+      el('p', {class: 'sub', style: 'margin-top:6px'}, `Il luogo è di produzione ed è un territorio, non uno Stato. Dove il numero in grigio è più basso, il catalogo il luogo non lo scrive per tutti i pezzi: per gli altri ArMoni lo ricava, quasi sempre dalla nazionalità di chi li ha fatti. ${num(d.pezzi - d.con_luogo)} ${d.pezzi - d.con_luogo === 1 ? 'pezzo non ha' : 'pezzi non hanno'} nessun luogo: sul globo non ${d.pezzi - d.con_luogo === 1 ? 'si vede' : 'si vedono'}.`));
   }
 
   if (d.quarti.length) { const g = tempo(d); fuori.push(el('h3', {class: 'sez'}, 'Quando'), g, el('p', {class: 'sub'},
