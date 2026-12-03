@@ -1,4 +1,5 @@
 """Art Institute of Chicago, API pubblica (metadati CC0). File: atlante/data/raw/aic/lacca.jsonl (src/fetch_aic.py)"""
+from .inglese import materia as materia_inglese
 import json
 
 from .. import GREZZI
@@ -18,7 +19,7 @@ def schede(ctx):
         luogo = d['place_of_origin'] or ''
         yield dict(campi=campi, id='aic:%d' % d['id'], fonte='aic', titolo=d['title'], cultura=luogo,
                    data_testo=d['date_display'] or '', inizio=d['date_start'], fine=d['date_end'],
-                   tecnica=d['medium_display'], classe=d['artwork_type_title'] or '',
+                   tecnica=d['medium_display'], materia=materia_inglese(d['medium_display']), classe=d['artwork_type_title'] or '',
                    centro=' | '.join([luogo, d['title'] or '', d['style_title'] or '']),
                    paese=' | '.join([luogo, d['style_title'] or '']),
                    url='https://www.artic.edu/artworks/%d' % d['id'], sede=SEDE, wikidata='',

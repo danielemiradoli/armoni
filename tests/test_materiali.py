@@ -43,3 +43,13 @@ def test_ogni_asserzione_porta_la_fonte_del_pezzo():
     a = asserzioni_pezzo(o, 'blu')
     assert {x['relazione'] for x in a} >= {'produzione.luogo', 'materiale'}
     assert {x['fonte'] for x in a} == {'prova'}
+
+
+def test_il_motivo_decorativo_non_e_un_materiale():
+    from armoni.fonti.inglese import materia
+    assert materia('Porcelain with underglaze cobalt-blue decoration of banana leaves') == 'Porcelain with underglaze cobalt-blue'
+    assert 'banana' not in materiali(materia('Porcelain with underglaze cobalt-blue decoration of banana leaves'))
+
+
+def test_etichette_italiane_corrette():
+    assert V.etichetta('concetto', 'Q1570182', ('it',)) == 'rivestimento'   # su Wikidata «film»

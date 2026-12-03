@@ -131,7 +131,11 @@ function frasi(i, righe) {
   const datati = righe.filter(r => r[D0] !== null);
   if (datati.length >= 10) {
     const mezzi = datati.map(r => (r[D0] + r[D1]) / 2);
-    out.push(`Otto su dieci sono datati fra il ${decina(percentile(mezzi, .1))} e il ${decina(percentile(mezzi, .9))}.`);
+    const da = decina(percentile(mezzi, .1)), a = decina(percentile(mezzi, .9));
+    // se molti pezzi hanno la stessa datazione (l'intera durata di un periodo), si dice quella, non un punto di mezzo
+    const [[d, n]] = [...d3.rollup(datati, v => v.length, r => r[D0] + '–' + r[D1])].sort((x, y) => y[1] - x[1]);
+    if (n >= .5 * datati.length) out.push(`${Math.round(10 * n / righe.length)} pezzi su 10 hanno la stessa datazione: ${d}.`);
+    else out.push(`Otto su dieci sono datati fra il ${da} e il ${a}.`);
   }
   const vaghi = righe.filter(r => !preciso(r)).length / righe.length;
   out.push(vaghi >= .95 ? 'Per quasi tutti i pezzi le fonti danno solo un\'epoca larga, o nessuna data.'

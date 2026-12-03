@@ -15,7 +15,7 @@ Generalizza il metodo dei periodi (periodi.py) ai vocabolari scaricati da scaric
 
 Nessuna regola nomina una fonte. Quello che non si riconosce non viene inventato: resta testo.
 """
-import gzip, json, re, unicodedata
+import csv, gzip, json, re, unicodedata
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -46,6 +46,12 @@ def norma(t):
 def vocabolario(tipo):
     nome, chiave = FILE[tipo]
     voci = {v['qid']: v for v in json.load(gzip.open(DATI / (nome + '.gz'), 'rt', encoding='utf-8'))[chiave]}
+    # etichette italiane corrette, ciascuna con il motivo (dati/etichette_it.csv): solo dove quella di Wikidata inganna
+    for r in csv.DictReader(open(DATI / 'etichette_it.csv', encoding='utf-8')):
+        if r['qid'] in voci:
+            v = voci[r['qid']]
+            v.setdefault('nomi', {})['it'] = r['etichetta']
+            v['etichette']['it'] = [r['etichetta']] + [e for e in v['etichette'].get('it', []) if e != r['etichetta']]
     agg = DATI / 'luoghi_riconciliati.json.gz'  # i luoghi nominati dalle fonti e riconciliati (riconcilia.py)
     if tipo == 'luogo' and agg.exists():
         for v in json.load(gzip.open(agg, 'rt', encoding='utf-8'))['luoghi']:

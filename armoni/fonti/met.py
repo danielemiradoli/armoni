@@ -1,4 +1,5 @@
 """Metropolitan Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/MetObjects.csv"""
+from .inglese import materia as materia_inglese
 from .. import GREZZI
 from ..testo import anno
 
@@ -22,7 +23,7 @@ def schede(ctx):
         cult = d['Culture']
         yield dict(campi=d, id='met:' + d['Object ID'], fonte='met', titolo=d['Title'] or d['Object Name'],
                    cultura=cult, data_testo=d['Object Date'], inizio=anno(d['Object Begin Date']),
-                   fine=anno(d['Object End Date']), tecnica=d['Medium'], classe=d['Classification'],
+                   fine=anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), classe=d['Classification'],
                    centro=' | '.join([d['City'], d['State'], d['Region'], cult, d['Title'], d['Period']]),
                    paese=' | '.join([d['Country'], cult.split(',')[0], d['Period'], d['Dynasty']]),
                    url=d['Link Resource'], sede=SEDE,
