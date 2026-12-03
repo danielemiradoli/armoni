@@ -1,12 +1,12 @@
 {
   "@context": "https://linked.art/ns/v1/linked-art.json",
-  "id": "https://danielemiradoli.github.io/armoni/id/oggetto/aic:111380",
+  "id": "https://danielemiradoli.github.io/armoni/id/oggetto/aic:19318",
   "type": "HumanMadeObject",
-  "_label": "Seated Bodhisattva",
+  "_label": "The Actor Segawa Kikunojo I as Hanjo in the play \"Tsumagoi Sumidagawa,\" performed at the Nakamura Theater in the third month, 1733",
   "identified_by": [
     {
       "type": "Name",
-      "content": "Seated Bodhisattva",
+      "content": "The Actor Segawa Kikunojo I as Hanjo in the play \"Tsumagoi Sumidagawa,\" performed at the Nakamura Theater in the third month, 1733",
       "classified_as": [
         {
           "id": "http://vocab.getty.edu/aat/300404670",
@@ -21,6 +21,28 @@
       "id": "http://vocab.getty.edu/aat/300404024",
       "type": "Type",
       "_label": "Collection Item"
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300041273",
+      "type": "Type",
+      "_label": "stampa",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q11060274",
+          "type": "Type"
+        }
+      ]
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300041405",
+      "type": "Type",
+      "_label": "woodblock print",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q28913685",
+          "type": "Type"
+        }
+      ]
     }
   ],
   "member_of": [
@@ -32,42 +54,13 @@
   ],
   "current_custodian": [
     {
-      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Art_Institute_of_Chicago",
+      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Q239303",
       "type": "Group",
-      "_label": "Art Institute of Chicago"
-    }
-  ],
-  "made_of": [
-    {
-      "id": "http://vocab.getty.edu/aat/300264831",
-      "type": "Material",
-      "_label": "foglia oro",
+      "_label": "Art Institute of Chicago",
       "equivalent": [
         {
-          "id": "http://www.wikidata.org/entity/Q929186",
-          "type": "Material"
-        }
-      ]
-    },
-    {
-      "id": "http://vocab.getty.edu/aat/300011914",
-      "type": "Material",
-      "_label": "legno",
-      "equivalent": [
-        {
-          "id": "http://www.wikidata.org/entity/Q287",
-          "type": "Material"
-        }
-      ]
-    },
-    {
-      "id": "http://vocab.getty.edu/aat/300014916",
-      "type": "Material",
-      "_label": "lacca",
-      "equivalent": [
-        {
-          "id": "http://www.wikidata.org/entity/Q11236878",
-          "type": "Material"
+          "id": "http://www.wikidata.org/entity/Q239303",
+          "type": "Group"
         }
       ]
     }
@@ -78,17 +71,23 @@
       {
         "id": "https://danielemiradoli.github.io/armoni/id/luogo/territorio:Q17",
         "type": "Place",
-        "_label": "Giappone (territorio attuale)"
+        "_label": "Giappone (territorio attuale)",
+        "equivalent": [
+          {
+            "id": "http://www.wikidata.org/entity/territorio:Q17",
+            "type": "Place"
+          }
+        ]
       }
     ],
     "timespan": {
       "type": "TimeSpan",
-      "begin_of_the_begin": "0770-01-01T00:00:00Z",
-      "end_of_the_end": "0780-12-31T23:59:59Z",
+      "begin_of_the_begin": "1733-01-01T00:00:00Z",
+      "end_of_the_end": "1733-12-31T23:59:59Z",
       "identified_by": [
         {
           "type": "Name",
-          "content": "8th century",
+          "content": "1733",
           "classified_as": [
             {
               "id": "http://vocab.getty.edu/aat/300404669",
@@ -98,7 +97,37 @@
           ]
         }
       ]
-    }
+    },
+    "attributed_by": [
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715), confrontati con il paese di oggi: copriva il 100% del territorio"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q205662",
+          "type": "Place",
+          "_label": "Shogunato Tokugawa",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q205662",
+              "type": "Place"
+            }
+          ]
+        }
+      }
+    ]
   },
   "referred_to_by": [
     {
@@ -129,35 +158,12 @@
           "type": "DigitalObject",
           "access_point": [
             {
-              "id": "https://www.artic.edu/artworks/111380",
+              "id": "https://www.artic.edu/artworks/19318",
               "type": "DigitalObject"
             }
           ]
         }
       ]
-    }
-  ],
-  "attributed_by": [
-    {
-      "type": "AttributeAssignment",
-      "carried_out_by": [
-        {
-          "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
-          "type": "Group",
-          "_label": "ArMoni"
-        }
-      ],
-      "referred_to_by": [
-        {
-          "type": "LinguisticObject",
-          "content": "dedotto: tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)"
-        }
-      ],
-      "assigned_property": "referred_to_by",
-      "assigned": {
-        "type": "LinguisticObject",
-        "content": "scultura"
-      }
     }
   ]
 }

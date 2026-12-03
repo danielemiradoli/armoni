@@ -32,9 +32,15 @@
   ],
   "current_custodian": [
     {
-      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Tokyo_National_Museum",
+      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Q653433",
       "type": "Group",
-      "_label": "Tokyo National Museum"
+      "_label": "Museo nazionale di Tokyo",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q653433",
+          "type": "Group"
+        }
+      ]
     }
   ],
   "made_of": [
@@ -97,6 +103,34 @@
                   "_label": "Display Name"
                 }
               ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1815, precisione dichiarata 3 su 3), nome «Japan» collegato a Wikidata"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q205662",
+          "type": "Place",
+          "_label": "Shogunato Tokugawa",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q205662",
+              "type": "Place"
             }
           ]
         }

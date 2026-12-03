@@ -38,7 +38,7 @@
   ],
   "current_custodian": [
     {
-      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/National_Palace_Museum",
+      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Q540668",
       "type": "Group",
       "_label": "National Palace Museum",
       "equivalent": [
@@ -68,7 +68,7 @@
       {
         "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q36729",
         "type": "Place",
-        "_label": "Hải Dương",
+        "_label": "provincia di Hai Duong",
         "equivalent": [
           {
             "id": "http://www.wikidata.org/entity/Q36729",

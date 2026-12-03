@@ -32,9 +32,15 @@
   ],
   "current_custodian": [
     {
-      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Cleveland_Museum_of_Art",
+      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Q657415",
       "type": "Group",
-      "_label": "Cleveland Museum of Art"
+      "_label": "Cleveland Museum of Art",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q657415",
+          "type": "Group"
+        }
+      ]
     }
   ],
   "made_of": [
@@ -116,6 +122,64 @@
         }
       ]
     },
+    "attributed_by": [
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1650, precisione dichiarata 3 su 3), nome «Manchu Empire» collegato a Wikidata"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q8733",
+          "type": "Place",
+          "_label": "dinastia Qing",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q8733",
+              "type": "Place"
+            }
+          ]
+        }
+      },
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1650, precisione dichiarata 3 su 3), nome «Manchu Empire» collegato a Wikidata"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q8733",
+          "type": "Place",
+          "_label": "dinastia Qing",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q8733",
+              "type": "Place"
+            }
+          ]
+        }
+      }
+    ],
     "referred_to_by": [
       {
         "type": "LinguisticObject",

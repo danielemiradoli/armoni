@@ -82,6 +82,8 @@ def costruisci():
             p['c'] = o
         elif r == 'mercato_destinazione':
             p['mer'].append(o)
+        elif r == 'produzione.stato_allora':  # lo stato di allora, ricavato: si mostra nell'elenco dei pezzi
+            p.setdefault('allora', []).append(ent[o]['nome'] if o in ent else a['valore'])
     fonti = sorted({p['fonte'] for p in pz.values()})
     custodi = sorted({p['c'] for p in pz.values() if p.get('c')})
     conta = Counter(x for p in pz.values() for k in ('l', 'p', 'm', 't', 'mer') for x in set(p[k]))
@@ -105,7 +107,8 @@ def costruisci():
         dati = json.loads(e['dati'] or '{}')
         pezzi.append([s[8:], e['nome'], fonti.index(p['fonte']), p.get('d'), sorted(set(p['l'])), p.get('lg', 0),
                       sorted(set(p['p'])), sorted(set(p['m'])), sorted(set(p['t'])),
-                      custodi.index(p['c']) if p.get('c') else None, dati.get('url'), sorted(set(p['mer'])), p.get('fili', [])])
+                      custodi.index(p['c']) if p.get('c') else None, dati.get('url'), sorted(set(p['mer'])), p.get('fili', []),
+                      '; '.join(dict.fromkeys(p.get('allora', [])))])
     return {'pezzi': pezzi, 'fonti': fonti, 'custodi': [ent[c]['nome'] for c in custodi], 'concetti': concetti}
 
 
@@ -369,7 +372,7 @@ def scrivi():
             d = p[3] or [None, None, 0]
             riga[j] = (p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
                        [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11]))
-            blocco.append([p[1], url(p), *riga[j]])
+            blocco.append([p[1], url(p), *riga[j]] + ([p[13]] if p[13] else []))
         json.dump(blocco, open(CARTELLA / f'pezzi/{k // PEZZI_PER_FILE}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 2. per ogni tema, i conteggi già fatti (sommario) e l'elenco dei suoi pezzi come intervalli di posizioni
     genere_di = [con[c]['k'] for c in ids]

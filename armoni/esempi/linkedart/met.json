@@ -21,6 +21,17 @@
       "id": "http://vocab.getty.edu/aat/300404024",
       "type": "Type",
       "_label": "Collection Item"
+    },
+    {
+      "id": "http://vocab.getty.edu/aat/300265260",
+      "type": "Type",
+      "_label": "brocca da farmacia",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q6806674",
+          "type": "Type"
+        }
+      ]
     }
   ],
   "equivalent": [
@@ -31,9 +42,15 @@
   ],
   "current_custodian": [
     {
-      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Metropolitan_Museum_of_Art",
+      "id": "https://danielemiradoli.github.io/armoni/id/gruppo/Q160236",
       "type": "Group",
-      "_label": "Metropolitan Museum of Art"
+      "_label": "Metropolitan Museum of Art",
+      "equivalent": [
+        {
+          "id": "http://www.wikidata.org/entity/Q160236",
+          "type": "Group"
+        }
+      ]
     }
   ],
   "made_of": [
@@ -53,9 +70,20 @@
     "type": "Production",
     "took_place_at": [
       {
+        "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q690",
+        "type": "Place",
+        "_label": "Delft",
+        "equivalent": [
+          {
+            "id": "http://www.wikidata.org/entity/Q690",
+            "type": "Place"
+          }
+        ]
+      },
+      {
         "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q102911",
         "type": "Place",
-        "_label": "Holland",
+        "_label": "Olanda",
         "equivalent": [
           {
             "id": "http://www.wikidata.org/entity/Q102911",
@@ -81,7 +109,65 @@
           ]
         }
       ]
-    }
+    },
+    "attributed_by": [
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715, precisione dichiarata 3 su 3), nome «Dutch Republic» collegato a Wikidata"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q170072",
+          "type": "Place",
+          "_label": "Repubblica delle Sette Province Unite",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q170072",
+              "type": "Place"
+            }
+          ]
+        }
+      },
+      {
+        "type": "AttributeAssignment",
+        "carried_out_by": [
+          {
+            "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
+            "type": "Group",
+            "_label": "ArMoni"
+          }
+        ],
+        "referred_to_by": [
+          {
+            "type": "LinguisticObject",
+            "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715, precisione dichiarata 3 su 3), nome «Dutch Republic» collegato a Wikidata"
+          }
+        ],
+        "assigned_property": "took_place_at",
+        "assigned": {
+          "id": "https://danielemiradoli.github.io/armoni/id/luogo/Q170072",
+          "type": "Place",
+          "_label": "Repubblica delle Sette Province Unite",
+          "equivalent": [
+            {
+              "id": "http://www.wikidata.org/entity/Q170072",
+              "type": "Place"
+            }
+          ]
+        }
+      }
+    ]
   },
   "referred_to_by": [
     {
@@ -141,27 +227,6 @@
         "id": "https://danielemiradoli.github.io/armoni/id/filo/blu",
         "type": "Set",
         "_label": "La porcellana blu e bianca nel mondo"
-      }
-    },
-    {
-      "type": "AttributeAssignment",
-      "carried_out_by": [
-        {
-          "id": "https://danielemiradoli.github.io/armoni/id/gruppo/armoni",
-          "type": "Group",
-          "_label": "ArMoni"
-        }
-      ],
-      "referred_to_by": [
-        {
-          "type": "LinguisticObject",
-          "content": "dedotto: tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)"
-        }
-      ],
-      "assigned_property": "referred_to_by",
-      "assigned": {
-        "type": "LinguisticObject",
-        "content": "vaso"
       }
     }
   ]

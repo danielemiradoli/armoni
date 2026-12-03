@@ -86,3 +86,15 @@ def test_il_genere_d_immagine_nel_campo_della_tecnica():
                            _materia=(medium, None)), 'prova') if a['relazione'] == 'classificato_come'}
     assert len(tipi('Commercial color lithograph')) == 2   # stampa, e litografia a colori
     assert len(tipi('Silk')) == 1                           # la seta è un materiale, non un tipo
+
+
+def test_acquaforte_e_una_tecnica_la_tela_un_materiale():
+    # Wikidata mette l'acquaforte sotto «materiale» e sotto «tecnica»: la regola dichiarata la fa tecnica
+    from armoni.asserzioni import asserzioni_pezzo
+    base = {'id': 'met:3', 'fonte': 'met', 'licenza': 'CC0', 'titolo': 'Veduta', 'cultura': '', 'inizio': 1750,
+            'fine': 1760, 'data_testo': '1750-60', 'criterio': '', 'grado': 'dichiarato', 'origine': '',
+            'origine_dedotta': '', 'tipo': '', 'url': '', 'mercato': '', '_lingua': 'en'}
+    rel = lambda medium: {(a['relazione'], a['oggetto']) for a in asserzioni_pezzo(dict(base, _materia=(medium, None)), 'prova')
+                          if a['relazione'] in ('materiale', 'produzione.tecnica')}
+    assert ('produzione.tecnica', 'tipo:Q186986') in rel('Etching') and not any(r == 'materiale' for r, _ in rel('Etching'))
+    assert ('materiale', 'materiale:Q12321255') in rel('Oil on canvas')

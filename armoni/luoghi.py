@@ -19,7 +19,7 @@ Regole, uguali per ogni fonte:
 8. per tutto il resto valgono le regole di vocabolari.scegli; la sostituzione riguarda il concetto che ha vinto,
    non gli sconfitti («French» non diventa un territorio d'oltremare perché la Francia è anacronistica).
 """
-import json, math, re
+import gzip, json, math, re
 from functools import lru_cache
 
 from . import vocabolari as V
@@ -72,6 +72,8 @@ def territorio_attuale(stato):
 def etichetta(q, lingue=('it', 'en')):
     if q.startswith('territorio:'):
         return V.etichetta('luogo', q.split(':', 1)[1], lingue) + ' (territorio attuale)'
+    if q not in V.vocabolario('luogo')[0]:  # uno stato di allora: il nome viene dal file degli stati di allora
+        return _allora().get('stati', {}).get(q, q)
     return V.etichetta('luogo', q, lingue)
 
 
@@ -185,3 +187,120 @@ def scheda(luogo, metodo='', registro=None):
     prec = precisione(luogo) or r.get('precisione') or ('istituzione' if s else None)
     return {'id': luogo, 'qid': luogo, 'nome': nome, 'lat': lat, 'lon': lon, 'paese': v.get('paese'),
             'precisione': prec, 'metodo': metodo or r.get('metodo', '')}
+
+
+# ---- lo stato di allora (armoni/scarica_vocabolari.py, allora) ----
+
+@lru_cache(None)
+def _allora():
+    f = V.DATI / 'luoghi_allora.json.gz'
+    if not f.exists():
+        return {'p17': {}, 'nomi': [], 'confini': {}}
+    d = json.load(gzip.open(f, 'rt', encoding='utf-8'))
+    d['anni'] = sorted(int(a) for a in d['confini'])
+    return d
+
+
+def _stato_in(q, anno):
+    """(stato | None, metodo, licenza) per il punto q in un anno: prima Wikidata (P17 con date), poi i confini storici."""
+    d = _allora()
+    dich = d['p17'].get(q)
+    if dich:
+        validi = {s for s, a, b in dich if (a is None or a <= anno) and (b is None or anno <= b) and (a is not None or b is not None)}
+        if len(validi) == 1:
+            return validi.pop(), 'Wikidata: paese del luogo (P17) con le sue date', 'CC0'
+    prima = [a for a in d['anni'] if a <= anno]
+    if not prima:
+        return None, '', ''
+    a = prima[-1]
+    v = d['confini'][str(a)].get(q)
+    if not v:
+        return None, '', ''
+    n = d['nomi'][v[0]]
+    # il nome del confine vale solo per un'entità di Wikidata che esisteva nell'anno dell'istantanea (_entita_nome)
+    q = _entita_nome(v[0], a)
+    if not q:
+        return None, '', ''
+    return q, (f'confini storici approssimati di historical-basemaps (istantanea del {a}, precisione '
+                          f'dichiarata {v[1]} su 3), nome «{n["nome"]}» collegato a Wikidata'), 'GPL-3.0'
+
+
+QUASI_TUTTO = .9  # quota del territorio di oggi che uno stato di allora deve coprire per essere detto il suo
+
+
+def _entita_nome(i, anno):
+    """L'entità di Wikidata per il nome di un confine in un anno. Vale, nell'ordine:
+    1. un'entità con data d'inizio e di fine (P571, P576) che comprendono l'anno, con 25 anni di margine: lo stato
+       storico («Venice» su una carta del 1715 è la Repubblica di Venezia, 697–1797, non la città);
+    2. un paese di oggi (precisione «paese»), se l'anno è dopo la sua nascita, quando Wikidata la dà.
+    Altrimenti niente: un nome uguale a quello di una città o di una contea non basta («Naples» non diventa Napoli)."""
+    n = _allora()['nomi'][i]
+    dentro = lambda e: (e[3] is None or e[3] <= anno + 25) and (e[4] is None or anno <= e[4] + 25)
+    storici = [e for e in n.get('entita', []) if e[2] >= 5 and e[3] is not None and e[4] is not None and dentro(e)]
+    if storici:
+        return storici[0][0]
+    paesi = [e for e in n.get('entita', []) if e[2] >= 5 and precisione(e[0]) == 'paese' and dentro(e)]
+    return paesi[0][0] if paesi else None
+
+
+def _stati_del_territorio(q, anno):
+    """Per un paese di oggi: [(stato | None, quota)] degli stati che ne coprivano il territorio nell'istantanea
+    precedente l'anno, dai confini storici; e l'anno dell'istantanea."""
+    d = _allora()
+    per = d.get('territori', {}).get(q, {})
+    prima = [a for a in sorted(int(a) for a in per) if a <= anno]
+    if not prima:
+        return [], None
+    a = prima[-1]
+    return [(_entita_nome(i, a), s) for i, s in per[str(a)]], a
+
+
+def stato_allora(luogo, inizio, fine):
+    """(stato | None, metodo, licenza, valore): lo stato a cui il luogo apparteneva negli anni del pezzo.
+    - Un luogo preciso (città, zona): Wikidata, poi i confini storici (_stato_in).
+    - Un paese o un territorio intero, di cui la fonte non dice il punto: dai confini storici, lo stato che ne copriva
+      almeno il 90%; se allora il territorio era diviso, nessuno stato ma il testo «uno fra: …» con quelli che ne
+      coprivano almeno il 10% («uno fra Stato Pontificio, Repubblica di Venezia e altri»), nel campo valore; e se gli
+      stati che si riconoscono coprono meno di metà del territorio, niente.
+    Non si dice niente se il pezzo non ha date, se la risposta cambia fra l'inizio e la fine della datazione, o se lo
+    stato di allora è lo stesso paese di oggi."""
+    vuoto = (None, '', '', None)
+    if inizio is None or fine is None:
+        return vuoto
+    anni = (inizio, (inizio + fine) // 2, fine)
+    q0 = luogo.split(':', 1)[1] if luogo.startswith('territorio:') else luogo
+    if luogo.startswith('territorio:') or precisione(luogo) == 'paese' or q0 in _allora().get('territori', {}):
+        risposte = []
+        for y in anni:
+            stati, a = _stati_del_territorio(q0, y)
+            if not stati:
+                return vuoto
+            noti = [(s, x) for s, x in stati if s]
+            if noti and noti[0][1] >= QUASI_TUTTO:
+                risposte.append(((noti[0][0],), a, noti[0][1]))
+            elif sum(x for s, x in noti) < .5:  # gli stati riconosciuti coprono meno di metà del territorio: si tace
+                return vuoto
+            else:  # «e altri»: una parte del territorio sta sotto nomi che non si collegano a Wikidata
+                altri = sum(x for s, x in stati if not s) >= .1
+                risposte.append((tuple(sorted(s for s, x in noti if x >= .1)) + (('…',) if altri else ()), a, None))
+        if len({r[0] for r in risposte}) != 1 or risposte[1][0] in ((), ('…',)):
+            return vuoto
+        stati, a, quota = risposte[1]
+        fonte = f'confini storici approssimati di historical-basemaps (istantanea del {a}), confrontati con il paese di oggi'
+        if len(stati) == 1 and stati[0] != '…' and quota is None:  # il più grande, ma sotto il 90%: altri pezzi minori
+            stati = stati + ('…',)
+        if len(stati) == 1 and stati[0] != '…':
+            if stati[0] == q0:
+                return vuoto
+            return stati[0], f'{fonte}: copriva il {round(100 * quota)}% del territorio', 'GPL-3.0', None
+        return None, f'{fonte}: allora il territorio era diviso, e la fonte non dice dove fu fatto il pezzo', 'GPL-3.0', \
+            'uno fra ' + ', '.join(etichetta(s) for s in stati if s != '…') + (' e altri' if '…' in stati else '')
+    if precisione(luogo) in ('regione', None):
+        return vuoto
+    risposte = [_stato_in(luogo, a) for a in anni]
+    if len({r[0] for r in risposte}) != 1:
+        return vuoto
+    q, metodo, licenza = risposte[1]  # il metodo dell'anno di mezzo
+    if not q or q == V.vocabolario('luogo')[0].get(luogo, {}).get('paese'):
+        return vuoto
+    return q, metodo, licenza, None

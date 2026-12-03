@@ -1,0 +1,86 @@
+{
+ "fonte": "Wikidata (CC0): P31 e P279",
+ "regole": "I concetti che Wikidata mette sotto la radice dei materiali e sotto quella delle tecniche insieme (l'acquaforte\nvi risulta sottoclasse di «materiale»). Si decide con regole dichiarate, in quest'ordine:\n1. se il concetto è istanza (P31) di una tecnica (P279* tecnica), è una tecnica;\n2. altrimenti vale ciò che si è deciso per un suo genitore fra gli ambigui (l'acquatinta segue l'acquaforte);\n3. altrimenti, se uno dei suoi genitori diretti è una radice, vale quella (la tela: sottoclasse di «materiale»);\n4. altrimenti non si decide: la base non lo dichiara né materiale né tecnica.\nUscita: armoni/dati/concetti_ambigui.json, {qid: {ambito, regola}}.",
+ "concetti": {
+  "Q1044853": {
+   "ambito": "tecnica",
+   "regola": 1
+  },
+  "Q10690973": {
+   "ambito": "tecnica",
+   "regola": 1
+  },
+  "Q186986": {
+   "ambito": "tecnica",
+   "regola": 1
+  },
+  "Q874531": {
+   "ambito": "tecnica",
+   "regola": 1
+  },
+  "Q98911013": {
+   "ambito": "tecnica",
+   "regola": 1
+  },
+  "Q1049829": {
+   "ambito": "tecnica",
+   "regola": 2
+  },
+  "Q473236": {
+   "ambito": "tecnica",
+   "regola": 2
+  },
+  "Q1153946": {
+   "ambito": "materiale",
+   "regola": 3
+  },
+  "Q67712072": {
+   "ambito": "tecnica",
+   "regola": 3
+  },
+  "Q1742316": {
+   "ambito": "materiale",
+   "regola": 2
+  },
+  "Q1094821": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q1131313": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q114666037": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q12498524": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q1428368": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q17009290": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q1902763": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q20205342": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q26858578": {
+   "ambito": null,
+   "regola": 4
+  },
+  "Q7169288": {
+   "ambito": null,
+   "regola": 4
+  }
+ }
+}

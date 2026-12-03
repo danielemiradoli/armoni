@@ -42,6 +42,11 @@ RELAZIONI = {
     'produzione.luogo': dict(
         crm='P108i was produced by → E12 Production → P7 took place at → E53', la='produced_by.took_place_at',
         soggetto='oggetto', oggetto=('luogo',), descrizione='dove il pezzo è stato fatto'),
+    'produzione.stato_allora': dict(
+        crm='P108i → E12 → P7 took place at → E53 (il territorio dello stato di allora), sempre come E13 Attribute '
+            'Assignment di ArMoni', la='produced_by.took_place_at', soggetto='oggetto', oggetto=('luogo',), valore=True,
+        dichiarazione=AAT + '300435436',  # Production Statement, quando lo stato è solo un nome
+        descrizione='lo stato a cui il luogo apparteneva negli anni del pezzo, ricavato (Wikidata o confini storici)'),
     'produzione.data': dict(
         crm='P108i → E12 → P4 has time-span → E52 Time-Span', la='produced_by.timespan',
         soggetto='oggetto', oggetto=(), valore=True, descrizione='quando il pezzo è stato fatto (anni inizio/fine)'),

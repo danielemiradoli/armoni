@@ -205,6 +205,186 @@ NATURA = [('istituzione', ['Q33506', 'Q31855']),  # museo, istituto di ricerca
           ('zona', ['Q56061', 'Q82794'])]         # ente amministrativo, area geografica
 
 
+def ambigui():
+    """I concetti che Wikidata mette sotto la radice dei materiali e sotto quella delle tecniche insieme (l'acquaforte
+    vi risulta sottoclasse di «materiale»). Si decide con regole dichiarate, in quest'ordine:
+    1. se il concetto è istanza (P31) di una tecnica (P279* tecnica), è una tecnica;
+    2. altrimenti vale ciò che si è deciso per un suo genitore fra gli ambigui (l'acquatinta segue l'acquaforte);
+    3. altrimenti, se uno dei suoi genitori diretti è una radice, vale quella (la tela: sottoclasse di «materiale»);
+    4. altrimenti non si decide: la base non lo dichiara né materiale né tecnica.
+    Uscita: armoni/dati/concetti_ambigui.json, {qid: {ambito, regola}}."""
+    from .vocabolari import vocabolario
+    voci = vocabolario('concetto')[0]
+    gen = json.load(open(DATI / 'concetti_genitori.json', encoding='utf-8'))['genitori']
+    amb = sorted(q for q, v in voci.items() if {'materiale', 'tecnica'} <= set(v['ambiti']))
+    righe = sparql(f"""SELECT DISTINCT ?i WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in amb)} }}
+                   ?i wdt:P31 ?c . ?c wdt:P279* wd:{AMBITI['tecnica'][0]} }}""", f'ambigui_{zlib.crc32(" ".join(amb).encode())}')
+    istanze = {qid(r['i']) for r in righe}
+    radice = {r: a for a in ('materiale', 'tecnica') for r in AMBITI[a]}
+    out = {q: {'ambito': 'tecnica', 'regola': 1} for q in amb if q in istanze}
+    def passo(regola, decide):
+        nuovi = {}
+        for q in amb:
+            if q not in out:
+                d = decide(q)
+                if len(d) == 1:
+                    nuovi[q] = {'ambito': d.pop(), 'regola': regola}
+        out.update(nuovi)
+        return bool(nuovi)
+    # la regola 2 finché decide qualcosa; poi la 3; e di nuovo la 2 sui figli di ciò che la 3 ha deciso
+    while passo(2, lambda q: {out[p]['ambito'] for p in gen.get(q, []) if p in out}) or \
+            passo(3, lambda q: {radice[p] for p in gen.get(q, []) if p in radice}):
+        pass
+    for q in amb:
+        out.setdefault(q, {'ambito': None, 'regola': 4})
+    json.dump({'fonte': 'Wikidata (CC0): P31 e P279', 'regole': ambigui.__doc__, 'concetti': out},
+              open(DATI / 'concetti_ambigui.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(len(out), 'concetti ambigui:', dict(__import__('collections').Counter(str(v['ambito']) for v in out.values())))
+
+
+CONFINI_GIT = 'https://github.com/aourednik/historical-basemaps'
+STATI_POLITICI = ['Q3024240', 'Q7275', 'Q6256', 'Q1048835', 'Q28171280', 'Q417175']  # paese storico, stato, paese,
+#   entità politico-territoriale, antico stato, regno… (radici per riconoscere i nomi dei confini come entità politiche)
+
+
+def allora():
+    """Lo stato a cui ogni luogo apparteneva, anno per anno, da due fonti tenute distinte:
+    1. Wikidata: le dichiarazioni P17 (paese) con data d'inizio o di fine (P580, P582). Dove ci sono, valgono loro.
+    2. I confini storici di historical-basemaps (GPL-3.0): istantanee del mondo in anni dati (1492, 1530, 1600…), con
+       una precisione dichiarata per ogni confine. Per ogni luogo con coordinate e ogni istantanea, il nome del
+       territorio che contiene il punto. I nomi si collegano a Wikidata quando un'entità politica porta quel nome
+       inglese esatto (nome principale o alternativo); gli altri (culture, popoli, aree senza stato) non si usano.
+    I confini sono approssimati: chi li usa lo dichiara. Uscita: armoni/dati/luoghi_allora.json.gz."""
+    import shapely
+    from shapely.geometry import shape, Point
+    from .vocabolari import vocabolario
+    voci = vocabolario('luogo')[0]
+    ids = sorted(q for q in voci if q.startswith('Q'))
+    # 1. Wikidata
+    lavori = [(f"""SELECT ?i ?s ?a ?b WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in ids[i:i + 300])} }}
+               ?i p:P17 ?st . ?st ps:P17 ?s . OPTIONAL {{ ?st pq:P580 ?a }} OPTIONAL {{ ?st pq:P582 ?b }}
+               FILTER(BOUND(?a) || BOUND(?b)) }}""", f'allora_p17_{zlib.crc32(" ".join(ids[i:i + 300]).encode())}')
+              for i in range(0, len(ids), 300)]
+    def anno(x):  # «1797-01-01T00:00:00Z» → 1797; «-0500-…» → -500; un valore ignoto (nodo vuoto) → None
+        m = __import__('re').match(r'(-?\d+)-', x or '')
+        return int(m.group(1)) if m else None
+    p17 = {}
+    for r in (r for righe in in_parallelo(lavori) for r in righe):
+        p17.setdefault(qid(r['i']), []).append([qid(r['s']), anno(r.get('a')), anno(r.get('b'))])
+    # 2. i confini storici: il repository si scarica una volta nella cache
+    rep = CACHE / 'historical-basemaps'
+    if not rep.exists():
+        subprocess.run(['git', 'clone', '-q', '--depth', '1', CONFINI_GIT, str(rep)], check=True)
+    commit = subprocess.run(['git', '-C', str(rep), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    punti = [(q, Point(voci[q]['lon'], voci[q]['lat'])) for q in ids if voci[q].get('lat') is not None]
+    nomi, indice_nomi, istantanee, carte = [], {}, {}, {}
+    for g in sorted((rep / 'geojson').glob('world_*.geojson'), key=lambda p: int(p.stem.split('_')[1].replace('bc', '-'))):
+        a = int(g.stem.split('_')[1].replace('bc', '-'))
+        geo = [(shape(f['geometry']), f['properties']) for f in json.load(open(g, encoding='utf-8'))['features']
+               if f.get('geometry') and (f['properties'] or {}).get('NAME')]
+        carte[a] = geo
+        albero = shapely.STRtree([x for x, _ in geo])
+        dentro = {}
+        for q, p in punti:
+            for k in albero.query(p, predicate='within'):
+                n = geo[k][1]['NAME']
+                if n not in indice_nomi:
+                    indice_nomi[n] = len(nomi)
+                    nomi.append({'nome': n})
+                dentro[q] = [indice_nomi[n], geo[k][1].get('BORDERPRECISION')]
+                break
+        istantanee[a] = dentro
+        print(g.name, len(dentro), 'luoghi dentro un confine', flush=True)
+    # i nomi dei confini come entità politiche di Wikidata, se un'entità porta quel nome inglese esatto
+    for i in range(0, len(nomi), 150):
+        vv = ' '.join(json.dumps(x['nome']) + '@en' for x in nomi[i:i + 150])
+        righe = sparql(f"""SELECT ?n ?i ?it ?s ?da ?a WHERE {{ VALUES ?n {{ {vv} }} {{ ?i rdfs:label ?n }} UNION {{ ?i skos:altLabel ?n }}
+                       ?i wdt:P31/wdt:P279* ?c . VALUES ?c {{ {' '.join('wd:' + c for c in STATI_POLITICI)} }}
+                       ?i wikibase:sitelinks ?s . OPTIONAL {{ ?i rdfs:label ?it FILTER(LANG(?it) = 'it') }}
+                       OPTIONAL {{ ?i wdt:P571 ?da }} OPTIONAL {{ ?i wdt:P576 ?a }}
+                       BIND(EXISTS {{ ?i wdt:P31/wdt:P279* ?st . VALUES ?st {{ {' '.join('wd:' + c for c in STATI_POLITICI[:3])} }} }} AS ?stato) }}""",
+                       f'allora_nomi4_{zlib.crc32(vv.encode())}')
+        cand = {}
+        for r in righe:
+            c = cand.setdefault((r['n'], qid(r['i'])), {'it': r.get('it'), 's': int(r['s']), 'da': None, 'a': None,
+                                                         'stato': r.get('stato') == 'true'})
+            da, fi = anno(r.get('da')), anno(r.get('a'))
+            c['da'] = min(x for x in (c['da'], da) if x is not None) if da is not None or c['da'] is not None else None
+            c['a'] = max(x for x in (c['a'], fi) if x is not None) if fi is not None or c['a'] is not None else None
+        for x in nomi[i:i + 150]:
+            # fra più entità con lo stesso nome si tengono tutte, con le loro date: si sceglie all'uso, per anno.
+            # Prima gli stati (paese storico, stato, paese), poi le altre entità politiche (una città, una provincia):
+            # «Venice» su una carta del 1715 è la Repubblica di Venezia, non il comune
+            x['entita'] = [e[:5] for e in sorted(([q, c['it'], c['s'], c['da'], c['a'], c['stato']] for (n, q), c in cand.items()
+                                                   if n == x['nome']), key=lambda e: (not e[5], -e[2]))]
+    # i nomi della carta che Wikidata non conosce in quella forma, collegati a mano con il motivo
+    # (dati/confini_nomi_aggiunti.csv; i QID controllati su Wikidata, con nome e date, il 3 dicembre 2026)
+    # un nome può valere per più territori di oggi (qid separati da «|»): il primo è l'entità, gli altri ricevono anche
+    # la sua forma (la Corea del Sud è anche parte della Corea intera)
+    aggiunti = {r['nome']: r['qid'].split('|') for r in csv.DictReader(open(DATI / 'confini_nomi_aggiunti.csv', encoding='utf-8'))}
+    vv = ' '.join('wd:' + q for q in sorted({q for qs in aggiunti.values() for q in qs}))
+    info = {}
+    for r in sparql(f"""SELECT ?i ?s ?it ?da ?a WHERE {{ VALUES ?i {{ {vv} }} ?i wikibase:sitelinks ?s .
+                    OPTIONAL {{ ?i rdfs:label ?it FILTER(LANG(?it) = 'it') }} OPTIONAL {{ ?i wdt:P571 ?da }}
+                    OPTIONAL {{ ?i wdt:P576 ?a }} }}""", f'allora_aggiunti_{zlib.crc32(vv.encode())}'):
+        q = qid(r['i'])
+        i0 = info.setdefault(q, [q, r.get('it'), int(r['s']), anno(r.get('da')), anno(r.get('a'))])
+        if anno(r.get('da')) is not None:
+            i0[3] = min(x for x in (i0[3], anno(r['da'])) if x is not None)
+        if anno(r.get('a')) is not None:
+            i0[4] = max(x for x in (i0[4], anno(r['a'])) if x is not None)
+    for x in nomi:
+        if x['nome'] in aggiunti and aggiunti[x['nome']][0] in info:
+            x['entita'] = [info[aggiunti[x['nome']][0]]]
+            x['aggiunto'] = True
+            x['anche'] = aggiunti[x['nome']][1:]
+    # i paesi di oggi (la carta del 2010, nomi collegati a Wikidata): per ogni istantanea, quali stati di allora ne
+    # coprono il territorio e per quale parte. Serve per i pezzi di cui la fonte dice solo il paese.
+    ultimo = max(carte)
+    oggi = {}
+    for forma, prop in carte[ultimo]:
+        x = nomi[indice_nomi[prop['NAME']]] if prop['NAME'] in indice_nomi else None
+        if x and x.get('entita'):
+            for q in [x['entita'][0][0]] + x.get('anche', []):
+                oggi[q] = forma if q not in oggi else oggi[q].union(forma)
+    territori = {}
+    for q, forma in oggi.items():
+        forma = shapely.make_valid(forma)
+        for a, geo in carte.items():
+            if a < -3000:
+                continue
+            albero = shapely.STRtree([x for x, _ in geo])
+            quote = {}
+            for k in albero.query(forma, predicate='intersects'):
+                try:
+                    s = shapely.make_valid(geo[k][0]).intersection(forma).area / forma.area
+                except Exception:
+                    continue
+                n = geo[k][1]['NAME']
+                if s >= .02 and n in indice_nomi:
+                    quote[indice_nomi[n]] = quote.get(indice_nomi[n], 0) + s
+            if quote:
+                territori.setdefault(q, {})[str(a)] = sorted(([i, round(s, 3)] for i, s in quote.items()), key=lambda x: -x[1])
+    print(len(territori), 'paesi di oggi con gli stati che li coprivano', flush=True)
+    # i nomi degli stati (italiano, se no inglese): quelli di P17 e quelli dei confini collegati
+    stati = sorted({s for v in p17.values() for s, _, _ in v} | {e[0] for x in nomi for e in x.get('entita', [])})
+    etichette_stati = {}
+    for i in range(0, len(stati), 300):
+        vv = ' '.join('wd:' + q for q in stati[i:i + 300])
+        for r in sparql(f"""SELECT ?i ?l (LANG(?l) AS ?g) WHERE {{ VALUES ?i {{ {vv} }} ?i rdfs:label ?l
+                        FILTER(LANG(?l) IN ('it', 'en')) }}""", f'allora_stati_{zlib.crc32(vv.encode())}'):
+            q = qid(r['i'])
+            if r['g'] == 'it' or q not in etichette_stati:
+                etichette_stati[q] = r['l']
+    out = {'fonte': {'wikidata': 'Wikidata (CC0): P17 con P580/P582',
+                     'confini': f'historical-basemaps (GPL-3.0), {CONFINI_GIT}, commit {commit}'},
+           'regole': allora.__doc__, 'p17': p17, 'nomi': nomi, 'stati': etichette_stati, 'territori': territori,
+           'confini': {str(a): d for a, d in istantanee.items()}}
+    json.dump(out, gzip.open(DATI / 'luoghi_allora.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f"{len(p17)} luoghi con stati datati su Wikidata; {len(nomi)} nomi di confini, "
+          f"{sum(1 for x in nomi if x.get('entita'))} collegati a Wikidata; {len(istantanee)} istantanee")
+
+
 def precisione():
     """La precisione di ogni luogo del vocabolario (anche dei riconciliati e delle sedi). Uscita:
     armoni/dati/luoghi_precisione.json, {qid: livello}; i luoghi senza nessuna delle classi radice non ci sono, e la
@@ -258,6 +438,6 @@ def sedi():
 
 
 if __name__ == '__main__':
-    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia', 'sedi', 'precisione']:
+    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia', 'ambigui', 'sedi', 'precisione', 'allora']:
         {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati, 'gerarchia': gerarchia, 'sedi': sedi,
-         'precisione': precisione}[cosa]()
+         'precisione': precisione, 'ambigui': ambigui, 'allora': allora}[cosa]()

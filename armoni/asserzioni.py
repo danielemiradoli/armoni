@@ -38,6 +38,12 @@ IMMAGINI = {'Q110910970', 'Q56055236'}  # opera visuale; stampa fotografica (su 
 
 
 @lru_cache(None)
+def ambigui():
+    f = RADICE / 'armoni/dati/concetti_ambigui.json'
+    return json.load(open(f, encoding='utf-8'))['concetti'] if f.exists() else {}
+
+
+@lru_cache(None)
 def genitori_concetti():
     return json.load(open(RADICE / 'armoni/dati/concetti_genitori.json', encoding='utf-8'))['genitori']
 
@@ -79,9 +85,9 @@ def asserzioni_pezzo(o, nome_filo):
     a = [dict(soggetto=s, relazione='membro_di', oggetto='filo:' + nome_filo, fonte=fonte, metodo=o['criterio'],
               grado=o['grado'], dominio='atlante/appartenenza', licenza=lic,
               prova=(re.search(r'«(.+?)»', o['criterio']) or [None, None])[1])]
-    D = lambda rel, grado, metodo, oggetto=None, valore=None, prova=None: a.append(dict(
+    D = lambda rel, grado, metodo, oggetto=None, valore=None, prova=None, licenza=None: a.append(dict(
         soggetto=s, relazione=rel, oggetto=oggetto, valore=valore, fonte=fonte, metodo=metodo, grado=grado,
-        dominio='nucleo/dichiarazione', licenza=lic, prova=prova))
+        dominio='nucleo/dichiarazione', licenza=licenza or lic, prova=prova))
     # il luogo di produzione è un territorio, compatibile con le date (armoni/luoghi.py)
     testo = o.get('_luogo_testo', o.get('cultura')) or ''
     trovati = [(f, q, m) for f, q, m in L.luoghi_di_produzione(testo, o['inizio'], o['fine']) if q]
@@ -114,6 +120,11 @@ def asserzioni_pezzo(o, nome_filo):
     if custode:  # la stessa istituzione nominata in lingue diverse è una sola, se la fonte ne dà il QID
         D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + (cq or custode),
           prova=custode)
+    # lo stato di allora, per ogni luogo preciso (armoni/luoghi.py, stato_allora)
+    for l in sorted({x['oggetto'][6:] for x in a if x['relazione'] == 'produzione.luogo'}):
+        q, metodo, licenza, valore = L.stato_allora(l, o['inizio'], o['fine'])
+        if q or valore:
+            D('produzione.stato_allora', 'dedotto', metodo, oggetto='luogo:' + q if q else None, valore=valore, licenza=licenza)
     if o['mercato']:
         D('mercato_destinazione', 'dichiarato', 'mercato di destinazione scritto nel catalogo («for the … market»)',
           oggetto='luogo:' + o['mercato'], prova=o['cultura'][:200])
@@ -142,9 +153,17 @@ def asserzioni_pezzo(o, nome_filo):
             if not q or q in visti or not amb & {'materiale', 'tecnica'}:
                 continue
             visti.add(q)
+            nota = ''
+            if {'materiale', 'tecnica'} <= amb:  # Wikidata lo mette sotto tutte e due: si decide con regole dichiarate
+                dec = ambigui().get(q, {'ambito': None, 'regola': 4})
+                if not dec['ambito']:
+                    continue  # regola 4: non si decide, il testo della fonte resta nella prova delle altre asserzioni
+                amb = {dec['ambito']}
+                nota = f"; Wikidata lo pone sia fra i materiali sia fra le tecniche: {dec['ambito']} per la regola {dec['regola']} " \
+                       '(armoni/scarica_vocabolari.py, ambigui)'
             rel, ent = ('materiale', 'materiale:') if 'materiale' in amb else ('produzione.tecnica', 'tipo:')
             D(rel, 'dichiarato', f'«{f}» scritto nel campo materia e tecnica del catalogo, riconosciuto fra i concetti '
-              'Getty AAT', oggetto=ent + q, prova=materia[:200])
+              'Getty AAT' + nota, oggetto=ent + q, prova=materia[:200])
     # il tipo d'opera: il nome dell'oggetto che la fonte dichiara, cercato per intero fra i concetti Getty AAT di tipo
     # oggetto (il lettore passa il nome e le sue riduzioni al nome principale); se nessuno corrisponde, niente: un
     # pezzo di frase non basta («drawers» non sono le mutande). L'elenco di parole chiave dei titoli

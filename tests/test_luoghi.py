@@ -82,3 +82,15 @@ def test_la_base_non_legge_i_file_della_vista():
 def test_un_pezzo_in_due_fili_e_un_solo_oggetto():
     # 14.135 righe nei file dell'Atlante, 14.117 oggetti nella base: 18 pezzi stanno sia nel blu sia nella lacca
     assert L.luogo_principale('Japan, Arita', 1660, 1680)[0] == 'Q668427'   # la città prima del suo paese
+
+
+def test_lo_stato_di_allora():
+    # Venezia nel 1750 stava nella Repubblica di Venezia (Wikidata); l'Italia di oggi era divisa fra più stati e lo si
+    # dice senza sceglierne uno; nel 1900 Venezia è già in Italia, lo stesso paese di oggi: niente da aggiungere
+    q, metodo, licenza, valore = L.stato_allora('Q641', 1750, 1760)
+    assert L.etichetta(q) == 'Repubblica di Venezia' and licenza == 'CC0'
+    q, metodo, licenza, valore = L.stato_allora('territorio:Q38', 1750, 1760)
+    assert q is None and valore.startswith('uno fra') and 'Stato Pontificio' in valore and licenza == 'GPL-3.0'
+    assert L.stato_allora('Q641', 1900, 1910)[0] is None
+    # un nome di confine uguale a quello di uno stato nato dopo non vale («Illinois» su una carta del 1783)
+    assert all(L.etichetta(L.stato_allora(q, 1760, 1780)[0] or 'Q1') != 'Illinois' for q in ('Q577511',))
