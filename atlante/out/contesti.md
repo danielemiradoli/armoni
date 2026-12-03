@@ -4,23 +4,23 @@ Rigenerato da `src/contesti.py`. Fonte: Wikidata (CC0). Classi: movimento artist
 
 | tipo | voci su Wikidata | collocate |
 | --- | ---: | ---: |
-| movimento | 2307 | 718 |
-| scuola | 149 | 19 |
-| stile | 395 | 36 |
-| periodizzazione | 1265 | 262 |
+| movimento | 2325 | 719 |
+| scuola | 150 | 19 |
+| stile | 397 | 36 |
+| periodizzazione | 1286 | 262 |
 
-- Voci su Wikidata: **4116**. Collocate nello spazio e nel tempo: **1035** (25%). Nome non in italiano né in inglese: 117 (mostrato nella lingua disponibile). Escluse: senza nome 0, senza data 2607, con data ma senza luogo 474.
-- Datazione dedotta dagli artisti associati: 42. Regola misurata su 120 voci con data dichiarata: scarto mediano 13.25 anni, entro 20 anni in 81 casi.
-- Stato di allora dai confini storici: 800; diverso dal nome di oggi in 350. Nome storico del luogo (Wikidata P1448 con data di fine): 14.
-- Luoghi per precisione: paese 908, luogo 380, regione 69. Alle regioni e ai continenti non si assegna uno Stato.
-- Con almeno una guerra o rivoluzione entro ±3 anni dalla nascita: 427; combattuta sul territorio del paese: 178 (le altre sono guerre a cui il paese partecipa altrove). Eventi da Wikidata con almeno 20 versioni linguistiche.
+- Voci su Wikidata: **4158**. Collocate nello spazio e nel tempo: **1036** (25%). Nome non in italiano né in inglese: 117 (mostrato nella lingua disponibile). Escluse: senza nome 0, senza data 2645, con data ma senza luogo 477.
+- Datazione dedotta dagli artisti associati: 42. Regola misurata su 121 voci con data dichiarata: scarto mediano 13.0 anni, entro 20 anni in 82 casi.
+- Stato di allora dai confini storici: 42; diverso dal nome di oggi in 1. Nome storico del luogo (Wikidata P1448 con data di fine): 14.
+- Luoghi per precisione: paese 909, citta 264, zona 103, regione 68, luogo 9, istituzione 3. Alle regioni e ai continenti non si assegna uno Stato.
+- Con almeno una guerra o rivoluzione entro ±3 anni dalla nascita: 429; combattuta sul territorio del paese: 178 (le altre sono guerre a cui il paese partecipa altrove). Eventi da Wikidata con almeno 20 versioni linguistiche.
 - Relazioni dichiarate su Wikidata: 257 voci collocate ne hanno almeno una. Fra due voci entrambe collocate: sostituisce 38, segue 35, parte di 34, influenzato da 32, caso particolare di 12. Mai dedotte dalla vicinanza.
 
 ## Per macro-regione (del primo luogo; paesi di oggi, confini 2010)
 
 | macro-regione | voci |
 | --- | ---: |
-| Europa | 579 |
+| Europa | 580 |
 | Medio Oriente e Nord Africa | 102 |
 | Asia orientale | 100 |
 | Nord America | 63 |
@@ -65,4 +65,4 @@ Rigenerato da `src/contesti.py`. Fonte: Wikidata (CC0). Classi: movimento artist
 | 1700 | 35 |
 | 1800 | 100 |
 | 1900 | 472 |
-| 2000 | 110 |
+| 2000 | 111 |
