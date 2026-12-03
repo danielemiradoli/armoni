@@ -16,7 +16,7 @@ const NUM = n => Math.round(n).toLocaleString('it-IT');
 const FONTI = {met: 'The Met, New York', cma: 'Cleveland Museum of Art', aic: 'Art Institute of Chicago',
   colbase: 'ColBase, musei nazionali del Giappone', emuseum: 'e뮤지엄, musei della Corea', wd: 'Wikidata'};
 // colonne di un pezzo in pezzi/*.json
-const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11;
+const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11, AL = 12;
 let CAT, C, STATO = {};
 const CACHE = {};
 const nome = i => C[i].e[0];
@@ -292,14 +292,14 @@ const LENTE = {
         const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
         return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
           el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
-            ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
+            ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
       }));
       mostrati += pos.length;
       bottone.hidden = mostrati >= S.n;
       bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, S.n - mostrati))} (${NUM(mostrati)} su ${NUM(S.n)})`;
     };
     const bottone = el('button', {onclick: altri});
-    lente('pezzi', lista, bottone);
+    lente('pezzi', lista, bottone, el('p', {class: 'sub'}, '«Allora» è lo stato a cui il luogo apparteneva negli anni del pezzo. Non lo scrive la fonte: viene da Wikidata o, dove Wikidata tace, da confini storici approssimati (historical-basemaps).'));
     await altri();
   }};
 function destinazioni(n) {
