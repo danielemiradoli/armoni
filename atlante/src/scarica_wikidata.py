@@ -89,13 +89,38 @@ def voci(da, colonna):
     return sorted(x.rsplit('/', 1)[-1] for x in v if x.startswith('http'))
 
 
+def luoghi_dell_atlante():
+    """Gli identificativi Wikidata dei luoghi che l'Atlante disegna: quelli dei fili
+    (web/luoghi.json) e quelli dei fenomeni artistici (web/contesti.json). Servono
+    alla query delle aree, che chiede la superficie di ognuno. Un «territorio:Q…»
+    vale per il suo Q…: e' lo stesso posto, visto come territorio e non come Stato."""
+    ids = set()
+    f = ROOT / 'web/luoghi.json'
+    if f.exists():
+        for l in json.load(open(f, encoding='utf-8')):
+            ids |= {str(l.get('qid') or ''), str(l.get('id') or ''), str(l.get('paese') or '')}
+    f = ROOT / 'web/contesti.json'
+    if f.exists():
+        for e in json.load(open(f, encoding='utf-8'))['elementi']:
+            for l in e['luoghi']:
+                ids |= {str(l.get('id') or ''), str(l.get('paese_oggi') or '')}
+    if not ids:
+        raise SystemExit('web/luoghi.json e web/contesti.json mancano: le aree si '
+                         'scaricano dopo build.py e contesti.py')
+    ids = {i.split(':', 1)[-1] for i in ids}
+    return sorted(i for i in ids if i.startswith('Q') and i[1:].isdigit())
+
+
 def riempi(nome, testo):
     """Il testo della query con il segnaposto riempito, a blocchi: una lista di
     decine di migliaia di voci in una query sola fa scadere il tempo del servizio."""
-    if nome not in DIPENDE:
+    if nome == 'aree':
+        ids, segno = luoghi_dell_atlante(), '#LUOGHI#'
+    elif nome in DIPENDE:
+        segno, da, colonna = DIPENDE[nome]
+        ids = voci(da, colonna)
+    else:
         return [testo]
-    segno, da, colonna = DIPENDE[nome]
-    ids = voci(da, colonna)
     print(f'    {len(ids)} voci da {da}')
     passo = PASSO.get(nome, 2000)
     return [testo.replace(segno, ' '.join('wd:' + i for i in ids[k:k + passo]))
