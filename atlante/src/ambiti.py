@@ -103,7 +103,10 @@ def livello(cat, per_q, per_aat, amb):
         'forme': amb['forme'], 'conta': amb['conta'], 'attesa': amb.get('attesa'),
         'pezzi': len(pezzi),
         'con_data': con_data, 'con_luogo': con_luogo,
-        'radici': [{'nome': r['nome'], 'aat': r['aat'], 'pezzi': con[r['i']]['n']} for r in trovate],
+        # 'i' e' la posizione nel catalogo: serve alla pagina per scendere l'albero
+        # (i figli di un concetto) e per aprire il suo tema in «Cerca un tema».
+        'radici': [{'nome': r['nome'], 'aat': r['aat'], 'q': r.get('q'),
+                    'i': r['i'], 'pezzi': con[r['i']]['n']} for r in trovate],
         'radici_mancanti': [{'nome': r['nome'], 'aat': r['aat']} for r in mancanti],
         'luoghi': [{'nome': con[i]['e'][0], 'q': con[i].get('q'),
                     'lat': con[i].get('lat'), 'lon': con[i].get('lon'), 'pezzi': n}

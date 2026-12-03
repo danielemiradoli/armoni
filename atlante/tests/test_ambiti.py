@@ -6,6 +6,7 @@ Eseguire dopo src/ambiti.py, in uno dei due modi:
 """
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -13,6 +14,15 @@ sys.path.insert(0, str(ROOT / 'src'))
 import ambiti as A  # noqa: E402
 
 CFG = json.load(open(ROOT / 'data/ambiti.json', encoding='utf-8'))
+
+
+def senza_commenti(t: str) -> str:
+    """Il testo del codice senza i commenti: un esempio scritto in un commento
+    («un pezzo di lacca…») non e' un nome scritto a mano nel codice."""
+    t = re.sub(r'/\*.*?\*/', ' ', t, flags=re.S)        # /* ... */ di JS e CSS
+    t = re.sub(r'<!--.*?-->', ' ', t, flags=re.S)        # commenti HTML
+    t = re.sub(r'(?m)^\s*//.*$', ' ', t)                 # righe // di JS
+    return re.sub(r'--[a-z0-9]+', ' ', t)                # i nomi dei colori: --vetro non e' l'ambito «vetro»
 LARGHEZZE = ('materia', 'disciplina')
 
 
@@ -84,6 +94,60 @@ def test_il_livello_calcolato_non_supera_la_somma_delle_radici():
         assert liv['pezzi'] <= somma, f"{a['id']}: {liv['pezzi']} pezzi su {somma} dichiarati dalle radici"
         if liv['pezzi']:
             assert liv['con_luogo'] <= liv['pezzi'] and liv['con_data'] <= liv['pezzi']
+
+
+def test_il_file_pubblicato_e_aggiornato():
+    """web/ambiti.json deve dire gli stessi numeri di un calcolo fatto adesso.
+
+    L'ERRORE TROVATO IL 3 DICEMBRE 2026. Il file pubblicato con il primo commit
+    dei livelli era stato calcolato prima che la base ripubblicasse i suoi file
+    per «Cerca un tema». I numeri non erano sbagliati per colpa del calcolo:
+    erano le misure di un catalogo precedente, e nessuno se ne accorgeva perche'
+    un file vecchio ha la stessa forma di un file giusto. Il «vetro» diceva 64
+    pezzi dove il catalogo di oggi ne dichiara 54.
+
+    Questo test confronta il file con un calcolo rifatto sugli stessi file che la
+    pagina legge: se qualcuno rigenera la base e non rilancia src/ambiti.py,
+    fallisce qui invece di essere letto da uno studente.
+    """
+    pubblicato = json.load(open(ROOT / 'web/ambiti.json', encoding='utf-8'))
+    cfg, cat = A.leggi()
+    pq, pa = A.indice_radici(cat)
+    for a, pub in zip(cfg['ambiti'], pubblicato['livelli']):
+        assert a['id'] == pub['id'], 'ordine diverso fra configurazione e file pubblicato'
+        ora = A.livello(cat, pq, pa, a)
+        for k in ('pezzi', 'con_data', 'con_luogo'):
+            assert ora[k] == pub[k], (
+                f"{a['id']}: nel file {k}={pub[k]}, ricalcolato {ora[k]}. "
+                f"Rilancia `python3 atlante/src/ambiti.py`.")
+        assert len(ora['luoghi']) == len(pub['luoghi']), f"{a['id']}: luoghi diversi"
+
+
+def test_la_pagina_legge_la_configurazione_e_non_nomina_gli_ambiti():
+    """La pagina e' una vista: l'elenco degli ambiti, le larghezze e i motivi dei
+    livelli vuoti stanno in data/ambiti.json. Se un nome di ambito finisse scritto
+    a mano nel codice della pagina, aggiungerne uno vorrebbe dire modificare il
+    codice, e i due elenchi comincerebbero a divergere in silenzio."""
+    for f in ('web/ambiti.js', 'web/ambiti.html'):
+        t = senza_commenti((ROOT / f).read_text(encoding='utf-8')).lower()
+        for a in CFG['ambiti']:
+            for parola in (a['id'], a['nome']):
+                assert parola.lower() not in t, f"{f} nomina l'ambito {parola!r}"
+        assert 'attesa' in t or f.endswith('.html'), f'{f}: il motivo di un livello vuoto non si mostra'
+
+
+def test_le_tinte_dei_livelli_esistono_nel_foglio_di_stile():
+    """Le tinte dei livelli accesi sono dichiarate una volta sola, nel CSS della
+    pagina; ambiti.js le nomina. Se una mancasse, il livello si disegnerebbe con
+    un colore vuoto e il cerchio sparirebbe senza errori."""
+    js = (ROOT / 'web/ambiti.js').read_text(encoding='utf-8')
+    html = (ROOT / 'web/ambiti.html').read_text(encoding='utf-8')
+    tinte = re.search(r'const TINTE = \[(.*?)\];', js).group(1)
+    tinte = re.findall(r"'(--[a-z0-9]+)'", tinte)
+    assert tinte, 'ambiti.js non dichiara nessuna tinta'
+    for v in tinte:
+        assert f'{v}:' in html, f'{v} non e\' definita nel CSS di ambiti.html'
+    assert 'MAX_ACCESI = TINTE.length' in js, 'i livelli accesi non sono limitati alle tinte dichiarate'
 
 
 if __name__ == '__main__':

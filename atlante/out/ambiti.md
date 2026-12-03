@@ -5,12 +5,12 @@ base pubblica per «Cerca un tema». I pezzi sono distinti per indirizzo della s
 
 | ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ceramica | materia | A | pezzi | 7941 | 7005 (88%) | 7700 (97%) | 92 | 1 |
-| Lacca | materia | A | pezzi | 3198 | 3160 (99%) | 3169 (99%) | 89 | 3 |
-| Metallo | materia | A | pezzi | 1108 | 1094 (99%) | 1096 (99%) | 50 | 1 |
-| Legno | materia | A | pezzi | 2011 | 1909 (95%) | 1999 (99%) | 64 | 1 |
+| Ceramica | materia | A | pezzi | 7941 | 7005 (88%) | 7699 (97%) | 86 | 1 |
+| Lacca | materia | A | pezzi | 3198 | 3160 (99%) | 3176 (99%) | 81 | 3 |
+| Metallo | materia | A | pezzi | 1108 | 1094 (99%) | 1097 (99%) | 47 | 1 |
+| Legno | materia | A | pezzi | 2011 | 1909 (95%) | 1998 (99%) | 60 | 1 |
 | Tessili e fibre | materia | A | pezzi | 276 | 275 (100%) | 276 (100%) | 18 | 3 |
-| Vetro | materia | A | pezzi | 64 | 64 (100%) | 54 (84%) | 22 | 1 |
+| Vetro | materia | A | pezzi | 54 | 54 (100%) | 44 (81%) | 21 | 1 |
 | Pittura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Scultura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Disegno e stampa | disciplina | A B | pezzi | 0 | — | — | 0 | 0 |
@@ -37,7 +37,7 @@ modello il dato che servirebbe. Si mostra come tale.
 - **Metallo**: metallo (1108)
 - **Legno**: legno (2011)
 - **Tessili e fibre**: fibra naturale (276), seta (269), cotone (19)
-- **Vetro**: vetro (64)
+- **Vetro**: vetro (54)
 - **Pittura**: nessuna radice dichiarata (ambito previsto, non ancora definito).
 - **Scultura**: nessuna radice dichiarata (ambito previsto, non ancora definito).
 - **Disegno e stampa**: nessuna radice dichiarata (ambito previsto, non ancora definito).
