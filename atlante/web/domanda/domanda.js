@@ -125,6 +125,9 @@ function frasi(i, S) {
     // un luogo dentro un altro già in elenco (Jingdezhen dentro la Cina) non si ripete; sotto il 5% del tema è rumore
     const top = S.lu.filter(([x, n]) => !C[x].su.some(s => primi.has(s)) && n >= .05 * S.n).slice(0, 3);
     if (top.length) out.push(`Vengono soprattutto da ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
+    // un luogo ricavato (dalla nazionalità dell'artista, da una regola) non è un luogo scritto: se pesa, si dice
+    const ricavati = top.filter(([, n, s]) => n - s >= .5 * n);
+    if (ricavati.length) out.push(`Per ${elenco(ricavati.map(([x, n, s]) => `${NUM(n - s)} pezzi su ${NUM(n)} di ${nome(x)}`))} il luogo non è scritto dalla fonte: è ricavato da ArMoni, quasi sempre dalla nazionalità dell'artista.`);
   } else {
     const top = S.ma.filter(([x, n]) => C[x].k === 'materiale' && n >= .05 * S.n).slice(0, 3);
     if (top.length) out.push(`I materiali più presenti sono ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
@@ -163,11 +166,16 @@ function mappa(luoghi) {
   svg.append('path').attr('d', d3.geoPath(pr)(TERRE)).attr('fill', 'var(--terra)').attr('stroke', 'var(--line)').attr('stroke-width', .5);
   const punti = luoghi.filter(([x]) => C[x].lat !== undefined);
   const max = punti.length ? punti[0][1] : 1;
-  for (const [x, n] of punti.slice().reverse()) {
+  // il cerchio pieno conta i luoghi scritti dalle fonti; l'anello tratteggiato tutti, anche quelli ricavati da ArMoni
+  const r = k => k ? 2.5 + 16 * Math.sqrt(k / max) : 0;
+  for (const [x, n, s] of punti.slice().reverse()) {
     const [px, py] = pr([C[x].lon, C[x].lat]);
-    svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 2.5 + 16 * Math.sqrt(n / max))
+    const titolo = `${nome(x)}: ${NUM(n)} pezzi` + (s < n ? `, ${NUM(s)} con il luogo scritto dalla fonte` : '');
+    if (s < n) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', r(n)).attr('fill', 'none')
+      .attr('stroke', 'var(--co)').attr('stroke-width', .8).attr('stroke-dasharray', '2 2').append('title').text(titolo);
+    if (s) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', r(s))
       .attr('fill', 'var(--co)').attr('fill-opacity', .35).attr('stroke', 'var(--co)').attr('stroke-width', .8)
-      .append('title').text(`${nome(x)}: ${NUM(n)} pezzi`);
+      .append('title').text(titolo);
   }
   return svg.node();
 }
@@ -205,7 +213,8 @@ async function vistaTema(s) {
       scala(i), el('h2', {}, cap(nome(i))), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${GENERE[v.k]}${rif ? ' · ' + rif : ''}`),
       el('div', {class: 'frasi'}, frasi(i, S).map(f => el('p', {}, f))),
       el('div', {class: 'quadro'},
-        el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(S.lu)),
+        el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(S.lu),
+          S.lu.some(([, n, s]) => s < n) ? el('p', {class: 'sub', style: 'margin:6px 0 0'}, 'Cerchio pieno: luogo scritto dalla fonte. Anello tratteggiato: tutti i pezzi, compresi quelli con il luogo ricavato da ArMoni.') : null),
         el('div', {class: 'riquadro'}, el('p', {class: 't'}, `Quando: pezzi con una data precisa (incertezza di ${CAT.parametri.precisa} anni al massimo), per quarto di secolo`),
           tempo([[nome(i), S.q]], ['var(--co)']))),
       dentro.length ? el('div', {class: 'blocco', style: 'margin-top:22px'}, el('h3', {}, 'Dentro questo tema'),

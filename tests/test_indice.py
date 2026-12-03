@@ -51,7 +51,8 @@ def test_i_sommari_sono_i_conti_dei_pezzi():
         k = C.index(per_id[id])
         righe, S = pezzi_del_tema(k), PAC('temi', C[k]['f'])[str(k)]
         assert len(righe) == S['n']
-        assert dict(Counter(x for r in righe for x in r[6]).most_common(300)) == {x: n for x, n in S['lu']}
+        assert dict(Counter(x for r in righe for x in r[6]).most_common(300)) == {x: n for x, n, _ in S['lu']}
+        assert dict(Counter(x for r in righe if r[7] for x in r[6])) == {x: s for x, _, s in S['lu'] if s}
         assert {f: n for f, n, *_ in S['fonti']} == dict(Counter(r[2] for r in righe))
         assert S['nd'] == sum(1 for r in righe if r[3] is not None)
 

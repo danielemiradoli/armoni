@@ -68,6 +68,8 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 - **Commit e storia:** si fanno come «Daniele Miradoli» con l'indirizzo `danielemiradoli@users.noreply.github.com`,
   mai con un indirizzo personale. Niente force push, niente riscrittura della storia.
 - **Pubblicazione:** il sito pubblico (ramo `online`) si aggiorna solo quando Daniele dice «pubblica».
+  Si pubblica con `python3 -m armoni.pubblica --pubblica` (senza `--pubblica` è una prova): costruisce «Cerca un tema»
+  con le collezioni intere e aggiunge un commit sopra il ramo `online`, senza forzare. Non si usa più `git subtree split`.
 - **Dati grezzi e licenze:** i dati grezzi delle fonti (`atlante/data/raw`) non entrano nel repository; si
   rigenerano con gli script. Di ogni fonte si rispetta la licenza, e dove la licenza non permette di
   ripubblicare (V&A) si pubblicano solo conteggi aggregati.

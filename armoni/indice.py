@@ -210,7 +210,7 @@ def bussola(ind):
 
 
 GENITORI = Path(__file__).parent / 'dati/concetti_genitori.json'
-CARTELLA = ATLANTE / 'web/domanda'
+CARTELLA = Path(os.environ['ARMONI_DOMANDA']) if os.environ.get('ARMONI_DOMANDA') else ATLANTE / 'web/domanda'  # armoni/pubblica.py
 PEZZI_PER_FILE = int(os.environ.get('ARMONI_PEZZI_PER_FILE', 2000))  # pezzi per file: circa 180 KB, 50 KB compressi
 PER_PACCHETTO = int(os.environ.get('ARMONI_TEMI_PER_FILE', 48))  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
 
@@ -234,11 +234,14 @@ def sommario(k, righe, genere_di):
     preciso = lambda r: r[D0] is not None and r[D1] - r[D0] <= PRECISA
     quarto = lambda r: (r[D0] + r[D1]) // 2 // QUARTO * QUARTO
     conta = lambda col, rr: Counter(x for r in rr for x in r[col]).most_common()
+    def luoghi(rr):  # [luogo, pezzi, di cui con il luogo scritto dalla fonte]; gli altri li ha ricavati ArMoni
+        scritti = Counter(x for r in rr if r[LS] for x in r[LU])
+        return [[x, n, scritti.get(x, 0)] for x, n in conta(LU, rr)]
     def quarti(rr):
         return dict(sorted(Counter(quarto(r) for r in rr if preciso(r)).items()))
     datati = [r for r in righe if r[D0] is not None]
     s = {'n': len(righe), 'nf': len({r[F] for r in righe}), 'ni': len({r[CU] for r in righe if r[CU] is not None}),
-         'lu': conta(LU, righe)[:300], 'ma': conta(MA, righe)[:60], 'nd': len(datati),
+         'lu': luoghi(righe)[:300], 'ma': conta(MA, righe)[:60], 'nd': len(datati),
          'vaghi': sum(1 for r in righe if not preciso(r)), 'q': quarti(righe)}
     if datati:
         mezzi = sorted((r[D0] + r[D1]) / 2 for r in datati)
@@ -291,7 +294,10 @@ def genitori(c, voci_c, gen):
 RADICI = {q for qs in __import__('armoni.scarica_vocabolari', fromlist=['x']).AMBITI.values() for q in qs}
 # temi troppo larghi per orientare: le radici degli ambiti, ciò che sta sopra di loro su Wikidata («opera», «opera
 # d'arte», «entità artificiale») e «oggetto fisico artificiale», che è la stessa radice ristretta agli oggetti materiali
-GENERICI = RADICI | {p for r in RADICI for p in __import__('armoni.asserzioni', fromlist=['x']).antenati(r)} | {'Q8205328'}
+# e «documento» e «registrazione», le classi di Wikidata dei supporti d'informazione, che stanno sopra la fotografia e
+# raccoglierebbero quasi tutte le foto in un tema che non dice nulla dell'opera
+GENERICI = RADICI | {p for r in RADICI for p in __import__('armoni.asserzioni', fromlist=['x']).antenati(r)} | \
+    {'Q8205328', 'Q49848', 'Q107435521'}
 
 
 def scrivi():
