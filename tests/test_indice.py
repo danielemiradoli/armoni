@@ -68,13 +68,17 @@ def test_la_bussola_non_confronta_un_luogo_con_uno_che_sta_dentro_di_lui():
     assert nomi and ('Cina', 'Jingdezhen') not in nomi and ('Delft', 'Olanda') not in nomi
 
 
-def test_il_caso_di_prova_e_fra_i_punti_di_partenza():
-    assert any(x['nomi'].get('che_cosa') == 'porcellana' and {x['nomi'].get('dove_a'), x['nomi'].get('dove_b')} ==
-               {'Cina', 'Giappone (territorio attuale)'} for x in CAT['partenze'])
+def test_il_caso_di_prova_si_puo_confrontare():
+    # porcellana: Cina e Giappone fra le voci del confronto (i punti di partenza cambiano con le collezioni caricate)
+    k = C.index(per_id['materiale:Q130693'])
+    voci = {C[x]['e'][0] for x, *_ in PAC('temi', C[k]['f'])[str(k)]['cf']}
+    assert {'Cina', 'Giappone (territorio attuale)'} <= voci
 
 
 def test_si_cerca_in_ogni_lingua():
-    porcellana = per_id['materiale:Q130693']['e']
+    E = json.load(open(CARTELLA / 'etichette.json', encoding='utf-8'))
+    assert len(E) == len(C) and all(e[0] == v['e'][0] for e, v in zip(E, C))
+    porcellana = E[C.index(per_id['materiale:Q130693'])]
     assert {'porcellana', 'porcelain'} <= set(porcellana) and any('磁器' in e for e in porcellana)
 
 
@@ -82,3 +86,10 @@ def test_i_file_di_tema_restano_piccoli():
     # la pagina scarica solo il tema scelto: nessun file deve diventare l'intera base
     assert max(f.stat().st_size for f in (CARTELLA / 'temi').glob('*.json')) < 1_000_000
     assert (CARTELLA / 'catalogo.json').stat().st_size < 1_000_000
+
+
+def test_gli_indirizzi_delle_schede_si_ricompongono():
+    k = C.index(per_id['materiale:Q130693'])
+    for r in pezzi_del_tema(k)[:200]:
+        u = r[1] if not r[1] or r[1].startswith('http') else CAT['indirizzi'][r[2]] + r[1]
+        assert not u or re.match(r'https?://[^ ]+$', u), u

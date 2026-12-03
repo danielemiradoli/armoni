@@ -59,6 +59,8 @@ class Contesto:
 def includi(s, reg):
     """(grado, criterio, imitazione) oppure None. Le regole della fonte prevalgono su quelle del filo."""
     campi = s['campi']
+    if reg.get('tutto'):  # una collezione intera: entra tutto
+        return 'documentato', reg['criterio'], False
     if reg.get('per_campo'):
         coppie = [(campi.get(c, '') or '', dove) for c, dove in reg['testo']]
     else:

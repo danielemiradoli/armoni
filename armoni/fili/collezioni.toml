@@ -1,0 +1,17 @@
+# Le collezioni intere: tutti i pezzi delle fonti che pubblicano il loro catalogo completo con una licenza aperta.
+# Non è un filo: nessun criterio di inclusione e nessuna appartenenza («membro_di»). I pezzi entrano nella base con
+# le stesse regole di tutti (luoghi, materiali, tipi, periodi); i fili restano sottoinsiemi con un criterio dichiarato.
+# The Met (CC0, MetObjects.csv) e Cleveland Museum of Art (CC0, cma_data.csv): verificato sulle loro pagine GitHub.
+
+nome = "collezioni"
+titolo = "Le collezioni intere delle fonti aperte"
+collezione = true
+centri = []
+paesi = []
+
+[inclusione]
+tutto = true
+criterio = "pezzo della collezione intera della fonte"
+
+[fonti.met]
+[fonti.cma]

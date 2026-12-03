@@ -2,7 +2,7 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15507 · asserzioni: 105415 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15507 · asserzioni: 105267 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
@@ -18,21 +18,21 @@ Entità: 15507 · asserzioni: 105415 · asserzioni fuori dall'accordo (comune.py
 
 | relazione | grado | asserzioni |
 | --- | --- | ---: |
-| classificato_come | dedotto | 8716 |
-| classificato_come | dichiarato | 4700 |
-| custode | dichiarato | 14135 |
-| materiale | dichiarato | 22274 |
+| classificato_come | dedotto | 8715 |
+| classificato_come | dichiarato | 4677 |
+| custode | dichiarato | 14117 |
+| materiale | dichiarato | 22221 |
 | membro_di | documentato | 13499 |
 | membro_di | ipotetico | 636 |
 | mercato_destinazione | dichiarato | 12 |
 | periodo.definizione | dichiarato | 1371 |
-| produzione.artefice | dichiarato | 2242 |
+| produzione.artefice | dichiarato | 2239 |
 | produzione.data | dedotto | 6460 |
-| produzione.data | dichiarato | 6021 |
-| produzione.luogo | dichiarato | 13783 |
+| produzione.data | dichiarato | 6003 |
+| produzione.luogo | dichiarato | 13764 |
 | produzione.luogo | dedotto | 497 |
-| produzione.periodo | dichiarato | 10731 |
-| produzione.tecnica | dichiarato | 338 |
+| produzione.periodo | dichiarato | 10720 |
+| produzione.tecnica | dichiarato | 336 |
 
 ## Che cosa i cataloghi dichiarano, e quanto la base collega
 
@@ -40,8 +40,8 @@ I periodi scritti dai cataloghi si collegano ai concetti di periodo (riconosciut
 
 | relazione | collegate a un'entità | solo testo | pezzi |
 | --- | ---: | ---: | ---: |
-| produzione.artefice | 0 | 2242 | 2239 |
-| produzione.periodo | 8942 | 1789 | 9412 |
+| produzione.artefice | 0 | 2239 | 2239 |
+| produzione.periodo | 8932 | 1788 | 9412 |
 
 ## Periodi
 

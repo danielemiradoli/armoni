@@ -12,7 +12,7 @@ Contiene:
 
 Uso: python3 -m armoni.indice → atlante/web/domanda/indice.json
 """
-import json, math, sqlite3, tomllib
+import json, math, os, sqlite3, tomllib
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
@@ -211,8 +211,8 @@ def bussola(ind):
 
 GENITORI = Path(__file__).parent / 'dati/concetti_genitori.json'
 CARTELLA = ATLANTE / 'web/domanda'
-PEZZI_PER_FILE = 500  # pezzi per file: un file pesa circa 100 KB
-PER_PACCHETTO = 8  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
+PEZZI_PER_FILE = int(os.environ.get('ARMONI_PEZZI_PER_FILE', 2000))  # pezzi per file: circa 180 KB, 50 KB compressi
+PER_PACCHETTO = int(os.environ.get('ARMONI_TEMI_PER_FILE', 48))  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
 
 
 def intervalli(xs):
@@ -348,6 +348,13 @@ def scrivi():
         shutil.rmtree(CARTELLA / d, ignore_errors=True)
     for d in ('temi', 'pezzi', 'elenchi'):
         (CARTELLA / d).mkdir(parents=True)
+    # gli indirizzi delle schede: la parte comune a tutta una fonte si scrive una volta nel catalogo
+    prefissi = {}
+    for f in range(len(ind['fonti'])):
+        urls = [p[10] for p in P if p[2] == f and p[10]]
+        pre = os.path.commonprefix(urls) if urls else ''
+        prefissi[f] = pre if pre.startswith('http') and len(urls) > 1 else ''
+    url = lambda p: (p[10][len(prefissi[p[2]]):] if prefissi[p[2]] and (p[10] or '').startswith(prefissi[p[2]]) else p[10])
     riga = {}
     for k in range(0, len(ordine), PEZZI_PER_FILE):
         blocco = []
@@ -356,24 +363,27 @@ def scrivi():
             d = p[3] or [None, None, 0]
             riga[j] = (p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
                        [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11]))
-            blocco.append([p[1], p[10], *riga[j]])
+            blocco.append([p[1], url(p), *riga[j]])
         json.dump(blocco, open(CARTELLA / f'pezzi/{k // PEZZI_PER_FILE}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 2. per ogni tema, i conteggi già fatti (sommario) e l'elenco dei suoi pezzi come intervalli di posizioni
     genere_di = [con[c]['k'] for c in ids]
     n_pac = max(1, math.ceil(len(ids) / PER_PACCHETTO))
-    temi_pac, elenchi_pac, catalogo = defaultdict(dict), defaultdict(dict), []
+    temi_pac, elenchi_pac, catalogo, etichette_tutte = defaultdict(dict), defaultdict(dict), [], []
     for c in ids:
         js, k = pezzi_di[c], num[c]
         temi_pac[k % n_pac][k] = sommario(k, [riga[j] for j in js], genere_di)
         elenchi_pac[k % n_pac][k] = intervalli(sorted(pos[j] for j in js))
         v = con[c]
-        voce = {'id': c, 'k': v['k'], 'e': v['e'], 'n': len(js), 'f': k % n_pac,
+        etichette_tutte.append(v['e'])
+        voce = {'id': c, 'k': v['k'], 'e': v['e'][:1], 'n': len(js), 'f': k % n_pac,
                 'su': [num[p] for p in su.get(c, []) if p in num],
                 'giu': sorted((num[f] for f in figli[c] if f in num), key=lambda i: -len(pezzi_di[ids[i]]))}
         for kk in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
             if kk in v:
                 voce[kk] = v[kk]
         catalogo.append(voce)
+    # tutti i nomi di ogni tema, in tutte le lingue, per la ricerca: la pagina li scarica quando si comincia a scrivere
+    json.dump(etichette_tutte, open(CARTELLA / 'etichette.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     for pac in range(n_pac):
         json.dump(temi_pac[pac], open(CARTELLA / f'temi/{pac}.json', 'w', encoding='utf-8'), separators=(',', ':'))
         json.dump(elenchi_pac[pac], open(CARTELLA / f'elenchi/{pac}.json', 'w', encoding='utf-8'), separators=(',', ':'))
@@ -384,7 +394,8 @@ def scrivi():
         partenze.append(x)
     json.dump({'concetti': catalogo, 'fonti': ind['fonti'], 'custodi': ind['custodi'], 'tipi': ind['tipi'],
                'partenze': partenze, 'vicini': vic, 'regole': ind['bussola']['regole'],
-               'parametri': {'precisa': PRECISA, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE}},
+               'parametri': {'precisa': PRECISA, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE},
+               'indirizzi': [prefissi[f] for f in range(len(ind['fonti']))]},
               open(CARTELLA / 'catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     (CARTELLA / 'indice.json').unlink(missing_ok=True)
     kb = lambda d: sum(f.stat().st_size for f in (CARTELLA / d).glob('*.json')) // 1024

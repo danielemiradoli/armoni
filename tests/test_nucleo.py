@@ -14,6 +14,9 @@ def test_ogni_filo_si_carica_e_ogni_fonte_ha_un_lettore():
     assert {'blu', 'lacca'} <= set(FILI)
     for n in FILI:
         cfg = filo.carica(n)
+        if cfg.get('collezione'):  # una collezione intera: nessun criterio, nessuna vista dell'Atlante
+            assert cfg['inclusione'].get('tutto') and all(f in LETTORI for f in cfg['fonti']), n
+            continue
         for chiave in ('nome', 'titolo', 'uscita', 'centri', 'paesi', 'inclusione', 'fonti'):
             assert chiave in cfg, (n, chiave)
         for fonte, fr in cfg['fonti'].items():

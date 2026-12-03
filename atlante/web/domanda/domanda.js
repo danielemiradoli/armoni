@@ -29,15 +29,20 @@ const GENERE = {materiale: 'materiale', tecnica: 'tecnica', tipo: "tipo d'opera"
 
 // ---------- la ricerca, in qualunque lingua ----------
 const norma = t => (t || '').normalize('NFKC').toLowerCase().replace(/[\-‐–—_/.,;:'’"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
-let ETICHETTE;
+// tutti i nomi in tutte le lingue stanno in etichette.json, scaricato al primo tasto; fino ad allora si cerca nei nomi
+let ETICHETTE, ATTESA;
+function etichette() {
+  ATTESA ||= fetch('etichette.json').then(r => r.json()).then(e => { ETICHETTE = e.map(xs => xs.map(norma)); });
+  return ATTESA;
+}
 function cerca(testo) {
-  ETICHETTE ||= C.map(v => v.e.map(norma));
+  const ET = ETICHETTE || C.map(v => v.e.map(norma));
   const q = norma(testo);
   if (!q) return [];
   const out = [];
   C.forEach((v, i) => {
     let p = 0;
-    for (const e of ETICHETTE[i]) p = Math.max(p, e === q ? 3 : e.startsWith(q) ? 2 : q.length >= 3 && e.includes(q) ? 1 : 0);
+    for (const e of ET[i]) p = Math.max(p, e === q ? 3 : e.startsWith(q) ? 2 : q.length >= 3 && e.includes(q) ? 1 : 0);
     if (p) out.push([p, v.n, i]);
   });
   return out.sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 8).map(x => x[2]);
@@ -47,7 +52,9 @@ function preparaRicerca() {
   let scelte = [], attivo = -1;
   const chiudi = () => { menu.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
   const prendi = i => { chiudi(); inp.value = ''; vai({t: i}); };
-  inp.addEventListener('input', () => {
+  inp.addEventListener('focus', etichette, {once: true});
+  inp.addEventListener('input', async () => {
+    await etichette().catch(() => null);
     scelte = cerca(inp.value); attivo = -1;
     menu.replaceChildren(...(scelte.length ? scelte.map(i => el('li', {role: 'option', 'aria-selected': 'false', onmousedown: e => { e.preventDefault(); prendi(i); }},
       el('span', {}, nome(i)), el('span', {class: 'k'}, GENERE[C[i].k]), el('span', {class: 'n'}, NUM(C[i].n) + ' pezzi')))
@@ -272,7 +279,9 @@ const LENTE = {
       const per = Object.fromEntries(file);
       lista.append(...pos.map(p => {
         const r = per[Math.floor(p / PPF)][p % PPF];
-        return el('li', {}, el('div', {class: 'tt'}, r[URL] ? el('a', {href: r[URL], target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
+        // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
+        const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
+        return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
           el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
             ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
       }));

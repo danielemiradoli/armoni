@@ -214,49 +214,69 @@ def costruisci(fili):
         DB.unlink()
     db = sqlite3.connect(DB)
     db.executescript(SCHEMA)
-    ent, tutte, errori = {}, [], Counter()
+    ent, errori = {}, Counter()
+    cols = ('soggetto', 'relazione', 'oggetto', 'valore', 'fonte', 'metodo', 'grado', 'dominio', 'licenza', 'prova', 'filo')
+    citati, fonti, lotto = set(), set(), []
+    def scrivi(asserzioni):  # le asserzioni vanno nell'archivio a lotti: per le collezioni intere non stanno in memoria
+        for a in asserzioni:
+            for p in problemi(a):
+                errori[p] += 1
+            if a.get('oggetto'):
+                citati.add(a['oggetto'])
+            if a['soggetto'].startswith('periodo:'):
+                citati.add(a['soggetto'])
+            fonti.add(a['fonte'])
+            lotto.append(tuple(a.get(c) for c in cols))
+        if len(lotto) >= 50000 or not asserzioni:
+            db.executemany(f'insert into asserzioni values ({",".join("?" * len(cols))})', lotto)
+            lotto.clear()
+    visti = set()
     for n in fili:
         r = F.costruisci(n)
-        ent['filo:' + n] = ('filo', r['cfg']['titolo'], None, {})
+        collezione = r['cfg'].get('collezione', False)
+        if not collezione:
+            ent['filo:' + n] = ('filo', r['cfg']['titolo'], None, {})
         for k, l in r['luoghi'].items():
             ent.setdefault('luogo:' + k, ('luogo', l.get('nome'), l.get('qid') or None,
                                          {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo')}))
         for o in r['opere']:
+            a = asserzioni_pezzo(o, n)
+            # un pezzo già descritto da un altro filo: qui conta solo l'appartenenza; una collezione intera non è un filo
+            # e non dà appartenenza
+            if o['id'] in visti:
+                a = [x for x in a if x['relazione'] == 'membro_di']
+            if collezione:
+                a = [x for x in a if x['relazione'] != 'membro_di']
+            visti.add(o['id'])
             ent['oggetto:' + o['id']] = ('oggetto', o['titolo'], o.get('wikidata') or None, {'url': o['url']})
             c, cq = o.get('_custode') or (None, None)
             if c:
                 # il nome: quello italiano di Wikidata per i musei che i lettori conoscono, altrimenti quello della fonte
                 nome = L.scheda(cq)['nome'] if cq in L._sedi() else c
                 ent.setdefault('gruppo:' + (cq or c), ('gruppo', nome, cq, {'ruolo': 'istituzione custode'}))
-            for a in asserzioni_pezzo(o, n):
-                for p in problemi(a):
-                    errori[p] += 1
-                tutte.append(dict(a, filo=n))
+            scrivi([dict(x, filo=n) for x in a])
+        del r
     d = definizioni_periodo(ent)
-    for a in d:
-        for p in problemi(a):
-            errori[p] += 1
-    tutte += d
+    scrivi([dict(x, filo=None) for x in d])
+    scrivi([])
     concetti = V.vocabolario('concetto')[0]
-    for e in {a['oggetto'] for a in tutte if (a.get('oggetto') or '').startswith(('materiale:', 'tipo:Q'))} - set(ent):
+    for e in {x for x in citati if x.startswith(('materiale:', 'tipo:Q'))} - set(ent):
         tipo, q = e.split(':', 1)
         ent[e] = (tipo, V.etichetta('concetto', q, ('it', 'en')), q, {'aat': concetti[q]['aat']})
     voci = V.vocabolario('luogo')[0]
-    for e in {a['oggetto'] for a in tutte if (a.get('oggetto') or '').startswith('luogo:')} - set(ent):
+    for e in {x for x in citati if x.startswith('luogo:')} - set(ent):
         q = e[6:]
         v = voci.get(q.split(':')[-1], {})
         ent[e] = ('luogo', L.etichetta(q), None if q.startswith('territorio:') else (q if q.startswith('Q') else None),
                   {'lat': v.get('lat'), 'lon': v.get('lon'), 'territorio_attuale': q.startswith('territorio:')})
-    for f in {a['fonte'] for a in tutte}:
+    for f in fonti:
         ent['fonte:' + f] = ('fonte', f, None, {})
     voc, _ = PER.vocabolario()
-    for q in {x['oggetto'][8:] for x in tutte if (x.get('oggetto') or '').startswith('periodo:')} | {x['soggetto'][8:] for x in tutte if x['soggetto'].startswith('periodo:')}:
+    for q in {x[8:] for x in citati if x.startswith('periodo:')}:
         p = voc[q]
         ent['periodo:' + q] = ('periodo', PER.etichetta(q), q, {'inizio': p['inizio'], 'fine': p['fine'], 'classi': p['classi'],
                                                               'lingue': sorted(p['etichette'])})
     db.executemany('insert into entita values (?,?,?,?,?)', [(k, t, nm, q, json.dumps(d, ensure_ascii=False)) for k, (t, nm, q, d) in ent.items()])
-    cols = ('soggetto', 'relazione', 'oggetto', 'valore', 'fonte', 'metodo', 'grado', 'dominio', 'licenza', 'prova', 'filo')
-    db.executemany(f'insert into asserzioni values ({",".join("?" * len(cols))})', [tuple(a.get(c) for c in cols) for a in tutte])
     db.commit()
     riepilogo(db, errori)
     return db, errori
