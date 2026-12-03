@@ -1,0 +1,77 @@
+{
+ "fonte": "Wikidata (CC0): P625 e etichette",
+ "sedi": {
+  "Q884": {
+   "lat": 36.0,
+   "lon": 128.0,
+   "nomi": {
+    "it": "Corea del Sud",
+    "en": "South Korea"
+   }
+  },
+  "Q657415": {
+   "lat": 41.5089,
+   "lon": -81.6117,
+   "nomi": {
+    "en": "Cleveland Museum of Art",
+    "it": "Cleveland Museum of Art"
+   }
+  },
+  "Q653433": {
+   "lat": 35.7189,
+   "lon": 139.7764,
+   "nomi": {
+    "en": "Tokyo National Museum",
+    "it": "Museo nazionale di Tokyo"
+   }
+  },
+  "Q148543": {
+   "lat": 33.5184,
+   "lon": 130.5383,
+   "nomi": {
+    "it": "Museo nazionale di Kyushu",
+    "en": "Kyushu National Museum"
+   }
+  },
+  "Q160236": {
+   "lat": 40.7794,
+   "lon": -73.9633,
+   "nomi": {
+    "en": "Metropolitan Museum of Art",
+    "it": "Metropolitan Museum of Art"
+   }
+  },
+  "Q239303": {
+   "lat": 41.8794,
+   "lon": -87.6239,
+   "nomi": {
+    "it": "Art Institute of Chicago",
+    "en": "Art Institute of Chicago"
+   }
+  },
+  "Q494407": {
+   "lat": 37.5239,
+   "lon": 126.9803,
+   "nomi": {
+    "en": "National Museum of Korea",
+    "it": "Museo nazionale della Corea"
+   }
+  },
+  "Q147286": {
+   "lat": 34.99,
+   "lon": 135.7731,
+   "nomi": {
+    "en": "Kyoto National Museum",
+    "it": "Museo Nazionale di Kyoto"
+   }
+  },
+  "Q147312": {
+   "lat": 34.6837,
+   "lon": 135.8364,
+   "nomi": {
+    "en": "Nara National Museum",
+    "it": "Museo nazionale di Nara"
+   }
+  }
+ }
+}

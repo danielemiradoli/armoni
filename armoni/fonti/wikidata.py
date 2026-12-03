@@ -31,20 +31,17 @@ def intervallo(data, prec, a, b):
 
 def schede(ctx):
     import pandas as pd
-    luoghi = ctx.luoghi
-    qid2id = {r['qid']: k for k, r in luoghi.items()}
+    luoghi = ctx.luoghi  # le schede dei luoghi che la fonte porta con sé (nome, coordinate), per i QID fuori vocabolario
     q = lambda u: u.rsplit('/', 1)[-1] if u else ''
 
     def luogo(qid, nome, coord, prec, metodo):
         if not qid:
             return None
-        if qid in qid2id:
-            return qid2id[qid]
         if coord and qid not in luoghi:
             lo, la = re.match(r'Point\(([-\d.]+) ([-\d.]+)\)', coord).groups()
             luoghi[qid] = dict(id=qid, nome=nome or qid, qid=qid, lat=round(float(la), 4), lon=round(float(lo), 4),
                                precisione=prec, metodo=metodo)
-        return qid if qid in luoghi else None
+        return qid
 
     d = pd.read_csv(GREZZI / 'wikidata_ceramiche.csv', dtype=str).fillna('')
     for w, g in d.groupby('w', sort=False):

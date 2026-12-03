@@ -2,7 +2,7 @@
 
 Il vocabolario dei luoghi di ArMoni è l'unione di:
 1. i luoghi standard (scarica_vocabolari.py: Getty TGN, stati, stati storici, continenti);
-2. i luoghi già riconciliati dai vecchi gazzettieri (atlante/data/luoghi.csv, con il loro identificativo Wikidata);
+2. i luoghi già riconciliati dai vecchi gazzettieri (riconciliati una volta con Wikidata, ora tenuti in questo file);
 3. ogni luogo che una fonte nomina, riconciliato qui con le stesse regole per tutte le fonti.
 
 Regole della riconciliazione (nessuna nomina una fonte):
@@ -65,10 +65,12 @@ def frammenti(testo):
 
 
 def da_gazzettieri():
-    """Gli identificativi Wikidata dei luoghi dei vecchi gazzettieri (solo luoghi, non le sedi dei musei)."""
-    nomi = {r['luogo'] for f in (V.DATI.parent / 'gazzettiere').glob('*.csv') for r in csv.DictReader(open(f, encoding='utf-8'))}
-    return {r['qid']: r['id'] for r in csv.DictReader(open(ATLANTE / 'data/luoghi.csv', encoding='utf-8'))
-            if r['qid'] and r['id'] in nomi}
+    """I luoghi dei vecchi gazzettieri dei fili, riconciliati una volta con Wikidata e da allora tenuti nella base
+    (questo stesso file, origine «gazzettiere: …»): la base non legge più il file dei luoghi della vista."""
+    if not USCITA.exists():
+        return {}
+    return {v['qid']: v['origine'].split(': ', 1)[1] for v in json.load(gzip.open(USCITA, 'rt', encoding='utf-8'))['luoghi']
+            if v.get('origine', '').startswith('gazzettiere: ')}
 
 
 def cerca(frammenti_paese):
@@ -137,12 +139,13 @@ def scheda(qids, origine):
 
 
 def main(fili):
+    gazz = da_gazzettieri()  # prima di ripartire: i luoghi dei gazzettieri si tengono
     USCITA.unlink(missing_ok=True)  # si riparte sempre dal solo vocabolario standard
     V.vocabolario.cache_clear()
     sys.path.insert(0, str(ATLANTE / 'src'))  # filo.py legge il tipo di oggetto da atlante/src/tipi.py
     from .filo import costruisci
     noti = V.vocabolario('luogo')[0]
-    origine = {q: f'gazzettiere: {n}' for q, n in da_gazzettieri().items() if q not in noti}
+    origine = {q: f'gazzettiere: {n}' for q, n in gazz.items() if q not in noti}
     conta = Counter()
     for nome in fili:
         for o in costruisci(nome)['opere']:

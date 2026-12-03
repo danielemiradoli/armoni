@@ -196,6 +196,68 @@ def gerarchia():
     print(len(gen), 'concetti con almeno un genitore nel vocabolario')
 
 
+# la natura di un luogo, per la sua precisione: P31 di Wikidata risalendo le sottoclassi (P279*). Una classe radice
+# per livello; l'ordine conta: una città che è anche comune è una città (comune.PRECISIONE_LUOGO)
+NATURA = [('istituzione', ['Q33506', 'Q31855']),  # museo, istituto di ricerca
+          ('citta', ['Q486972']),                 # insediamento
+          ('regione', ['Q5107']),                 # continente
+          ('paese', ['Q6256', 'Q3624078']),       # stato, stato sovrano
+          ('zona', ['Q56061', 'Q82794'])]         # ente amministrativo, area geografica
+
+
+def precisione():
+    """La precisione di ogni luogo del vocabolario (anche dei riconciliati e delle sedi). Uscita:
+    armoni/dati/luoghi_precisione.json, {qid: livello}; i luoghi senza nessuna delle classi radice non ci sono, e la
+    base lo dichiara invece di indovinare."""
+    from .vocabolari import vocabolario
+    ids = sorted(q for q in vocabolario('luogo')[0] if q.startswith('Q'))
+    sedi = DATI / 'sedi.json'
+    if sedi.exists():
+        ids = sorted(set(ids) | set(json.load(open(sedi, encoding='utf-8'))['sedi']))
+    radici = {r: liv for liv, rs in NATURA for r in rs}
+    vr = ' '.join('wd:' + r for r in radici)
+    def blocco(parte):  # un blocco che va oltre il tempo del servizio si divide in due, finché passa
+        try:
+            return sparql(f"SELECT DISTINCT ?i ?r WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in parte)} }} "
+                          f"VALUES ?r {{ {vr} }} ?i wdt:P31/wdt:P279* ?r }}",
+                          f'natura_{len(parte)}_{zlib.crc32((" ".join(parte) + vr).encode())}')
+        except RuntimeError:
+            if len(parte) == 1:
+                print('senza risposta:', parte[0])
+                return []
+            return blocco(parte[:len(parte) // 2]) + blocco(parte[len(parte) // 2:])
+    with ThreadPoolExecutor(PARALLELE) as ex:
+        risposte = list(ex.map(blocco, [ids[i:i + 200] for i in range(0, len(ids), 200)]))
+    trovate = {}
+    for r in (r for righe in risposte for r in righe):
+        trovate.setdefault(qid(r['i']), set()).add(radici[qid(r['r'])])
+    ordine = [liv for liv, _ in NATURA]
+    out = {q: min(liv, key=ordine.index) for q, liv in sorted(trovate.items())}
+    json.dump({'fonte': 'Wikidata (CC0): P31/P279* verso le classi radice', 'radici': dict(NATURA), 'precisione': out},
+              open(DATI / 'luoghi_precisione.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'{len(out)} luoghi su {len(ids)} con una precisione;', dict(__import__("collections").Counter(out.values())))
+
+
+def sedi():
+    """Le sedi dei musei che le fonti nominano (armoni/fonti/*: SEDE, SEDI), con nome e coordinate (P625): sono i punti
+    dove i pezzi sono conservati. Uscita: armoni/dati/sedi.json."""
+    from .fonti import SEDI_QID
+    ids = sorted(set(SEDI_QID))
+    righe = sparql(f"""SELECT ?i ?c (LANG(?n) AS ?l) ?n WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in ids)} }}
+                   ?i wdt:P625 ?c . ?i rdfs:label ?n FILTER(LANG(?n) IN ("it", "en")) }}""", f'sedi_{zlib.crc32(" ".join(ids).encode())}')
+    out = {}
+    for r in righe:
+        q = qid(r['i'])
+        lo, la = r['c'].removeprefix('Point(').rstrip(')').split()
+        s = out.setdefault(q, {'lat': round(float(la), 4), 'lon': round(float(lo), 4), 'nomi': {}})
+        s['nomi'][r['l']] = r['n']
+    mancano = set(ids) - set(out)
+    json.dump({'fonte': 'Wikidata (CC0): P625 e etichette', 'sedi': out}, open(DATI / 'sedi.json', 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=1)
+    print(len(out), 'sedi', ('; senza coordinate: ' + ', '.join(sorted(mancano))) if mancano else '')
+
+
 if __name__ == '__main__':
-    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia']:
-        {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati, 'gerarchia': gerarchia}[cosa]()
+    for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia', 'sedi', 'precisione']:
+        {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati, 'gerarchia': gerarchia, 'sedi': sedi,
+         'precisione': precisione}[cosa]()

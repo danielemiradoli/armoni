@@ -10,6 +10,7 @@ from collections import Counter
 
 from .. import GREZZI
 
+NMK = 'Q494407'  # Museo nazionale di Corea
 NAZIONI = {'한국': 'Korea', '중국': 'China', '일본': 'Japan', '베트남': 'Vietnam', '아시아': None}
 EPOCHE = {'고려': (918, 1392), '조선': (1392, 1897), '대한제국': (1897, 1910), '일제강점': (1910, 1945),
           '광복이후': (1945, 2000), '명': (1368, 1644), '청': (1636, 1912), '원': (1271, 1368),
@@ -50,8 +51,9 @@ def schede(ctx):
                    tecnica=' · '.join(x for x in (c.get('재질'), c.get('분류')) if x), classe=c.get('분류', ''),
                    url='https://www.emuseum.go.kr/detail?relicId=' + d['id'],
                    licenza=f'KOGL tipo 1 — fonte: {museo or "e뮤지엄"}, eMuseum (emuseum.go.kr)', wikidata='',
-                   origine=NAZIONI.get(naz.strip()) or NAZIONI.get(epoca.strip()), incerto=False,
-                   sede='National Museum of Korea' if museo == '국립중앙박물관' else 'Korea',
+                   luogo_testo=' | '.join(x for x in (naz.strip(), epoca.strip()) if NAZIONI.get(x)), incerto=False,
+                   # la sede: il Museo nazionale; per gli altri musei del portale, la Corea del Sud dove si trovano
+                   sede=NMK if museo == '국립중앙박물관' else 'Q884',
                    mercato=None, export_senza_meta=False, nota_data=nota, extra={'museo': museo}, custode=museo or None,  # senza museo dichiarato, nessun custode: non lo si inventa
                    materia=c.get('재질') or None, materiali=concetti('emuseum_materiali', c.get('재질')),
                    periodo=epoca.strip(), artefice=c.get('작가', ''))

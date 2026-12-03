@@ -2,15 +2,15 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15890 · asserzioni: 105224 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15510 · asserzioni: 105415 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
 | oggetto | 14117 |
-| luogo | 591 |
 | periodo | 439 |
 | tipo | 308 |
 | materiale | 238 |
+| luogo | 211 |
 | autorita | 128 |
 | gruppo | 60 |
 | fonte | 7 |
@@ -29,8 +29,8 @@ Entità: 15890 · asserzioni: 105224 · asserzioni fuori dall'accordo (comune.py
 | produzione.artefice | dichiarato | 2242 |
 | produzione.data | dedotto | 6460 |
 | produzione.data | dichiarato | 6021 |
-| produzione.luogo | dichiarato | 13577 |
-| produzione.luogo | dedotto | 512 |
+| produzione.luogo | dichiarato | 13783 |
+| produzione.luogo | dedotto | 497 |
 | produzione.periodo | dichiarato | 10731 |
 | produzione.tecnica | dichiarato | 338 |
 

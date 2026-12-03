@@ -3,7 +3,7 @@ from .inglese import materia as materia_inglese, cultura as cultura_inglese, tip
 from .. import GREZZI
 from ..testo import anno
 
-SEDE = 'Metropolitan Museum of Art'
+SEDE = 'Q160236'  # Metropolitan Museum of Art
 _CACHE = {}
 
 
@@ -26,6 +26,7 @@ def schede(ctx):
                    fine=anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), tipo_in_materia=tipo_inglese(d['Medium']), classe=d['Classification'],
                    centro=' | '.join([d['City'], d['State'], d['Region'], cult, d['Title'], d['Period']]),
                    paese=' | '.join([d['Country'], cult.split(',')[0], d['Period'], d['Dynasty']]),
+                   luogo_testo=' | '.join(x for x in (d['City'], d['State'], d['Region'], cultura_inglese(d['Country']), cult) if x),
                    url=d['Link Resource'], sede=SEDE,
                    licenza='CC0' if d['Is Public Domain'] == 'True' else 'metadati CC0; immagine non di pubblico dominio',
                    wikidata=d['Object Wikidata URL'].rsplit('/', 1)[-1] if d['Object Wikidata URL'] else '',

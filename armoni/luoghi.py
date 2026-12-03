@@ -131,3 +131,57 @@ def come_luogo(q, inizio=None, fine=None):
     if t:
         return t, f'territorio omonimo di {V.etichetta("luogo", q, ("it", "en"))} ({perche})'
     return territorio_attuale(q), f'territorio attuale ({perche})'
+
+
+# ---- la scheda di un luogo, per chi lo mostra (l'Atlante, la pagina dei temi) ----
+
+ORDINE_PRECISIONE = ('istituzione', 'citta', 'zona', 'paese', 'regione')  # dal più preciso al più vago
+
+
+@lru_cache(None)
+def _precisioni():
+    f = V.DATI / 'luoghi_precisione.json'
+    return json.load(open(f, encoding='utf-8'))['precisione'] if f.exists() else {}
+
+
+@lru_cache(None)
+def _sedi():
+    f = V.DATI / 'sedi.json'
+    return json.load(open(f, encoding='utf-8'))['sedi'] if f.exists() else {}
+
+
+def precisione(luogo):
+    """Uno dei cinque livelli (città, zona, paese, regione, istituzione), letto da Wikidata (P31/P279*); None se il luogo
+    non ha nessuna delle classi radice: si dichiara, non si indovina. Il territorio attuale di uno stato è un paese."""
+    q = luogo.split(':', 1)[1] if luogo.startswith('territorio:') else luogo
+    return _precisioni().get(q)
+
+
+def luogo_principale(testo, inizio=None, fine=None):
+    """(luogo | None, motivo): fra i luoghi nominati nel testo, il più preciso (una città prima del suo paese);
+    a parità, il primo nominato."""
+    trovati = [(q, m) for _, q, m in luoghi_di_produzione(testo, inizio, fine) if q]
+    if not trovati:
+        return None, None
+    rango = lambda qm: ORDINE_PRECISIONE.index(precisione(qm[0])) if precisione(qm[0]) else len(ORDINE_PRECISIONE)
+    return min(trovati, key=rango)
+
+
+def scheda(luogo, metodo='', registro=None):
+    """Il luogo come lo usano le viste: id (il QID, o «territorio:Q…»), nome italiano, coordinate, paese, precisione,
+    metodo. `registro` contiene i luoghi che una fonte porta con sé (QID fuori vocabolario, con nome e coordinate)."""
+    q = luogo.split(':', 1)[1] if luogo.startswith('territorio:') else luogo
+    v = V.vocabolario('luogo')[0].get(q, {})
+    s = _sedi().get(q)
+    r = (registro or {}).get(luogo, {})
+    lat = v.get('lat', s and s['lat'] if s else r.get('lat'))
+    lon = v.get('lon', s and s['lon'] if s else r.get('lon'))
+    if v:
+        nome = etichetta(luogo)
+    elif s:
+        nome = s['nomi'].get('it') or s['nomi'].get('en') or q
+    else:
+        nome = r.get('nome', q)
+    prec = precisione(luogo) or r.get('precisione') or ('istituzione' if s else None)
+    return {'id': luogo, 'qid': luogo, 'nome': nome, 'lat': lat, 'lon': lon, 'paese': v.get('paese'),
+            'precisione': prec, 'metodo': metodo or r.get('metodo', '')}

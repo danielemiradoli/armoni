@@ -3,7 +3,7 @@ from .inglese import materia as materia_inglese, cultura as cultura_inglese, tip
 from .. import GREZZI
 from ..testo import anno
 
-SEDE = 'Cleveland Museum of Art'
+SEDE = 'Q657415'  # Cleveland Museum of Art
 _CACHE = {}
 
 

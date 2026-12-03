@@ -61,3 +61,24 @@ def test_un_nome_di_una_parola_poco_documentato_vuole_il_suo_paese():
 def test_american_nelle_fonti_statunitensi():
     from armoni.fonti.inglese import cultura
     assert cultura('American') == 'United States' and cultura('Native American, Lakota') == 'Native American, Lakota'
+
+
+def test_la_precisione_sta_fra_i_cinque_livelli():
+    import json, comune
+    p = json.load(open(L.V.DATI / 'luoghi_precisione.json', encoding='utf-8'))['precisione']
+    fuori = {v for v in p.values()} - set(comune.PRECISIONE_LUOGO)
+    assert not fuori, fuori
+    assert L.precisione('Q668427') == 'citta' and L.precisione('territorio:Q17') == 'paese'
+    assert L.scheda('Q160236')['precisione'] == 'istituzione'
+
+
+def test_la_base_non_legge_i_file_della_vista():
+    from pathlib import Path
+    radice = Path(L.__file__).parent
+    usano = [f.name for f in radice.rglob('*.py') if 'data/luoghi.csv' in f.read_text(encoding='utf-8')]
+    assert not usano, usano
+
+
+def test_un_pezzo_in_due_fili_e_un_solo_oggetto():
+    # 14.135 righe nei file dell'Atlante, 14.117 oggetti nella base: 18 pezzi stanno sia nel blu sia nella lacca
+    assert L.luogo_principale('Japan, Arita', 1660, 1680)[0] == 'Q668427'   # la città prima del suo paese

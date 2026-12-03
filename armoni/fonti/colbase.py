@@ -8,17 +8,17 @@ import csv, json, re
 
 from .. import ATLANTE, GREZZI
 
-SEDI = {'tnm': 'Tokyo National Museum', 'kyohaku': 'Kyoto National Museum', 'narahaku': 'Nara National Museum',
-        'kyuhaku': 'Kyushu National Museum'}
+TNM, KYOTO, NARA, KYUSHU = 'Q653433', 'Q147286', 'Q147312', 'Q148543'  # i quattro musei nazionali (Wikidata)
+SEDI = {'tnm': TNM, 'kyohaku': KYOTO, 'narahaku': NARA, 'kyuhaku': KYUSHU}
 
 
 def sede(p):
     # il campo provider usa a volte il codice ('tnm'), a volte il nome del museo
     if p in SEDI: return SEDI[p]
-    if re.search(r'京都国立|Kyoto National', p): return 'Kyoto National Museum'
-    if re.search(r'九州国立|Kyushu National', p): return 'Kyushu National Museum'
-    if re.search(r'奈良国立', p): return 'Nara National Museum'
-    if re.search(r'東京国立', p): return 'Tokyo National Museum'
+    if re.search(r'京都国立|Kyoto National', p): return KYOTO
+    if re.search(r'九州国立|Kyushu National', p): return KYUSHU
+    if re.search(r'奈良国立', p): return NARA
+    if re.search(r'東京国立', p): return TNM
     return None
 
 
@@ -89,5 +89,5 @@ def schede(ctx):
                    incerto=bool(re.search(r'伝|推定|attributed|\?', contrib)), sede=s, mercato=None, export_senza_meta=False,
                    periodo=' / '.join(c.get('temporal', [])),
                    # la deduzione del luogo vale solo se il luogo non è dichiarato: la decide il motore del filo
-                   deduci=(lambda o, s=s, it=it: {} if o or s != 'Tokyo National Museum' or it.get('cobas-4-s') != '陶磁'
+                   deduci=(lambda o, s=s, it=it: {} if o or s != TNM or it.get('cobas-4-s') != '陶磁'
                            else {'origine_dedotta': 'Japan', 'criterio_luogo': CRITERIO_DEDOTTO}))

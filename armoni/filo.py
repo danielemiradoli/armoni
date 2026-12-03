@@ -15,6 +15,7 @@ from . import ATLANTE
 from .fonti import LETTORI
 from .testo import INCERTO, gazzettiere, mercato, trova
 from . import periodi as PER
+from . import luoghi as L
 
 FILI = Path(__file__).resolve().parent / 'fili'
 
@@ -83,13 +84,35 @@ def includi(s, reg):
     return None
 
 
+def origine(s, ini, fin, centri, paesi):
+    """(luogo | None, metodo): il luogo d'origine di un pezzo, con le regole della base. Prima ciò che la fonte dichiara
+    in forma strutturata (un QID), poi i campi in cui la scrive (armoni/luoghi.py); i vecchi gazzettieri del filo
+    restano solo come ripiego, finché la copertura nuova non è misurata pari o migliore."""
+    if s.get('origine'):
+        q, m = L.come_luogo(s['origine'], ini, fin)
+        if q:
+            return q, 'luogo strutturato della fonte' + (f': {m}' if m else '')
+    q, m = L.luogo_principale(s.get('luogo_testo', s['cultura']) or '', ini, fin)
+    if q:
+        return q, 'luogo scritto nel catalogo: ' + m
+    g = trova(centri, s.get('centro', '')) or trova(paesi, s.get('paese', ''))
+    if g:
+        q, m = L.luogo_principale(g, ini, fin)
+        if q:
+            return q, f'gazzettiere del filo (ripiego): «{g}», ' + m
+    return None, None
+
+
 def costruisci(nome):
     cfg = carica(nome)
-    luoghi = {r['id']: r for r in csv.DictReader(open(ATLANTE / 'data/luoghi.csv', encoding='utf-8'))}
-    opere, esclusi, scarti, senza_coord = [], Counter(), Counter(), Counter()
+    # i luoghi vengono dalla base (armoni/luoghi.py): un QID, o «territorio:Q…». `registro` raccoglie le schede dei luoghi
+    # che una fonte porta con sé (Wikidata: QID fuori vocabolario, con nome e coordinate); `metodi` il primo motivo con
+    # cui la base ha riconosciuto ciascun luogo
+    registro, metodi = {}, {}
+    opere, esclusi, scarti, senza_coord, come = [], Counter(), Counter(), Counter(), Counter()
     for fonte, fr in cfg['fonti'].items():
         reg = {**cfg['inclusione'], **fr}
-        ctx = Contesto(nome, fr, luoghi, esclusi)
+        ctx = Contesto(nome, fr, registro, esclusi)
         centri = gazzettiere(*fr.get('centri_extra', []), *cfg['centri'])
         paesi = gazzettiere(*fr.get('paesi_extra', []), *cfg['paesi'])
         for s in LETTORI[fonte].schede(ctx):
@@ -97,30 +120,35 @@ def costruisci(nome):
             if not inc:
                 continue
             grado, criterio, imit = inc
-            o = s['origine'] if 'origine' in s else (trova(centri, s['centro']) or trova(paesi, s['paese']))
-            if o and o not in luoghi:
-                senza_coord[o] += 1; o = None
             ini, fin = s['inizio'], s['fine']
             if ini is None or fin is None or ini > fin:
                 scarti['date assenti o invertite'] += 1
                 ini = fin = None
+            o, metodo = origine(s, ini, fin, centri, paesi)
+            come[metodo.split(':')[0] if o else 'nessun luogo'] += 1
+            if o:
+                metodi.setdefault(o, metodo)
             if 'mercato' in s:
                 mk, export = s['mercato'], s['export_senza_meta']
             else:
                 mk, export = mercato(s['cultura'])
+                mk = mk and L.luogo_principale(mk, ini, fin)[0]
             rec = dict(id=s['id'], fonte=s['fonte'], titolo=s['titolo'], cultura=s['cultura'], data_testo=s['data_testo'],
                        inizio=ini, fine=fin, tecnica=s['tecnica'], classe=s.get('classe', ''), grado=grado, criterio=criterio,
                        imitazione=imit, url=s['url'], licenza=s['licenza'], wikidata=s.get('wikidata', ''),
-                       origine=o, origine_incerta=s['incerto'] if s.get('incerto') is not None else bool(INCERTO.search(s['cultura'])),
-                       sede=s.get('sede') or fr.get('sede'), mercato=mk if mk in luoghi else None, export_senza_meta=export,
+                       origine=o, origine_metodo=metodo if o else None, origine_incerta=s['incerto'] if s.get('incerto') is not None else bool(INCERTO.search(s['cultura'])),
+                       sede=s.get('sede') or fr.get('sede'), mercato=mk, export_senza_meta=export,
                        **s.get('extra', {}))
             if 'deduci' in s:
                 rec.update(s['deduci'](o))
+                if rec.get('origine_dedotta'):  # il lettore nomina il luogo dedotto; la base lo riconosce
+                    rec['origine_dedotta'] = L.luogo_principale(rec['origine_dedotta'], ini, fin)[0]
             # dichiarati dal catalogo, conservati per le asserzioni (periodo, artefice); non vanno nelle viste
             rec['_dichiarati'] = {k: s[k] for k in ('periodo', 'dinastia', 'artefice') if s.get(k)}
             # il custode come lo dichiara la fonte (un'istituzione, in qualunque lingua): distinto dalla «sede»,
             # che è il punto sulla mappa scelto per la vista
             # la materia come la dichiara la fonte; i concetti, se il lettore ha una tabella di corrispondenza
+            rec['_luogo_testo'] = s.get('luogo_testo', s['cultura']) or ''
             rec['_tipo_dichiarato'] = s.get('tipo_dichiarato') or ''
             rec['_nazionalita'] = s.get('nazionalita') or ''
             rec['_lingua'] = s.get('lingua')
@@ -133,7 +161,12 @@ def costruisci(nome):
     from tipi import tipo  # atlante/src/tipi.py: lettura del tipo di oggetto dal nome
     for rec in opere:
         rec['tipo'], rec['tipo_parola'] = tipo(rec['titolo'], rec.get('classe'))
-    return dict(cfg=cfg, opere=opere, luoghi=luoghi, esclusi=esclusi, scarti=scarti, senza_coord=senza_coord)
+    luoghi = {}
+    for k in {x for o in opere for x in (o['origine'], o['sede'], o['mercato'], o.get('origine_dedotta')) if x}:
+        luoghi[k] = L.scheda(k, metodi.get(k, ''), registro)
+        if luoghi[k]['lat'] is None:
+            senza_coord[k] += 1
+    return dict(cfg=cfg, opere=opere, luoghi=luoghi, esclusi=esclusi, scarti=scarti, senza_coord=senza_coord, come=come)
 
 
 def scrivi(nome):
@@ -143,9 +176,8 @@ def scrivi(nome):
     viste = [{k: v for k, v in o.items() if not k.startswith('_')} for o in r['opere']]
     with open(out / 'opere.json', 'w', encoding='utf-8') as f:
         f.write('[\n' + ',\n'.join(json.dumps(o, ensure_ascii=False) for o in viste) + '\n]\n')
-    usati = {o['origine'] for o in viste} | {o['sede'] for o in viste} | {o['mercato'] for o in viste}
-    json.dump([r['luoghi'][k] for k in sorted(x for x in usati if x)], open(out / 'luoghi.json', 'w', encoding='utf-8'),
-              ensure_ascii=False, indent=0)
+    json.dump([r['luoghi'][k] for k in sorted(r['luoghi']) if r['luoghi'][k]['lat'] is not None],
+              open(out / 'luoghi.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     import copertura
     copertura.scrivi(out, viste, r['esclusi'])
     # i concetti di periodo citati, per le schede (nome, date); condivisi da tutti i fili
@@ -156,7 +188,8 @@ def scrivi(nome):
     for q in {q for o in viste for q in o['periodi']}:
         tutti[q] = {'n': PER.etichetta(q), 'a': voc[q]['inizio'], 'b': voc[q]['fine']}
     json.dump(dict(sorted(tutti.items())), open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(f"{nome}: {len(viste)} pezzi; esclusi {dict(r['esclusi'])}; senza coordinate {dict(r['senza_coord'])}")
+    print(f"{nome}: {len(viste)} pezzi; luogo d'origine {dict(r['come'])}; esclusi {dict(r['esclusi'])}; "
+          f"senza coordinate {dict(r['senza_coord'])}")
     return r
 
 

@@ -70,17 +70,6 @@ def tipo_dichiarato(testi, lingua=None):
     return None, None, 'nessun tipo riconosciuto'
 
 
-@lru_cache(None)
-def qid_gazzettiere():
-    """I luoghi dei vecchi gazzettieri dei fili, già riconciliati con Wikidata (transitorio: servono finché i fili
-    deducono luoghi con i loro gazzettieri)."""
-    return {r['id']: r['qid'] for r in csv.DictReader(open(ATLANTE / 'data/luoghi.csv', encoding='utf-8')) if r['qid']}
-
-
-def luogo_id(nome):
-    return 'luogo:' + (qid_gazzettiere().get(nome) or nome)
-
-
 DATA_DEDOTTA = re.compile(r'\((?:epoca \(Wikidata\)|secolo|secolo ∩ epoca)\)$')
 
 
@@ -94,13 +83,14 @@ def asserzioni_pezzo(o, nome_filo):
         soggetto=s, relazione=rel, oggetto=oggetto, valore=valore, fonte=fonte, metodo=metodo, grado=grado,
         dominio='nucleo/dichiarazione', licenza=lic, prova=prova))
     # il luogo di produzione è un territorio, compatibile con le date (armoni/luoghi.py)
-    trovati = [(f, q, m) for f, q, m in L.luoghi_di_produzione(o.get('cultura') or '', o['inizio'], o['fine']) if q]
+    testo = o.get('_luogo_testo', o.get('cultura')) or ''
+    trovati = [(f, q, m) for f, q, m in L.luoghi_di_produzione(testo, o['inizio'], o['fine']) if q]
     per_luogo = {}
     for f, q, m in trovati:  # un'asserzione per luogo, con tutti i frammenti che la sostengono (한국 e 조선 → Corea)
         per_luogo.setdefault(q, []).append(f'«{f}»: {m}')
     for q, motivi in per_luogo.items():
         D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo (' + '; '.join(motivi) + ')', oggetto='luogo:' + q,
-          prova=o['cultura'][:200] or None)
+          prova=testo[:200] or None)
     # senza un luogo scritto, la nazionalità dell'artefice dichiarata dalla fonte indica un luogo probabile: dedotto
     if not trovati and o.get('_nazionalita'):
         naz = [(f, q, m) for f, q, m in L.luoghi_di_produzione(o['_nazionalita'], o['inizio'], o['fine']) if q]
@@ -108,15 +98,13 @@ def asserzioni_pezzo(o, nome_filo):
             D('produzione.luogo', 'dedotto', f'luogo ricavato dalla nazionalità dell\'artefice scritta dal catalogo («{f}»), '
               f'{m}; un\'opera può essere fatta altrove', oggetto='luogo:' + q, prova=o['_nazionalita'][:200])
         trovati = naz
-    if not trovati and (o['origine'] or o.get('origine_dedotta')):
-        q, m = L.come_luogo(luogo_id(o['origine'] or o['origine_dedotta'])[6:], o['inizio'], o['fine'])
-        if q is None:
-            pass
-        elif o['origine']:
-            D('produzione.luogo', 'dichiarato', 'luogo scritto nel catalogo, riconosciuto con il gazzettiere del filo '
-              '(transitorio)' + (f'; {m}' if m else ''), oggetto='luogo:' + q, prova=o['cultura'][:200] or None)
-        else:
-            D('produzione.luogo', 'dedotto', o.get('criterio_luogo', '') + (f'; {m}' if m else ''), oggetto='luogo:' + q)
+    # il luogo strutturato della fonte, o quello del gazzettiere del filo (ripiego): il motore del filo l'ha già
+    # riconosciuto con le regole della base (filo.origine)
+    if not trovati and o.get('origine'):
+        D('produzione.luogo', 'dichiarato', o.get('origine_metodo') or 'luogo dichiarato dalla fonte', oggetto='luogo:' + o['origine'],
+          prova=testo[:200] or None)
+    elif not trovati and o.get('origine_dedotta'):
+        D('produzione.luogo', 'dedotto', o.get('criterio_luogo', ''), oggetto='luogo:' + o['origine_dedotta'])
     if o['inizio'] is not None:
         ded = bool(DATA_DEDOTTA.search(o['data_testo'] or '')) or 'convenzional' in o['criterio']
         D('produzione.data', 'dedotto' if ded else 'dichiarato',
@@ -127,7 +115,7 @@ def asserzioni_pezzo(o, nome_filo):
         D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + custode)
     if o['mercato']:
         D('mercato_destinazione', 'dichiarato', 'mercato di destinazione scritto nel catalogo («for the … market»)',
-          oggetto=luogo_id(o['mercato']), prova=o['cultura'][:200])
+          oggetto='luogo:' + o['mercato'], prova=o['cultura'][:200])
     for k in ('periodo', 'dinastia'):
         for parte, qid, motivo in PER.riconosci(dich.get(k, ''), o['inizio'], o['fine']):
             if qid:
@@ -230,7 +218,7 @@ def costruisci(fili):
         r = F.costruisci(n)
         ent['filo:' + n] = ('filo', r['cfg']['titolo'], None, {})
         for k, l in r['luoghi'].items():
-            ent.setdefault(luogo_id(k), ('luogo', l.get('nome'), l.get('qid') or None,
+            ent.setdefault('luogo:' + k, ('luogo', l.get('nome'), l.get('qid') or None,
                                          {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo')}))
         for o in r['opere']:
             ent['oggetto:' + o['id']] = ('oggetto', o['titolo'], o.get('wikidata') or None, {'url': o['url']})

@@ -4,7 +4,7 @@ import json
 
 from .. import GREZZI
 
-SEDE = 'Art Institute of Chicago'
+SEDE = 'Q239303'  # Art Institute of Chicago
 
 
 def schede(ctx):
