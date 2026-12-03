@@ -1,0 +1,165 @@
+"""I livelli degli ambiti: quanta materia ha ogni ambito dell'arte, e dove.
+
+Legge la configurazione `data/ambiti.json` e i file che la base pubblica per la
+pagina «Cerca un tema» (`web/domanda/catalogo.json`, `temi/`, `prove/`). Scrive
+`web/ambiti.json` per la pagina dell'Atlante e `out/ambiti.md` con le misure.
+
+Non rigenera nulla di quello che gia' esiste: aggiunge un file nuovo, ricavato
+da file che un'altra catena ha prodotto. La procedura completa dell'Atlante
+(regola 7) resta quella del README, e questo script le si aggiunge in coda.
+
+Tre cose che vale la pena sapere prima di leggere il codice.
+
+Il tema di un concetto contiene gia' i pezzi dei suoi discendenti: la base
+scende l'albero delle sottoclassi quando costruisce l'indice. Per una radice,
+quindi, le righe del suo tema sono gia' l'insieme completo, e qui non si
+riscende nulla.
+
+I pezzi si contano distinti per indirizzo della scheda della fonte. Un oggetto
+che dichiara sia «ceramica» sia «porcellana» sta in un tema solo, ma uno che
+dichiara «ceramica» e «legno» sta in due, e sommando le radici di un ambito
+comparirebbe due volte. Fra ceramica e lacca i pezzi in comune sono 110.
+
+Un ambito senza pezzi non e' un errore: e' un silenzio delle fonti, e si scrive
+come tale. Oggi la base contiene ceramica e lacca, quindi pittura, fotografia e
+architettura risultano quasi vuote. L'alternativa, cioe' tenerle fuori dal file
+finche' non hanno dati, nasconderebbe proprio la cosa che l'Atlante esiste per
+mostrare.
+"""
+import json
+import pathlib
+from collections import Counter, defaultdict
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DOM = ROOT / 'web' / 'domanda'
+QUARTO = 25
+
+
+def leggi():
+    cfg = json.load(open(ROOT / 'data/ambiti.json', encoding='utf-8'))
+    cat = json.load(open(DOM / 'catalogo.json', encoding='utf-8'))
+    return cfg, cat
+
+
+def _pacchetto(cartella, f, cache={}):
+    k = (cartella, f)
+    if k not in cache:
+        cache[k] = json.load(open(DOM / cartella / f'{f}.json', encoding='utf-8'))
+    return cache[k]
+
+
+def tema(cat, i):
+    """Le righe di un tema e le sue prove, nello stesso ordine."""
+    f = cat['concetti'][i]['f']
+    return _pacchetto('temi', f)[str(i)], _pacchetto('prove', f)[str(i)]
+
+
+def indice_radici(cat):
+    """Dove sta ogni concetto, per QID e per identificativo AAT.
+
+    Serve perche' alcune radici hanno il QID e altre no: «fibra naturale» e
+    «pittura» esistono in AAT e non hanno un elemento Wikidata nel catalogo.
+    Senza il doppio indice quelle radici non si troverebbero.
+    """
+    per_q, per_aat = {}, {}
+    for i, c in enumerate(cat['concetti']):
+        if c.get('q'):
+            per_q.setdefault(c['q'], i)
+        if c.get('aat'):
+            per_aat.setdefault(c['aat'], i)
+    return per_q, per_aat
+
+
+def livello(cat, per_q, per_aat, amb):
+    """Un livello: i pezzi distinti dell'ambito, i luoghi, il tempo, le radici."""
+    trovate, mancanti = [], []
+    for r in amb['radici']:
+        i = per_q.get(r.get('q')) if r.get('q') else None
+        if i is None:
+            i = per_aat.get(r.get('aat'))
+        (trovate if i is not None else mancanti).append(r | {'i': i})
+
+    pezzi = {}
+    for r in trovate:
+        righe, prove = tema(cat, r['i'])
+        for riga, prova in zip(righe, prove):
+            pezzi.setdefault(prova[1], riga)   # prova[1] = indirizzo della scheda
+
+    luoghi, quarti, con_data, con_luogo = Counter(), Counter(), 0, 0
+    for riga in pezzi.values():
+        if riga[1] is not None:
+            con_data += 1
+            quarti[riga[1] // QUARTO * QUARTO] += 1
+        if riga[4]:
+            con_luogo += 1
+        for li in riga[4]:
+            luoghi[li] += 1
+
+    con = cat['concetti']
+    return {
+        'id': amb['id'], 'nome': amb['nome'], 'larghezza': amb['larghezza'],
+        'forme': amb['forme'], 'conta': amb['conta'], 'attesa': amb.get('attesa'),
+        'pezzi': len(pezzi),
+        'con_data': con_data, 'con_luogo': con_luogo,
+        'radici': [{'nome': r['nome'], 'aat': r['aat'], 'pezzi': con[r['i']]['n']} for r in trovate],
+        'radici_mancanti': [{'nome': r['nome'], 'aat': r['aat']} for r in mancanti],
+        'luoghi': [{'nome': con[i]['e'][0], 'q': con[i].get('q'),
+                    'lat': con[i].get('lat'), 'lon': con[i].get('lon'), 'pezzi': n}
+                   for i, n in luoghi.most_common() if con[i].get('lat') is not None],
+        'quarti': [[a, n] for a, n in sorted(quarti.items())],
+    }
+
+
+def main():
+    cfg, cat = leggi()
+    per_q, per_aat = indice_radici(cat)
+    liv = [livello(cat, per_q, per_aat, a) for a in cfg['ambiti']]
+
+    out = {'versione': cfg['versione'], 'fonte': cfg['fonte'], 'nota': cfg['nota'],
+           'conteggio': cfg['conteggio'], 'due_larghezze': cfg['due_larghezze'],
+           'livelli': liv}
+    json.dump(out, open(ROOT / 'web/ambiti.json', 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    scrivi_misure(cfg, liv)
+    print(len(liv), 'livelli;', sum(l['pezzi'] for l in liv), 'pezzi contati per ambito (con sovrapposizioni fra ambiti)')
+
+
+def scrivi_misure(cfg, liv):
+    r = ['# Livelli degli ambiti', '',
+         'Generato da `src/ambiti.py` dalla configurazione `data/ambiti.json` e dai file che la',
+         'base pubblica per «Cerca un tema». I pezzi sono distinti per indirizzo della scheda.', '',
+         '| ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |',
+         '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |']
+    for l in liv:
+        pct = lambda k: f'{k} ({100 * k / l["pezzi"]:.0f}%)' if l['pezzi'] else '—'
+        r.append(f'| {l["nome"]} | {l["larghezza"]} | {" ".join(l["forme"])} | {l["conta"]} | '
+                 f'{l["pezzi"]} | {pct(l["con_data"])} | {pct(l["con_luogo"])} | '
+                 f'{len(l["luoghi"])} | {len(l["radici"])} |')
+
+    vuoti = [l for l in liv if not l['pezzi']]
+    if vuoti:
+        r += ['', '## Livelli vuoti, e perche' + "'", '',
+              'Un livello vuoto non e' + "'" + ' un errore: dice che le fonti mancano, o che manca al',
+              'modello il dato che servirebbe. Si mostra come tale.', '']
+        for l in vuoti:
+            r.append(f'- **{l["nome"]}** ({l["larghezza"]}): {l.get("attesa") or "nessuna radice dichiarata."}')
+
+    r += ['', '## Radici di ogni ambito', '']
+    for l in liv:
+        if not l['radici'] and not l['radici_mancanti']:
+            r.append(f'- **{l["nome"]}**: nessuna radice dichiarata (ambito previsto, non ancora definito).')
+            continue
+        d = ', '.join(f'{x["nome"]} ({x["pezzi"]})' for x in l['radici']) or '—'
+        r.append(f'- **{l["nome"]}**: {d}')
+        if l['radici_mancanti']:
+            r.append(f'  - assenti dal catalogo: ' + ', '.join(x['nome'] for x in l['radici_mancanti']))
+
+    r += ['', '## Le due larghezze', '', cfg['due_larghezze'], '',
+          '## Perche' + "'" + ' la disciplina non si ricava dalla materia', '',
+          cfg['perche_la_disciplina_non_si_ricava_dalla_materia'], '']
+    (ROOT / 'out').mkdir(exist_ok=True)
+    open(ROOT / 'out/ambiti.md', 'w', encoding='utf-8').write('\n'.join(r) + '\n')
+
+
+if __name__ == '__main__':
+    main()

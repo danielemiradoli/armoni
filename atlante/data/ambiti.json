@@ -1,0 +1,193 @@
+{
+  "versione": 2,
+  "fonte": "Getty AAT attraverso Wikidata, come lo pubblica la base in armoni/dati/concetti_genitori.json e atlante/web/domanda/catalogo.json",
+  "nota": "Un ambito e' una classificazione dichiarata, non un recinto: lo stesso pezzo puo' stare in piu' ambiti, e i livelli si sovrappongono senza dividere i dati. Ogni ambito dichiara le sue radici con l'identificativo AAT e, dove Wikidata lo ha, il QID; l'appartenenza di un pezzo si ricava scendendo l'albero delle sottoclassi (P279) dalle radici. Nessun albero inventato da noi.",
+  "due_larghezze": "Gli ambiti si possono affiancare in due modi diversi, e oggi solo uno dei due ha dati. Per MATERIA (ceramica, lacca, metallo, legno, tessili) le radici sono nodi AAT che i pezzi dichiarano, e la profondita' e' la catena vera dell'albero: materiale -> ceramica -> porcellana. Per DISCIPLINA (pittura, scultura, fotografia, architettura) servirebbe il tipo di oggetto, che la base non classifica ancora con AAT: e' la priorita' 1 dello studio sugli ambiti. Le discipline restano quindi dichiarate e senza radici, e i loro livelli si mostrano vuoti con il motivo.",
+  "perche_la_disciplina_non_si_ricava_dalla_materia": "Lo studio sugli ambiti (claude/studio_ambiti.md, §9) dava come esempio di profondita' «arti applicate -> ceramica -> porcellana». In AAT quella catena non esiste: risalendo P279 da «ceramica» si arriva a «materiale», non a «arti applicate», perche' un materiale non e' un caso particolare di una disciplina. Provato il 3 dicembre 2026 a definire comunque le discipline con le loro materie e tecniche, il risultato era falso: sotto «scultura» finivano 151 inrō di lacca, perche' la scultura vi e' la tecnica del decoro; sotto «vernice» pugnali, elmi e un'arma da fuoco; sotto «carta» cofanetti coreani in madreperla. Un livello falso e' peggio di un livello vuoto, perche' il vuoto si vede e l'errore no. La materia di un oggetto non dice la sua disciplina.",
+  "conteggio": "I pezzi si contano distinti per indirizzo della scheda della fonte (il campo delle prove), perche' un pezzo che dichiara due materiali dello stesso ambito comparirebbe due volte. Il tema di un concetto contiene gia' i pezzi dei suoi discendenti.",
+  "ambiti": [
+    {
+      "id": "ceramica",
+      "nome": "Ceramica",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "ceramica",
+          "q": "Q45621",
+          "aat": "300235507"
+        }
+      ]
+    },
+    {
+      "id": "lacca",
+      "nome": "Lacca",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "lacca",
+          "q": "Q81683",
+          "aat": "300014974"
+        },
+        {
+          "nome": "lacca (rivestimento)",
+          "q": "Q11236878",
+          "aat": "300014916"
+        },
+        {
+          "nome": "lacca (resina)",
+          "q": "Q15112450",
+          "aat": "300012946"
+        }
+      ]
+    },
+    {
+      "id": "metallo",
+      "nome": "Metallo",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "metallo",
+          "q": "Q11426",
+          "aat": "300010900"
+        }
+      ]
+    },
+    {
+      "id": "legno",
+      "nome": "Legno",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "legno",
+          "q": "Q287",
+          "aat": "300011914"
+        }
+      ]
+    },
+    {
+      "id": "tessili",
+      "nome": "Tessili e fibre",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "fibra naturale",
+          "q": null,
+          "aat": "300014027"
+        },
+        {
+          "nome": "seta",
+          "q": "Q37681",
+          "aat": "300014072"
+        },
+        {
+          "nome": "cotone",
+          "q": "Q11457",
+          "aat": "300183670"
+        }
+      ]
+    },
+    {
+      "id": "vetro",
+      "nome": "Vetro",
+      "larghezza": "materia",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [
+        {
+          "nome": "vetro",
+          "q": "Q11469",
+          "aat": "300010797"
+        }
+      ]
+    },
+    {
+      "id": "pittura",
+      "nome": "Pittura",
+      "larghezza": "disciplina",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [],
+      "attesa": "Serve il tipo di oggetto come concetto AAT. Non si definisce con le materie: «vernice» raccoglie oggetti laccati, non dipinti."
+    },
+    {
+      "id": "scultura",
+      "nome": "Scultura",
+      "larghezza": "disciplina",
+      "forme": [
+        "A"
+      ],
+      "conta": "pezzi",
+      "radici": [],
+      "attesa": "Serve il tipo di oggetto come concetto AAT. Non si definisce con le tecniche: «scultura» e' anche la tecnica con cui si decora un inrō di lacca."
+    },
+    {
+      "id": "disegno_e_stampa",
+      "nome": "Disegno e stampa",
+      "larghezza": "disciplina",
+      "forme": [
+        "A",
+        "B"
+      ],
+      "conta": "pezzi",
+      "radici": [],
+      "attesa": "Serve il tipo di oggetto come concetto AAT. Non si definisce con le materie: «carta» raccoglie anche componenti e fodere di oggetti laccati."
+    },
+    {
+      "id": "fotografia",
+      "nome": "Fotografia",
+      "larghezza": "disciplina",
+      "forme": [
+        "B"
+      ],
+      "conta": "pezzi",
+      "radici": [],
+      "attesa": "Nessun pezzo nelle fonti aperte lette finora; serve anche una fonte, non solo il tipo di oggetto."
+    },
+    {
+      "id": "architettura",
+      "nome": "Architettura",
+      "larghezza": "disciplina",
+      "forme": [
+        "D"
+      ],
+      "conta": "edifici o fasi",
+      "radici": [],
+      "attesa": "Nessuna fonte di architettura letta finora. Candidate nello studio: Wikidata e ArCo."
+    },
+    {
+      "id": "patrimonio_immateriale",
+      "nome": "Patrimonio immateriale",
+      "larghezza": "disciplina",
+      "forme": [
+        "E"
+      ],
+      "conta": "pratiche o occorrenze",
+      "radici": [],
+      "attesa": "Il modello della forma E va costruito su casi veri e la licenza del dataset UNESCO DIVE va chiarita."
+    }
+  ]
+}
