@@ -16,7 +16,6 @@ const el = (t, a = {}, ...f) => { const n = document.createElement(t);
 const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const anno = y => y < 0 ? `${-y} a.C.` : String(y);
 const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : '—';
-const QUARTO = 25;
 // Tre colori per i dati, non piú: con sei livelli accesi la mappa non si legge.
 // Sono i colori che l'Atlante usa già per i contenuti; il rosso di ferro resta
 // quello di ciò che è scelto e non diventa un livello.
@@ -25,13 +24,14 @@ const MAX_ACCESI = TINTE.length;
 
 let AMB = null, CAT = [], TERRE = null;
 const NODI = new Map(), PAC = new Map();
-const S = {acc: [], letto: null, giu: [], rot: [-40, -22], k: 1, girato: false};
+const S = {acc: [], letto: null, giu: [], rot: [-40, -22], k: 1, manuale: false};
 
-// Il globo parte guardando dove stanno i pezzi del livello letto. Con la rotazione
-// fissa sull'Europa, un ambito con i tre quarti dei pezzi in Asia orientale si
-// apriva sul lato vuoto del mondo, e sembrava che i dati non ci fossero.
+// Il globo guarda dove stanno i pezzi del livello aperto, e si rigira quando si
+// scende nell'albero: la porcellana tenera sta in Europa, e restando sull'Asia si
+// vedeva un globo quasi vuoto. Appena qualcuno gira il globo da se', il globo resta
+// dove l'ha messo: la sua scelta vale piu' della nostra.
 function inquadra(d) {
-  if (S.girato || !d || !d.luoghi.length) return;
+  if (S.manuale || !d || !d.luoghi.length) return;
   let x = 0, y = 0, z = 0, n = 0;
   for (const p of d.luoghi) {
     const la = p.lat * Math.PI / 180, lo = p.lon * Math.PI / 180;
@@ -40,7 +40,6 @@ function inquadra(d) {
   }
   if (!n) return;
   S.rot = [-Math.atan2(y, x) * 180 / Math.PI, -Math.atan2(z, Math.hypot(x, y)) * 180 / Math.PI];
-  S.girato = true;
 }
 
 const livello = id => AMB.livelli.find(l => l.id === id);
@@ -71,22 +70,22 @@ async function nodo(id, giu) {
   if (!giu.length) {
     // la radice: i conteggi li ha già fatti src/ambiti.py, che toglie i doppioni
     // fra le radici di uno stesso ambito (un pezzo di lacca che dichiara anche la resina)
-    d = {pezzi: l.pezzi, con_data: l.con_data, con_luogo: l.con_luogo, quarti: l.quarti,
+    d = {pezzi: l.pezzi, con_data: l.con_data, con_luogo: l.con_luogo, vaghi: l.vaghi, quarti: l.quarti,
          luoghi: l.luoghi.map(x => ({nome: x.nome, q: x.q, lat: +x.lat, lon: +x.lon, pezzi: x.pezzi})),
          i: l.radici.length === 1 ? l.radici[0].i : null,
          figli: l.radici.length > 1 ? l.radici.map(r => ({i: r.i, nome: r.nome, n: r.pezzi}))
                                     : (l.radici.length ? figliDi(l.radici[0].i) : [])};
   } else {
-    const i = giu[giu.length - 1], righe = (await pacchetto(CAT[i].f))[i] || [];
-    const lu = new Map(), qa = new Map(); let cd = 0, cl = 0;
-    for (const r of righe) {
-      if (r[1] !== null && r[1] !== undefined) { cd++; const q = Math.floor(r[1] / QUARTO) * QUARTO; qa.set(q, (qa.get(q) || 0) + 1); }
-      if (r[4] && r[4].length) cl++;
-      for (const j of r[4] || []) { const p = luogoDi(j); if (p) lu.set(p.nome, {...p, pezzi: (lu.get(p.nome)?.pezzi || 0) + 1}); }
-    }
-    d = {pezzi: righe.length, con_data: cd, con_luogo: cl, i,
-         quarti: [...qa.entries()].sort((a, b) => a[0] - b[0]),
-         luoghi: [...lu.values()].sort((a, b) => b.pezzi - a.pezzi), figli: figliDi(i)};
+    // Scendendo nell'albero si legge il sommario che la base pubblica per ogni tema:
+    // i conteggi sono già fatti là, e la pagina non scarica i pezzi per contarli.
+    // Colonna 8 di «fonti»: i pezzi senza un luogo, fonte per fonte.
+    const i = giu[giu.length - 1], s = (await pacchetto(CAT[i].f))[i] || {};
+    const senza = (s.fonti || []).reduce((a, f) => a + f[8], 0);
+    d = {pezzi: s.n || 0, con_data: s.nd || 0, con_luogo: (s.n || 0) - senza, vaghi: s.vaghi || 0, i,
+         quarti: Object.entries(s.q || {}).map(([a, n]) => [+a, n]).sort((a, b) => a[0] - b[0]),
+         luoghi: (s.lu || []).map(([j, n]) => { const p = luogoDi(j); return p && {...p, pezzi: n}; })
+                   .filter(Boolean),
+         figli: figliDi(i)};
   }
   NODI.set(chiave, d); return d;
 }
@@ -222,7 +221,9 @@ function renderLettura() {
   }
 
   if (d.quarti.length) { const g = tempo(d); fuori.push(el('h3', {class: 'sez'}, 'Quando'), g, el('p', {class: 'sub'},
-    `Un ${g.dataset.passo} per barra, dalla data di produzione. ${num(d.pezzi - d.con_data)} ${d.pezzi - d.con_data === 1 ? 'pezzo è senza data' : 'pezzi sono senza data'}.`)); }
+    `Un ${g.dataset.passo} per barra. Nel grafico stanno solo i pezzi che una datazione colloca nel tempo: `
+    + `${num(d.vaghi || 0)} restano fuori, ${num(d.pezzi - d.con_data)} senza data e `
+    + `${num((d.vaghi || 0) - (d.pezzi - d.con_data))} con una datazione più larga.`)); }
 
   if (S.acc.length > 1) fuori.push(...confronto());
 
@@ -245,7 +246,7 @@ function tempo(d) {
   // forma dei dati sparisce. Oltre gli 800 anni si raggruppa per secolo, e la frase
   // sotto il grafico dice quale passo si sta guardando.
   const largo = d.quarti[d.quarti.length - 1][0] - d.quarti[0][0] > 800;
-  const passo = largo ? 100 : QUARTO, gruppi = new Map();
+  const passo = largo ? 100 : AMB.quarto, gruppi = new Map();
   for (const [q, n] of d.quarti) { const k = Math.floor(q / passo) * passo; gruppi.set(k, (gruppi.get(k) || 0) + n); }
   const barre = [...gruppi.entries()].sort((a, b) => a[0] - b[0]);
   const a0 = barre[0][0], a1 = barre[barre.length - 1][0] + passo;
@@ -353,7 +354,7 @@ function renderLegenda() {
 
 // ── trascinare, avvicinare, passare sopra ──────────────────────────────────────
 let drag = null;
-cv.addEventListener('pointerdown', e => { S.girato = true; drag = {x: e.clientX, y: e.clientY, r: [...S.rot]}; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointerdown', e => { S.manuale = true; drag = {x: e.clientX, y: e.clientY, r: [...S.rot]}; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
 cv.addEventListener('pointermove', e => {
   if (drag) { const f = 0.25 / S.k;
     S.rot = [drag.r[0] + (e.clientX - drag.x) * f, Math.max(-90, Math.min(90, drag.r[1] - (e.clientY - drag.y) * f))];
@@ -379,7 +380,7 @@ cv.setAttribute('tabindex', '0');
 cv.setAttribute('role', 'application');
 cv.addEventListener('keydown', e => {
   const p = e.shiftKey ? 30 : 10, m = {ArrowLeft: [-p, 0], ArrowRight: [p, 0], ArrowUp: [0, p], ArrowDown: [0, -p]}[e.key];
-  if (m) { e.preventDefault(); S.girato = true;
+  if (m) { e.preventDefault(); S.manuale = true;
     S.rot = [S.rot[0] + m[0], Math.max(-90, Math.min(90, S.rot[1] + m[1]))]; draw(); return; }
   if (e.key === '+' || e.key === '-') { e.preventDefault(); zoom(e.key === '+' ? 1.25 : 1 / 1.25); }
 });

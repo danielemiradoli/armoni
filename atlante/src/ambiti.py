@@ -32,7 +32,6 @@ from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOM = ROOT / 'web' / 'domanda'
-QUARTO = 25
 
 
 def leggi():
@@ -87,11 +86,25 @@ def livello(cat, per_q, per_aat, amb):
     for r in trovate:
         pezzi.update(tema(cat, r['i']))   # la posizione identifica il pezzo
 
-    luoghi, quarti, con_data, con_luogo = Counter(), Counter(), 0, 0
+    # Le regole del tempo sono quelle della base, lette dai suoi parametri e non
+    # riscritte qui: «precisa» e' l'ampiezza oltre la quale una datazione non entra
+    # nel grafico per quarto di secolo, e il quarto si prende dal mezzo fra le due
+    # date. Cosi' la radice di un livello e un concetto dentro l'albero dicono la
+    # stessa cosa: la pagina legge il sommario della base quando si scende, e qui
+    # i numeri si calcolano allo stesso modo. «vaghi» sono i pezzi che non si
+    # collocano nel tempo: senza data, oppure con una datazione piu' larga di
+    # «precisa» anni. Un test confronta questi conti con il sommario della base.
+    par = cat['parametri']
+    precisa, quarto = par['precisa'], par['quarto']
+    luoghi, quarti, con_data, con_luogo, vaghi = Counter(), Counter(), 0, 0, 0
     for riga in pezzi.values():
-        if riga[1] is not None:
+        d0, d1 = riga[1], riga[2]
+        if d0 is not None and d1 - d0 <= precisa:
+            quarti[(d0 + d1) // 2 // quarto * quarto] += 1
+        else:
+            vaghi += 1          # come la base: senza data, oppure con una datazione troppo larga
+        if d0 is not None:
             con_data += 1
-            quarti[riga[1] // QUARTO * QUARTO] += 1
         if riga[4]:
             con_luogo += 1
         for li in riga[4]:
@@ -102,7 +115,7 @@ def livello(cat, per_q, per_aat, amb):
         'id': amb['id'], 'nome': amb['nome'], 'larghezza': amb['larghezza'],
         'forme': amb['forme'], 'conta': amb['conta'], 'attesa': amb.get('attesa'),
         'pezzi': len(pezzi),
-        'con_data': con_data, 'con_luogo': con_luogo,
+        'con_data': con_data, 'con_luogo': con_luogo, 'vaghi': vaghi,
         # 'i' e' la posizione nel catalogo: serve alla pagina per scendere l'albero
         # (i figli di un concetto) e per aprire il suo tema in «Cerca un tema».
         'radici': [{'nome': r['nome'], 'aat': r['aat'], 'q': r.get('q'),
@@ -121,6 +134,7 @@ def main():
     liv = [livello(cat, per_q, per_aat, a) for a in cfg['ambiti']]
 
     out = {'versione': cfg['versione'], 'fonte': cfg['fonte'], 'nota': cfg['nota'],
+           'quarto': cat['parametri']['quarto'],   # il passo del tempo e' quello della base
            'conteggio': cfg['conteggio'], 'due_larghezze': cfg['due_larghezze'],
            'livelli': liv}
     json.dump(out, open(ROOT / 'web/ambiti.json', 'w', encoding='utf-8'),

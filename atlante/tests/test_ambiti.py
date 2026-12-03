@@ -150,6 +150,38 @@ def test_le_tinte_dei_livelli_esistono_nel_foglio_di_stile():
     assert 'MAX_ACCESI = TINTE.length' in js, 'i livelli accesi non sono limitati alle tinte dichiarate'
 
 
+def test_la_radice_dice_quello_che_dice_il_sommario_della_base():
+    """Il livello calcolato qui e il sommario che la base pubblica per lo stesso
+    concetto devono contare allo stesso modo.
+
+    Serve perche' la pagina legge due fonti diverse senza dirlo all'utente: la
+    radice di un livello viene da web/ambiti.json (calcolato qui, che toglie i
+    doppioni fra piu' radici), un concetto dentro l'albero viene dal sommario della
+    base. Se le due regole divergessero — per esempio sul tempo, dove la base tiene
+    solo le datazioni abbastanza strette — scendendo di un passo i numeri
+    cambierebbero senza che nessuna riga sia sbagliata. E' la forma piu' tipica di
+    due scatole che sembrano parlarsi."""
+    cfg, cat = A.leggi()
+    pq, pa = A.indice_radici(cat)
+    provati = 0
+    for a in cfg['ambiti']:
+        if len(a['radici']) != 1:
+            continue                      # con piu' radici i doppioni li toglie solo src/ambiti.py
+        liv = A.livello(cat, pq, pa, a)
+        if not liv['pezzi']:
+            continue
+        i = liv['radici'][0]['i']
+        s = A._pacchetto('temi', cat['concetti'][i]['f'])[str(i)]
+        senza_luogo = sum(f[8] for f in s['fonti'])
+        assert liv['pezzi'] == s['n'], f"{a['id']}: pezzi {liv['pezzi']} contro {s['n']}"
+        assert liv['con_data'] == s['nd'], f"{a['id']}: con una data {liv['con_data']} contro {s['nd']}"
+        assert liv['con_luogo'] == s['n'] - senza_luogo, f"{a['id']}: con un luogo"
+        assert liv['vaghi'] == s['vaghi'], f"{a['id']}: datazioni larghe {liv['vaghi']} contro {s['vaghi']}"
+        assert dict(liv['quarti']) == {int(k): v for k, v in s['q'].items()}, f"{a['id']}: il tempo non coincide"
+        provati += 1
+    assert provati >= 3, 'troppo pochi livelli con una radice sola: il confronto non prova niente'
+
+
 if __name__ == '__main__':
     rossi = []
     for nome, f in list(globals().items()):
