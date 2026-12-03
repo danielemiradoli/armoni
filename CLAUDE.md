@@ -52,7 +52,10 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
    - il grassetto sparso e i titoli dove basta un paragrafo; trattini lunghi usati come pausa a ogni frase;
    - gli anglicismi e i calchi dall'inglese, quando esiste la parola italiana.
    Nelle pagine di ArMoni i testi di orientamento dicono che cosa l'utente vede e che cosa i numeri non dicono; non
-   promettono e non commentano. Prima di consegnare un testo lo si rilegge chiedendosi: una persona lo direbbe così?
+   promettono e non commentano. Chi parla decide la forma (decisione di Daniele, 3 dicembre 2026): quando parlano i
+   dati, forma impersonale («Le fonti datano 8 pezzi su 10 solo con un'epoca larga»); quando la pagina invita a fare
+   qualcosa, il tu, in poche righe brevi («Che cosa ti interessa?»); pulsanti ed etichette senza persona («Vedi i
+   pezzi»). Mai il voi, e ArMoni non parla di sé come una persona («ArMoni conosce…»). Prima di consegnare un testo lo si rilegge chiedendosi: una persona lo direbbe così?
 
 ## Vincoli pratici
 

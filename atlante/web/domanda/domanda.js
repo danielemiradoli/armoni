@@ -49,7 +49,7 @@ function preparaRicerca() {
     scelte = cerca(inp.value); attivo = -1;
     menu.replaceChildren(...(scelte.length ? scelte.map(i => el('li', {role: 'option', 'aria-selected': 'false', onmousedown: e => { e.preventDefault(); prendi(i); }},
       el('span', {}, nome(i)), el('span', {class: 'k'}, GENERE[C[i].k]), el('span', {class: 'n'}, NUM(C[i].n) + ' pezzi')))
-      : [el('li', {}, 'Nessun tema con questo nome nei dati di ArMoni')]));
+      : [el('li', {}, 'Nessun tema con questo nome nelle collezioni consultate')]));
     menu.hidden = !inp.value.trim();
     inp.setAttribute('aria-expanded', String(!menu.hidden));
   });
@@ -82,9 +82,9 @@ function vistaIniziale() {
   const gruppo = (k, titolo) => el('div', {}, el('h3', {}, titolo), el('div', {class: 'chips'},
     C.map((v, i) => [v, i]).filter(([v]) => v.k === k).slice(0, 12).map(([v, i]) => el('button', {onclick: () => vai({t: i})}, v.e[0], el('small', {}, NUM(v.n))))));
   $('#vista').replaceChildren(
-    el('p', {class: 'aiuto'}, 'Scrivi un materiale, un luogo, un periodo o una tecnica. ArMoni ti mostra subito che cosa sa: quanti pezzi, da dove, di quando, e dove le fonti tacciono.'),
+    el('p', {class: 'aiuto'}, 'Scrivi un materiale, un luogo, un periodo o una tecnica. Per ogni tema si vedono subito quanti pezzi ci sono, da dove vengono, di quando sono e dove le fonti tacciono.'),
     el('section', {class: 'blocco'}, el('h3', {}, 'Da dove partire'),
-      el('p', {class: 'sub', style: 'margin:0 0 10px'}, 'Domande a cui i dati rispondono bene. Le ha scelte ArMoni con regole fisse: passa sopra una proposta per leggere la regola.'),
+      el('p', {class: 'sub', style: 'margin:0 0 10px'}, 'Domande a cui i dati rispondono bene, scelte con regole fisse. Passa sopra una proposta per leggere la regola.'),
       el('div', {class: 'proposte'}, prop)),
     el('section', {class: 'blocco gruppi'}, gruppo('materiale', 'Materiali'), gruppo('luogo', 'Luoghi'), gruppo('periodo', 'Periodi')));
 }
@@ -117,7 +117,7 @@ function soggetto(i, n) {
 function frasi(i, righe) {
   const out = [];
   const fonti = new Set(righe.map(r => r[F])).size, ist = new Set(righe.map(r => r[CU]).filter(x => x !== null)).size;
-  out.push(`ArMoni conosce ${soggetto(i, righe.length)}, da ${fonti} ${fonti === 1 ? 'fonte' : 'fonti'} e ${ist} ${ist === 1 ? 'istituzione' : 'istituzioni'}.`);
+  out.push(`Nelle collezioni consultate ci sono ${soggetto(i, righe.length)}, da ${fonti} ${fonti === 1 ? 'fonte' : 'fonti'} e ${ist} ${ist === 1 ? 'istituzione' : 'istituzioni'}.`);
   if (C[i].k !== 'luogo') {
     const tutti = conta(righe, LU), primi = new Set(tutti.slice(0, 4).map(([x]) => x));
     // un luogo dentro un altro già in elenco (Jingdezhen dentro la Cina) non si ripete
@@ -294,7 +294,7 @@ function destinazioni(righe) {
 }
 function metodo() {
   return el('details', {class: 'metodo'}, el('summary', {}, 'Come leggere questi numeri'),
-    el('p', {}, 'ArMoni conta i pezzi delle collezioni che consulta oggi. I numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva in un luogo o in un\'epoca.'),
+    el('p', {}, 'Si contano i pezzi delle collezioni consultate oggi. I numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva in un luogo o in un\'epoca.'),
     el('p', {}, 'Un tema contiene anche i temi più specifici: la ceramica comprende la porcellana, la Cina comprende Jingdezhen. La scala in alto viene dai vocabolari internazionali (Getty, Wikidata), non da una scelta nostra.'),
     el('p', {}, 'I luoghi di produzione sono territori, non stati: un vaso del Seicento è fatto in Cina, non nella Repubblica Popolare. Quando non c\'è un nome di territorio adatto, ArMoni scrive «territorio attuale», cioè l\'area con i confini di oggi.'),
     el('p', {}, 'Le frasi in alto sono modelli fissi riempiti con i numeri. Non c\'è nessuna intelligenza artificiale, e il codice è pubblico. ',
