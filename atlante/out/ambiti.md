@@ -1,16 +1,16 @@
 # Livelli degli ambiti
 
 Generato da `src/ambiti.py` dalla configurazione `data/ambiti.json` e dai file che la
-base pubblica per «Cerca un tema». I pezzi sono distinti per indirizzo della scheda.
+base pubblica per «Cerca un tema». I pezzi sono distinti: ognuno compare una volta.
 
 | ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Ceramica | materia | A | pezzi | 7941 | 7005 (88%) | 7699 (97%) | 86 | 1 |
-| Lacca | materia | A | pezzi | 3198 | 3160 (99%) | 3176 (99%) | 81 | 3 |
-| Metallo | materia | A | pezzi | 1108 | 1094 (99%) | 1097 (99%) | 47 | 1 |
-| Legno | materia | A | pezzi | 2011 | 1909 (95%) | 1998 (99%) | 60 | 1 |
-| Tessili e fibre | materia | A | pezzi | 276 | 275 (100%) | 276 (100%) | 18 | 3 |
-| Vetro | materia | A | pezzi | 54 | 54 (100%) | 44 (81%) | 21 | 1 |
+| Ceramica | materia | A | pezzi | 7941 | 7005 (88%) | 7695 (97%) | 89 | 1 |
+| Lacca | materia | A | pezzi | 3198 | 3160 (99%) | 3186 (100%) | 91 | 3 |
+| Metallo | materia | A | pezzi | 1108 | 1094 (99%) | 1107 (100%) | 58 | 1 |
+| Legno | materia | A | pezzi | 2011 | 1909 (95%) | 1988 (99%) | 66 | 1 |
+| Tessili e fibre | materia | A | pezzi | 276 | 275 (100%) | 276 (100%) | 22 | 3 |
+| Vetro | materia | A | pezzi | 54 | 54 (100%) | 53 (98%) | 25 | 1 |
 | Pittura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Scultura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Disegno e stampa | disciplina | A B | pezzi | 0 | — | — | 0 | 0 |
