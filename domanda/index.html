@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArMoni · Cerca un tema (prototipo)</title>
+<link href="../lib/fonts.css" rel="stylesheet">
+<style>
+/* Lo stesso piatto dell'atlante: bianco porcellana, blu cobalto, rosso di ferro solo per ciò che è scelto. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfbf9,#0b1430);--panel:light-dark(#ffffff,#101b3d);--ink:light-dark(#121a33,#eef0f6);
+ --mute:light-dark(#5a6382,#a7b0cc);--co:light-dark(#1f3c96,#8fa9ff);--co2:light-dark(#1f3c9622,#8fa9ff2e);
+ --line:light-dark(#dde1ec,#22305e);--fe:light-dark(#b23a22,#ff8a6b);--fe2:light-dark(#b23a2218,#ff8a6b26);
+ --terra:light-dark(#eef0f5,#17244d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:22px}h2{font-size:clamp(30px,4vw,42px)}h3{font-size:19px;margin:0 0 8px}
+a{color:var(--co)}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 13px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--co)}button[aria-pressed=true]{background:var(--co);color:var(--bg);border-color:var(--co)}
+select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:38px}
+:focus-visible{outline:2px solid var(--fe);outline-offset:2px}
+header{display:flex;gap:14px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header .sp{flex:1}.sub{color:var(--mute);font-size:14px}
+main{max-width:960px;margin:0 auto;padding:26px 20px 90px}
+.cerca{position:relative}
+.cerca input{width:100%;font-size:20px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.cerca input:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px var(--co2)}
+.menu{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px #0003;padding:4px;margin:0;list-style:none}
+.menu li{padding:9px 12px;border-radius:6px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.menu li[aria-selected=true],.menu li:hover{background:var(--co2)}
+.menu .k{color:var(--mute);font-size:13px}.menu .n{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.aiuto{color:var(--mute);margin:10px 2px 0;font-size:15px}
+.blocco{margin-top:34px}
+.proposte{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.proposta{text-align:left;font-size:15.5px;line-height:1.4;padding:12px 14px;min-height:0}
+.gruppi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:4px 11px;font-size:14.5px}
+.chips button small{color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}
+.scala{font-size:14px;color:var(--mute);margin-bottom:6px}
+.scala button{border:0;background:none;padding:0;min-height:0;color:var(--co);text-decoration:underline;text-underline-offset:2px}
+.frasi{font-size:clamp(16.5px,1.7vw,18px);line-height:1.6;max-width:66ch;margin:14px 0 20px}
+.frasi p{margin:0 0 8px}
+.quadro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:760px){.quadro{grid-template-columns:1fr}}
+.riquadro{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.riquadro .t{font-size:13px;color:var(--mute);margin:0 0 6px}
+svg text{fill:var(--mute);font:11.5px "Instrument Sans",sans-serif}
+.lenti{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.lente{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.lente p.orienta{color:var(--mute);max-width:66ch;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.barra{display:block;height:8px;background:var(--co);border-radius:2px}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mute);margin:4px 0}
+.legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.prove{list-style:none;padding:0;margin:8px 0}
+.prove li{padding:9px 0;border-bottom:1px solid var(--line)}
+.prove .tt{font-family:Newsreader,serif;font-size:16.5px}
+.prove .meta{font-size:13.5px;color:var(--mute)}
+details.metodo{margin-top:26px;color:var(--mute);font-size:15px;max-width:70ch}
+details.metodo summary{cursor:pointer;color:var(--ink)}
+.avviso{border-left:3px solid var(--fe);background:var(--fe2);padding:9px 13px;margin:10px 0;border-radius:0 6px 6px 0;max-width:70ch}
+.indietro{border:0;background:none;padding:0;min-height:0;color:var(--co);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+ <h1>ArMoni · Cerca un tema</h1><span class="sub">prototipo</span><span class="sp"></span>
+ <a href="../">Torna all'atlante</a>
+</header>
+<main>
+ <div class="cerca">
+  <label for="q" class="sub" style="display:block;margin:0 0 6px 2px">Che cosa ti interessa?</label>
+  <input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="menu"
+         placeholder="un materiale, un luogo, un periodo… in qualunque lingua">
+  <ul class="menu" id="menu" role="listbox" hidden></ul>
+ </div>
+ <div id="vista"></div>
+</main>
+<script src="../lib/d3.min.js"></script>
+<script src="../lib/topojson-client.min.js"></script>
+<script src="domanda.js"></script>
+</body>
+</html>

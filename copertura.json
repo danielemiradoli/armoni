@@ -1,17 +1,17 @@
 {
- "pezzi": 8909,
- "senza_data": 1482,
+ "pezzi": 8977,
+ "senza_data": 1513,
  "fonti": {
-  "emuseum": 5077,
-  "colbase": 1707,
-  "met": 1643,
+  "emuseum": 5098,
+  "colbase": 1747,
+  "met": 1649,
   "cma": 381,
-  "wd": 101
+  "wd": 102
  },
  "esclusi": [
   {
    "motivo": "schede coreane con licenza più restrittiva della KOGL tipo 1",
-   "n": 1600
+   "n": 1639
   },
   {
    "motivo": "fotografie e pellicole (ritraggono i pezzi, non sono pezzi)",

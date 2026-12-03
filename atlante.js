@@ -4,7 +4,11 @@ const probe = document.createElement('i'); probe.style.display = 'none'; documen
 const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtY = y => y < 0 ? `${-y} a.C.` : String(y);
-const PREC = {citta: 'città', paese: 'solo paese', regione: 'regione', zona: 'zona', istituzione: 'istituzione'};
+const PRECISIONI = {citta: 'città', paese: 'solo paese', regione: 'regione', zona: 'zona', istituzione: 'istituzione'};
+// Un luogo puo' non avere precisione: la base la ricava dalle classi di Wikidata, e
+// per qualche luogo Wikidata non dice di che cosa si tratta. Si scrive, non si lascia
+// una parola vuota in mezzo alla scheda.
+const PREC = new Proxy(PRECISIONI, {get: (o, k) => o[k] || 'precisione non dichiarata'});
 // I livelli di precisione che portano un alone, cioè un'estensione sulla mappa.
 // Deve restare uguale a comune.PRECISIONE_CON_ESTENSIONE: un test lo verifica.
 // Prima la stessa domanda era scritta in due modi diversi dentro prepAloni —

@@ -1,0 +1,337 @@
+// ArMoni · Cerca un tema. Si parte da un tema e si vede subito il quadro; le domande vengono dopo, come lenti.
+// Nessuna AI: i numeri vengono da catalogo.json e dai sommari dei temi (temi/*.json, armoni/indice.py), già contati;
+// i pezzi stanno una volta sola in pezzi/*.json e si scaricano solo per l'elenco. Le frasi sono modelli fissi qui sotto.
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, attr = {}, ...figli) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr)) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of figli.flat(Infinity)) if (f !== null && f !== undefined && f !== false) e.append(f.nodeType ? f : document.createTextNode(f));
+  return e;
+};
+const NUM = n => Math.round(n).toLocaleString('it-IT');
+const FONTI = {met: 'The Met, New York', cma: 'Cleveland Museum of Art', aic: 'Art Institute of Chicago',
+  colbase: 'ColBase, musei nazionali del Giappone', emuseum: 'e뮤지엄, musei della Corea', wd: 'Wikidata'};
+// colonne di un pezzo in pezzi/*.json
+const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11;
+let CAT, C, STATO = {};
+const CACHE = {};
+const nome = i => C[i].e[0];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fonte = f => FONTI[CAT.fonti[f]] || CAT.fonti[f];
+const preciso = r => r[D0] !== null && r[D1] - r[D0] <= CAT.parametri.precisa;
+const quota = (a, n) => Math.round(100 * a / Math.max(1, n)) + '%';
+const elenco = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1];
+const GENERE = {materiale: 'materiale', tecnica: 'tecnica', tipo: "tipo d'opera", luogo: 'luogo', periodo: 'periodo'};
+
+// ---------- la ricerca, in qualunque lingua ----------
+const norma = t => (t || '').normalize('NFKC').toLowerCase().replace(/[\-‐–—_/.,;:'’"«»()]/g, ' ').replace(/\s+/g, ' ').trim();
+// tutti i nomi in tutte le lingue stanno in etichette.json, scaricato al primo tasto; fino ad allora si cerca nei nomi
+let ETICHETTE, ATTESA;
+function etichette() {
+  ATTESA ||= fetch('etichette.json').then(r => r.json()).then(e => { ETICHETTE = e.map(xs => xs.map(norma)); });
+  return ATTESA;
+}
+function cerca(testo) {
+  const ET = ETICHETTE || C.map(v => v.e.map(norma));
+  const q = norma(testo);
+  if (!q) return [];
+  const out = [];
+  C.forEach((v, i) => {
+    let p = 0;
+    for (const e of ET[i]) p = Math.max(p, e === q ? 3 : e.startsWith(q) ? 2 : q.length >= 3 && e.includes(q) ? 1 : 0);
+    if (p) out.push([p, v.n, i]);
+  });
+  return out.sort((a, b) => b[0] - a[0] || b[1] - a[1]).slice(0, 8).map(x => x[2]);
+}
+function preparaRicerca() {
+  const inp = $('#q'), menu = $('#menu');
+  let scelte = [], attivo = -1;
+  const chiudi = () => { menu.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+  const prendi = i => { chiudi(); inp.value = ''; vai({t: i}); };
+  inp.addEventListener('focus', etichette, {once: true});
+  inp.addEventListener('input', async () => {
+    await etichette().catch(() => null);
+    scelte = cerca(inp.value); attivo = -1;
+    menu.replaceChildren(...(scelte.length ? scelte.map(i => el('li', {role: 'option', 'aria-selected': 'false', onmousedown: e => { e.preventDefault(); prendi(i); }},
+      el('span', {}, nome(i)), el('span', {class: 'k'}, GENERE[C[i].k]), el('span', {class: 'n'}, NUM(C[i].n) + ' pezzi')))
+      : [el('li', {}, 'Nessun tema con questo nome nelle collezioni consultate')]));
+    menu.hidden = !inp.value.trim();
+    inp.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!scelte.length) return;
+      attivo = (attivo + (e.key === 'ArrowDown' ? 1 : -1) + scelte.length) % scelte.length;
+      [...menu.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === attivo)));
+    } else if (e.key === 'Enter' && scelte.length) { e.preventDefault(); prendi(scelte[Math.max(attivo, 0)]); }
+    else if (e.key === 'Escape') chiudi();
+  });
+  inp.addEventListener('blur', () => setTimeout(chiudi, 150));
+}
+
+// ---------- la pagina iniziale: da dove partire ----------
+function fraseProposta(x) {
+  const v = x.valori;
+  if (x.tipo === 'confronta_nel_tempo') return `${cap(nome(v.che_cosa))}: ${nome(v.dove_a)} e ${nome(v.dove_b)} a confronto, ${v.da}–${v.a}`;
+  if (x.tipo === 'chi_lo_dichiara') return `«${cap(nome(v.quando))}»: come lo datano fonti diverse`;
+  if (x.tipo === 'dove_tacciono') return `Che cosa le fonti non dicono su: ${nome(v.che_cosa)}`;
+  return `Dove sono oggi i pezzi fatti in ${nome(v.dove)}`;
+}
+function vistaIniziale() {
+  const prop = CAT.partenze.map(x => {
+    const v = x.valori;
+    const dest = x.tipo === 'confronta_nel_tempo' ? {t: v.che_cosa, l: 'confronta', a: v.dove_a, b: v.dove_b}
+      : x.tipo === 'chi_lo_dichiara' ? {t: v.quando, l: 'fonti'} : x.tipo === 'dove_tacciono' ? {t: v.che_cosa, l: 'silenzi'} : {t: v.dove, l: 'custodi'};
+    return el('button', {class: 'proposta', title: 'Scelta dai dati: ' + x.regola, onclick: () => vai(dest)}, fraseProposta(x));
+  });
+  const gruppo = (k, titolo) => el('div', {}, el('h3', {}, titolo), el('div', {class: 'chips'},
+    C.map((v, i) => [v, i]).filter(([v]) => v.k === k).slice(0, 12).map(([v, i]) => el('button', {onclick: () => vai({t: i})}, v.e[0], el('small', {}, NUM(v.n))))));
+  $('#vista').replaceChildren(
+    el('p', {class: 'aiuto'}, 'Scrivi un materiale, un tipo d\'opera, un luogo, un periodo o una tecnica. Per ogni tema si vedono subito quanti pezzi ci sono, da dove vengono, di quando sono e dove le fonti tacciono.'),
+    el('section', {class: 'blocco'}, el('h3', {}, 'Da dove partire'),
+      el('p', {class: 'sub', style: 'margin:0 0 10px'}, 'Domande a cui i dati rispondono bene, scelte con regole fisse. Passa sopra una proposta per leggere la regola.'),
+      el('div', {class: 'proposte'}, prop)),
+    el('section', {class: 'blocco gruppi'}, gruppo('materiale', 'Materiali'), gruppo('luogo', 'Luoghi'), gruppo('periodo', 'Periodi')));
+}
+
+// ---------- la pagina del tema ----------
+// i temi sono raccolti in pacchetti: si scarica solo il pacchetto del tema scelto
+async function pacchetto(cartella, f) {
+  const k = cartella + f;
+  if (!CACHE[k]) CACHE[k] = await fetch(`${cartella}/${f}.json`).then(r => r.json());
+  return CACHE[k];
+}
+const tema = async i => (await pacchetto('temi', C[i].f))[i];
+function soggetto(i, n) {
+  const N = NUM(n);
+  switch (C[i].k) {
+    case 'materiale': return `${N} pezzi di ${nome(i)}`;
+    case 'luogo': return `${N} pezzi fatti in ${nome(i)}`;
+    case 'tipo': return `${N} pezzi che le fonti chiamano «${nome(i)}»`;
+    case 'periodo': return `${N} pezzi che le fonti attribuiscono a «${nome(i)}»`;
+    default: return `${N} pezzi in cui le fonti indicano «${nome(i)}»`;
+  }
+}
+// le frasi: modelli fissi riempiti con i numeri del tema
+function frasi(i, S) {
+  const out = [];
+  out.push(`Nelle collezioni consultate ci sono ${soggetto(i, S.n)}, da ${S.nf} ${S.nf === 1 ? 'fonte' : 'fonti'} e ${S.ni} ${S.ni === 1 ? 'istituzione' : 'istituzioni'}.`);
+  if (C[i].k !== 'luogo') {
+    const primi = new Set(S.lu.slice(0, 4).map(([x]) => x));
+    // un luogo dentro un altro già in elenco (Jingdezhen dentro la Cina) non si ripete; sotto il 5% del tema è rumore
+    const top = S.lu.filter(([x, n]) => !C[x].su.some(s => primi.has(s)) && n >= .05 * S.n).slice(0, 3);
+    if (top.length) out.push(`Vengono soprattutto da ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
+    // un luogo ricavato (dalla nazionalità dell'artista, da una regola) non è un luogo scritto: se pesa, si dice
+    const ricavati = top.filter(([, n, s]) => n - s >= .5 * n);
+    if (ricavati.length) out.push(`Per ${elenco(ricavati.map(([x, n, s]) => `${NUM(n - s)} pezzi su ${NUM(n)} di ${nome(x)}`))} il luogo non è scritto dalla fonte: è ricavato da ArMoni, quasi sempre dalla nazionalità dell'artista.`);
+  } else {
+    const top = S.ma.filter(([x, n]) => C[x].k === 'materiale' && n >= .05 * S.n).slice(0, 3);
+    if (top.length) out.push(`I materiali più presenti sono ${elenco(top.map(([x, n]) => `${nome(x)} con ${NUM(n)}`))}.`);
+  }
+  if (S.nd >= 10) {
+    // se molti pezzi hanno la stessa datazione (l'intera durata di un periodo), si dice quella, non un punto di mezzo
+    const [d0, d1, n] = S.moda;
+    if (n >= .5 * S.nd) out.push(`${Math.round(10 * n / S.n)} pezzi su 10 hanno la stessa datazione: ${d0}–${d1}.`);
+    else out.push(`Otto su dieci sono datati fra il ${S.p10} e il ${S.p90}.`);
+  }
+  const vaghi = S.vaghi / S.n;
+  out.push(vaghi >= .95 ? 'Per quasi tutti i pezzi le fonti danno solo un\'epoca larga, o nessuna data.'
+    : vaghi >= .3 ? `Per ${Math.round(vaghi * 10)} pezzi su 10 le fonti danno solo un'epoca larga, o nessuna data.`
+    : `Quasi tutti hanno una data con un'incertezza di ${CAT.parametri.precisa} anni al massimo.`);
+  return out;
+}
+function scala(i) {
+  const catena = [];
+  let x = i;
+  const visti = new Set([i]);
+  while (C[x].su.length) {
+    const p = C[x].su.find(s => !visti.has(s));
+    if (p === undefined) break;
+    visti.add(p);
+    if (nome(p) !== nome(x)) catena.unshift(p);  // due concetti con lo stesso nome (lacca, lacca) confondono
+    x = p;
+  }
+  return el('div', {class: 'scala'}, catena.map(p => [el('button', {onclick: () => vai({t: p})}, nome(p)), ' › ']), nome(i));
+}
+let TERRE;
+function mappa(luoghi) {
+  const W = 520, H = 270;
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('width', '100%').attr('role', 'img')
+    .attr('aria-label', 'Mappa dei luoghi di produzione indicati dalle fonti: più grande il cerchio, più pezzi');
+  const pr = d3.geoNaturalEarth1().fitSize([W, H], {type: 'Sphere'});
+  svg.append('path').attr('d', d3.geoPath(pr)(TERRE)).attr('fill', 'var(--terra)').attr('stroke', 'var(--line)').attr('stroke-width', .5);
+  const punti = luoghi.filter(([x]) => C[x].lat !== undefined);
+  const max = punti.length ? punti[0][1] : 1;
+  // il cerchio pieno conta i luoghi scritti dalle fonti; l'anello tratteggiato tutti, anche quelli ricavati da ArMoni
+  const r = k => k ? 2.5 + 16 * Math.sqrt(k / max) : 0;
+  for (const [x, n, s] of punti.slice().reverse()) {
+    const [px, py] = pr([C[x].lon, C[x].lat]);
+    const titolo = `${nome(x)}: ${NUM(n)} pezzi` + (s < n ? `, ${NUM(s)} con il luogo scritto dalla fonte` : '');
+    if (s < n) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', r(n)).attr('fill', 'none')
+      .attr('stroke', 'var(--co)').attr('stroke-width', .8).attr('stroke-dasharray', '2 2').append('title').text(titolo);
+    if (s) svg.append('circle').attr('cx', px).attr('cy', py).attr('r', r(s))
+      .attr('fill', 'var(--co)').attr('fill-opacity', .35).attr('stroke', 'var(--co)').attr('stroke-width', .8)
+      .append('title').text(titolo);
+  }
+  return svg.node();
+}
+function tempo(serie, colori, alto = 150, largo = 420) {
+  // serie: [[etichetta, {quarto di secolo: pezzi con una data precisa}]], già contate
+  const Q = CAT.parametri.quarto;
+  const conti = serie.map(([, q]) => q);
+  const tutti = conti.flatMap(c => Object.keys(c).map(Number));
+  if (!tutti.length) return el('p', {class: 'sub'}, 'Nessun pezzo ha una data abbastanza precisa per questo grafico.');
+  const quarti = d3.range(Math.min(...tutti), Math.max(...tutti) + 1, Q);
+  const W = largo, H = alto, x = d3.scaleBand(quarti, [0, W - 24]).paddingInner(.15);
+  const y = d3.scaleLinear([0, d3.max(conti.flatMap(c => Object.values(c)))], [H, 0]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H + 22}`).attr('width', '100%').attr('role', 'img')
+    .style('max-width', W + 'px').attr('aria-label', 'Pezzi con una data precisa, per quarto di secolo');
+  const bw = x.bandwidth() / serie.length;
+  conti.forEach((c, j) => quarti.forEach(q => {
+    const n = c[q] || 0;
+    svg.append('rect').attr('x', x(q) + j * bw).attr('y', y(n)).attr('width', Math.max(1, bw - .5)).attr('height', H - y(n)).attr('fill', colori[j])
+      .append('title').text(`${serie[j][0]}, ${q}–${q + Q - 1}: ${NUM(n)} pezzi`);
+  }));
+  const passo = Math.ceil(quarti.length / 6);
+  quarti.forEach((q, k) => { if (k % passo === 0) svg.append('text').attr('x', x(q)).attr('y', H + 16).text(q); });
+  return svg.node();
+}
+
+const LENTI = [['confronta', 'Confronta nel tempo'], ['fonti', 'Chi lo dichiara'], ['custodi', 'Dove si trova oggi'], ['silenzi', 'Dove tacciono le fonti'], ['pezzi', 'Vedi i pezzi']];
+async function vistaTema(s) {
+  const i = +s.t, S = await tema(i), v = C[i];
+  const rif = v.aat ? `Getty AAT ${v.aat}` : v.q ? `Wikidata ${v.q}` : '';
+  const dentro = v.giu.slice(0, 12);
+  const vicini = (CAT.vicini[i] || []).filter(([b]) => !v.giu.includes(b) && !v.su.includes(b)).slice(0, 8);
+  $('#vista').replaceChildren(
+    el('p', {style: 'margin:22px 0 0'}, el('button', {class: 'indietro', onclick: () => vai({})}, '← Tutti i temi')),
+    el('section', {class: 'blocco', style: 'margin-top:14px'},
+      scala(i), el('h2', {}, cap(nome(i))), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${GENERE[v.k]}${rif ? ' · ' + rif : ''}`),
+      el('div', {class: 'frasi'}, frasi(i, S).map(f => el('p', {}, f))),
+      el('div', {class: 'quadro'},
+        el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(S.lu),
+          S.lu.some(([, n, s]) => s < n) ? el('p', {class: 'sub', style: 'margin:6px 0 0'}, 'Cerchio pieno: luogo scritto dalla fonte. Anello tratteggiato: tutti i pezzi, compresi quelli con il luogo ricavato da ArMoni.') : null),
+        el('div', {class: 'riquadro'}, el('p', {class: 't'}, `Quando: pezzi con una data precisa (incertezza di ${CAT.parametri.precisa} anni al massimo), per quarto di secolo`),
+          tempo([[nome(i), S.q]], ['var(--co)']))),
+      dentro.length ? el('div', {class: 'blocco', style: 'margin-top:22px'}, el('h3', {}, 'Dentro questo tema'),
+        el('div', {class: 'chips'}, dentro.map(b => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(C[b].n)))))) : null,
+      vicini.length ? el('div', {class: 'blocco', style: 'margin-top:18px'}, el('h3', {}, 'Spesso negli stessi pezzi'),
+        el('div', {class: 'chips'}, vicini.map(([b, n]) => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(n)))))) : null),
+    el('section', {class: 'blocco'}, el('h3', {}, 'Che cosa vuoi sapere?'),
+      el('div', {class: 'lenti', role: 'group', 'aria-label': 'Domande sul tema'},
+        LENTI.map(([id, t]) => el('button', {'aria-pressed': String(s.l === id), onclick: () => vai(s.l === id ? {t: i} : {t: i, l: id})}, t))),
+      el('div', {id: 'lente'})),
+    metodo());
+  if (s.l && LENTE[s.l]) await LENTE[s.l](i, S, s);
+}
+
+// ---------- le lenti ----------
+const ORIENTA = {
+  confronta: 'Due serie a confronto, quarto di secolo per quarto di secolo. Si contano solo i pezzi con una data precisa; quanti restano fuori è scritto accanto ai nomi.',
+  fonti: 'Le fonti una accanto all\'altra: quanti pezzi ha ciascuna, come li data, quanto di ciò che dice è scritto da lei e quanto è ricavato da ArMoni.',
+  custodi: 'Le istituzioni che conservano questi pezzi oggi, fra quelle consultate. Dice che cosa hanno le collezioni, non quanto si produceva.',
+  silenzi: 'Che cosa manca, fonte per fonte. Un dato che manca non dice che il fatto non è avvenuto: dice che la fonte non lo registra.',
+  pezzi: 'I pezzi del tema. Il titolo porta alla scheda della fonte.'};
+const tabella = (teste, righe) => el('table', {}, el('thead', {}, el('tr', {}, teste.map(t => el('th', {}, t)))),
+  el('tbody', {}, righe.map(r => el('tr', {}, r.map(c => el('td', {class: typeof c === 'number' ? 'n' : null}, typeof c === 'number' ? NUM(c) : c))))));
+function lente(id, ...contenuto) {
+  $('#lente').replaceChildren(el('div', {class: 'lente'}, el('p', {class: 'orienta'}, ORIENTA[id]), contenuto));
+}
+const LENTE = {
+  async confronta(i, S, s) {
+    // si confrontano luoghi; dentro un tema che è un luogo, si confrontano materiali (le voci le ha scelte indice.py)
+    const opz = S.cf;
+    if (opz.length < 2) return lente('confronta', el('p', {}, `In questo tema non ci sono abbastanza ${C[i].k === 'luogo' ? 'materiali' : 'luoghi'} diversi da confrontare.`));
+    const a = s.a !== undefined && opz.some(o => o[0] === +s.a) ? +s.a : opz[0][0];
+    const b = s.b !== undefined && opz.some(o => o[0] === +s.b) ? +s.b : opz[1][0];
+    const scelta = (val, chiave) => el('select', {'aria-label': chiave === 'a' ? 'Primo termine del confronto' : 'Secondo termine del confronto',
+      onchange: e => vai({...s, a, b, [chiave]: e.target.value})},
+      opz.map(([x, n]) => el('option', {value: x, selected: x === val}, `${nome(x)} (${NUM(n)})`)));
+    const oa = opz.find(o => o[0] === a), ob = opz.find(o => o[0] === b);
+    const colori = ['var(--co)', 'var(--fe)'];
+    lente('confronta', el('p', {}, 'Confronta ', scelta(a, 'a'), ' con ', scelta(b, 'b')),
+      el('div', {class: 'legenda'}, [oa, ob].map(([x, n, np], j) => el('span', {}, el('i', {style: `background:${colori[j]}`}),
+        `${nome(x)}: ${NUM(np)} pezzi con data precisa su ${NUM(n)}`))),
+      tempo([[nome(a), oa[3]], [nome(b), ob[3]]], colori, 200, 760),
+      el('p', {class: 'sub'}, `Ogni pezzo conta nel quarto di secolo in cui cade il centro della sua datazione. ${destinazioni(oa[4] + ob[4])}`));
+  },
+  async fonti(i, S) {
+    lente('fonti', tabella(['fonte', 'pezzi', 'date scritte dalla fonte', 'datazione tipica', 'luogo scritto dalla fonte'],
+      S.fonti.map(([f, n, nd, nds, m0, m1, nls]) => [fonte(f), n, nd ? quota(nds, nd) : '–', nd ? `${m0}–${m1}` : 'nessuna data', quota(nls, n)])),
+      el('p', {class: 'sub'}, 'La datazione tipica è l\'anno di inizio e di fine più comune che quella fonte dà ai suoi pezzi (la mediana). Se una fonte data quasi tutto con l\'intera durata di un periodo, qui si vede.'));
+  },
+  async custodi(i, S) {
+    const max = S.cu.length ? S.cu[0][1] : 1;
+    lente('custodi', tabella(['istituzione', 'pezzi', ''], S.cu.map(([x, n]) => [CAT.custodi[x], n, el('span', {class: 'barra', style: `width:${Math.max(2, 100 * n / max)}%`})])),
+      el('p', {class: 'sub'}, `${NUM(S.cu0)} pezzi senza un'istituzione indicata.`));
+  },
+  async silenzi(i, S) {
+    lente('silenzi', tabella(['fonte', 'pezzi', 'senza data', 'data troppo larga', 'senza luogo', 'senza materiale', 'mercato indicato'],
+      S.fonti.map(([f, n, nd, , , , , larga, senzaLuogo, senzaMat, mercato]) =>
+        [fonte(f), n, quota(n - nd, n), quota(larga, n), quota(senzaLuogo, n), quota(senzaMat, n), quota(mercato, n)])),
+      el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
+  },
+  async pezzi(i, S) {
+    // l'elenco del tema è fatto di intervalli di posizioni; i pezzi si scaricano a pagine, dai file che li contengono
+    const intervalli = (await pacchetto('elenchi', C[i].f))[i], PAGINA = 40, PPF = CAT.parametri.pezzi_per_file;
+    const posizioni = function* () { for (const [a, n] of intervalli) for (let k = 0; k < n; k++) yield a + k; }();
+    const lista = el('ul', {class: 'prove'});
+    let mostrati = 0;
+    const altri = async () => {
+      const pos = [];
+      for (let k = 0; k < PAGINA; k++) { const x = posizioni.next(); if (x.done) break; pos.push(x.value); }
+      const file = await Promise.all([...new Set(pos.map(p => Math.floor(p / PPF)))].map(f => pacchetto('pezzi', f).then(d => [f, d])));
+      const per = Object.fromEntries(file);
+      lista.append(...pos.map(p => {
+        const r = per[Math.floor(p / PPF)][p % PPF];
+        // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
+        const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
+        return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
+          el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
+            ' · ', r[LU].map(nome).join(', ') || 'luogo non indicato', ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
+      }));
+      mostrati += pos.length;
+      bottone.hidden = mostrati >= S.n;
+      bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, S.n - mostrati))} (${NUM(mostrati)} su ${NUM(S.n)})`;
+    };
+    const bottone = el('button', {onclick: altri});
+    lente('pezzi', lista, bottone);
+    await altri();
+  }};
+function destinazioni(n) {
+  return n ? `${NUM(n)} di questi pezzi indicano il mercato per cui sono stati fatti.` : 'Nessuno di questi pezzi indica il mercato per cui è stato fatto: su questo le fonti tacciono.';
+}
+function metodo() {
+  return el('details', {class: 'metodo'}, el('summary', {}, 'Come leggere questi numeri'),
+    el('p', {}, 'Si contano i pezzi delle collezioni consultate oggi. I numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva in un luogo o in un\'epoca.'),
+    el('p', {}, 'Un tema contiene anche i temi più specifici: la ceramica comprende la porcellana, la Cina comprende Jingdezhen. La scala in alto viene dai vocabolari internazionali (Getty, Wikidata), non da una scelta nostra.'),
+    el('p', {}, 'I luoghi di produzione sono territori, non stati: un vaso del Seicento è fatto in Cina, non nella Repubblica Popolare. Quando non c\'è un nome di territorio adatto, ArMoni scrive «territorio attuale», cioè l\'area con i confini di oggi.'),
+    el('p', {}, 'Le frasi in alto sono modelli fissi riempiti con i numeri. Non c\'è nessuna intelligenza artificiale, e il codice è pubblico. ',
+      el('a', {href: 'https://github.com/danielemiradoli/armoni'}, 'Codice e dati'), ' · ', el('a', {href: '../fonti.html'}, 'Fonti e licenze')));
+}
+
+// ---------- l'indirizzo della pagina tiene la domanda: si salva e si condivide ----------
+function vai(s) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(s)) if (v !== undefined && v !== '') q.set(k, v);
+  location.hash = q.toString();
+}
+async function mostra() {
+  const q = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+  const prima = STATO.t;
+  STATO = q;
+  if (q.t !== undefined && C[+q.t]) await vistaTema(q); else vistaIniziale();
+  if (prima !== q.t) window.scrollTo({top: 0});
+  else document.getElementById('lente')?.scrollIntoView({block: 'nearest'});
+}
+Promise.all([fetch('catalogo.json').then(r => r.json()), fetch('../terre.json').then(r => r.json())]).then(([cat, terre]) => {
+  CAT = cat; C = cat.concetti;
+  TERRE = topojson.feature(terre, terre.objects[Object.keys(terre.objects)[0]]);
+  preparaRicerca();
+  window.addEventListener('hashchange', mostra);
+  mostra();
+}).catch(() => { $('#vista').replaceChildren(el('p', {class: 'avviso'}, 'I dati non si sono caricati. Ricarica la pagina.')); });
