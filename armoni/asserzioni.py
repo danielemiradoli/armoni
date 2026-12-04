@@ -106,9 +106,21 @@ def asserzioni_pezzo(o, nome_filo):
         trovati = naz
     # il luogo strutturato della fonte, o quello del gazzettiere del filo (ripiego): il motore del filo l'ha già
     # riconosciuto con le regole della base (filo.origine)
+    # il luogo di ritrovamento (scavo, rinvenimento) è un'asserzione a sé, distinta dalla produzione
+    rtesto, rcontesto = o.get('_ritrovamento') or ('', '')
+    rtrovati = [(f, q, m) for f, q, m in L.luoghi_di_ritrovamento(rtesto) if q] if rtesto else []
+    for q in dict.fromkeys(q for _, q, _ in rtrovati):
+        D('ritrovamento.luogo', 'dichiarato', 'luogo di ritrovamento scritto nel catalogo', oggetto='luogo:' + q, prova=rtesto[:200])
+    if rtesto and not rtrovati:  # la base non riconosce il luogo: resta il testo della fonte
+        D('ritrovamento.luogo', 'dichiarato', 'luogo di ritrovamento scritto nel catalogo, non riconosciuto fra i luoghi', valore=rtesto[:200],
+          prova=rtesto[:200])
+    if rcontesto:
+        D('ritrovamento.contesto', 'dichiarato', 'contesto del ritrovamento (campagna di scavo) scritto nel catalogo',
+          valore=rcontesto[:300], prova=rcontesto[:300])
     if not trovati and o.get('origine'):
-        D('produzione.luogo', 'dichiarato', o.get('origine_metodo') or 'luogo dichiarato dalla fonte', oggetto='luogo:' + o['origine'],
-          prova=testo[:200] or None)
+        ricavato = (o.get('origine_metodo') or '').startswith('ricavato')
+        D('produzione.luogo', 'dedotto' if ricavato else 'dichiarato', o.get('origine_metodo') or 'luogo dichiarato dalla fonte',
+          oggetto='luogo:' + o['origine'], prova=(rtesto if ricavato else testo)[:200] or None)
     elif not trovati and o.get('origine_dedotta'):
         D('produzione.luogo', 'dedotto', o.get('criterio_luogo', ''), oggetto='luogo:' + o['origine_dedotta'])
     if o['inizio'] is not None:
@@ -116,6 +128,10 @@ def asserzioni_pezzo(o, nome_filo):
         D('produzione.data', 'dedotto' if ded else 'dichiarato',
           'anni ricavati dall\'epoca o dal secolo nominati dalla scheda' if ded else 'anni scritti dal catalogo',
           valore=f"{o['inizio']}/{o['fine']}", prova=o['data_testo'] or None)
+    if o.get('_metodo_datazione') and o['inizio'] is not None:
+        _, qm, _ = next(iter(V.trova(o['_metodo_datazione'], 'concetto')), (None, None, None))
+        D('produzione.data.metodo', 'dichiarato', 'metodo di datazione scritto nel testo della data', oggetto='tipo:' + qm if qm else None,
+          valore=o['_metodo_datazione'], prova=o['data_testo'] or None)
     custode, cq = o.get('_custode') or (None, None)
     if custode:  # la stessa istituzione nominata in lingue diverse è una sola, se la fonte ne dà il QID
         D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + (cq or custode),
@@ -252,12 +268,13 @@ def costruisci(fili):
     visti = set()
     for n in fili:
         r = F.costruisci(n)
+        ESCLUSI.update({k: v for k, v in r['esclusi'].items() if k.startswith('resti umani')})
         collezione = r['cfg'].get('collezione', False)
         if not collezione:
             ent['filo:' + n] = ('filo', r['cfg']['titolo'], None, {})
         for k, l in r['luoghi'].items():
             ent.setdefault('luogo:' + k, ('luogo', l.get('nome'), l.get('qid') or None,
-                                         {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo')}))
+                                         {c: l.get(c) for c in ('lat', 'lon', 'precisione', 'metodo', 'sito_archeologico')}))
         for o in r['opere']:
             a = asserzioni_pezzo(o, n)
             # un pezzo già descritto da un altro filo: qui conta solo l'appartenenza; una collezione intera non è un filo
@@ -301,6 +318,9 @@ def costruisci(fili):
     return db, errori
 
 
+ESCLUSI = Counter()  # i pezzi che non entrano nelle schede per una regola della base, contati
+
+
 def riepilogo(db, errori):
     q = lambda sql: db.execute(sql).fetchall()
     righe = ['# Archivio delle asserzioni — riepilogo', '',
@@ -308,6 +328,8 @@ def riepilogo(db, errori):
              f"Entità: {q('select count(*) from entita')[0][0]} · asserzioni: {q('select count(*) from asserzioni')[0][0]} · "
              f"asserzioni fuori dall'accordo (comune.py): {sum(errori.values())}", '',
              '| entità | quante |', '| --- | ---: |'] + [f'| {t} | {n} |' for t, n in q('select tipo, count(*) from entita group by tipo order by 2 desc')]
+    righe += ['', 'Pezzi che non entrano nelle schede, solo contati: ' +
+              ('; '.join(f'{k}: {v}' for k, v in sorted(ESCLUSI.items())) or 'nessuno') + '.']
     righe += ['', '| relazione | grado | asserzioni |', '| --- | --- | ---: |']
     righe += [f'| {r} | {g} | {n} |' for r, g, n in q('select relazione, grado, count(*) from asserzioni group by 1,2 order by 1, 3 desc')]
     righe += ['', '## Che cosa i cataloghi dichiarano, e quanto la base collega', '',

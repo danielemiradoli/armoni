@@ -47,6 +47,22 @@ RELAZIONI = {
             'Assignment di ArMoni', la='produced_by.took_place_at', soggetto='oggetto', oggetto=('luogo',), valore=True,
         dichiarazione=AAT + '300435436',  # Production Statement, quando lo stato è solo un nome
         descrizione='lo stato a cui il luogo apparteneva negli anni del pezzo, ricavato (Wikidata o confini storici)'),
+    'produzione.data.metodo': dict(
+        crm='E13 Attribute Assignment della data, P33 used specific technique → E55 (metodo di datazione, Getty AAT)',
+        la='attributed_by (assigned_property: timespan; technique)', soggetto='oggetto', oggetto=('tipo',), valore=True,
+        estensione=True, descrizione='il metodo con cui la data è stata stabilita (radiocarbonio, dendrocronologia…), '
+        'quando la fonte lo scrive'),
+    'ritrovamento.luogo': dict(
+        crm='S19 Encounter Event (CRMsci) o A9 Archaeological Excavation (CRMarchaeo) → P7 took place at → E53',
+        la='encountered_by.took_place_at', soggetto='oggetto', oggetto=('luogo',), valore=True,
+        descrizione='dove il pezzo è stato trovato (scavo, ricognizione, rinvenimento): non è il luogo di produzione'),
+    'ritrovamento.data': dict(
+        crm='S19 Encounter Event → P4 has time-span → E52', la='encountered_by.timespan', soggetto='oggetto',
+        oggetto=(), valore=True, descrizione='quando il pezzo è stato trovato'),
+    'ritrovamento.contesto': dict(
+        crm='S19 Encounter Event → P3 has note / P9 forms part of (la campagna di scavo)', la='encountered_by.referred_to_by',
+        soggetto='oggetto', oggetto=(), valore=True,
+        descrizione='in quale contesto (la campagna di scavo, la ricognizione) e da chi, come lo scrive la fonte'),
     'produzione.data': dict(
         crm='P108i → E12 → P4 has time-span → E52 Time-Span', la='produced_by.timespan',
         soggetto='oggetto', oggetto=(), valore=True, descrizione='quando il pezzo è stato fatto (anni inizio/fine)'),

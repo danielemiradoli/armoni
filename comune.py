@@ -132,6 +132,30 @@ PRECISIONE_CON_ESTENSIONE = ("paese", "regione", "zona")
 # dove i confini di oggi somigliano meno a quelli di allora.
 PRECISIONE_CON_RIPIEGO_PAESE = ("paese",)
 
+# Quando una data e' «precisa». L'incertezza ammessa cresce con l'eta' del pezzo:
+# 60 anni al minimo, oppure un decimo della distanza dal 2000, se e' di piu'.
+# Un vaso del 1750 datato entro 60 anni e' preciso; un sigillo del 3000 a.C.
+# datato entro 500 anni anche, perche' per quell'epoca e' quanto dicono gli
+# scavi e il radiocarbonio. (Decisione di Daniele, 4 dicembre 2026: la
+# precisione delle date e' relativa all'epoca.) L'anno di riferimento e' fisso,
+# cosi' la regola non cambia da un anno all'altro.
+DATA_PRECISA_MIN = 60
+DATA_PRECISA_QUOTA = 0.10
+DATA_PRECISA_RIFERIMENTO = 2000
+
+
+def incertezza_ammessa(inizio, fine):
+    """Gli anni di incertezza oltre i quali una datazione non e' piu' precisa."""
+    eta = DATA_PRECISA_RIFERIMENTO - (inizio + fine) / 2
+    return max(DATA_PRECISA_MIN, int(DATA_PRECISA_QUOTA * eta // 1))  # per difetto, come Math.floor nelle pagine
+
+
+def data_precisa(inizio, fine) -> bool:
+    if inizio is None or fine is None:
+        return False
+    return fine - inizio <= incertezza_ammessa(inizio, fine)
+
+
 TIPI_FENOMENO = ("movimento", "periodizzazione", "stile", "scuola")
 
 

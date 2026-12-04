@@ -107,3 +107,18 @@ def test_ogni_fonte_ha_la_sua_licenza_e_i_pezzi_la_loro_attribuzione():
         for r in PAC('pezzi', k):
             if CAT['fonti'][r[2]] in ('emuseum', 'colbase'):
                 assert r[10] is not None, r[0]
+
+
+def test_nessun_nome_doppio_a_schermo():
+    # due temi con lo stesso nome a schermo non si distinguono (richiesta dell'interfaccia, 4/12/2026)
+    from collections import Counter
+    n = Counter(c['e'][0] for c in C)
+    assert not [k for k, v in n.items() if v > 1]
+
+
+def test_le_righe_dei_pezzi_finiscono_con_stato_codice_fili():
+    # [titolo, url, fonte, inizio, fine, data scritta, luoghi, luogo scritto, periodi, materie, custode, mercati,
+    #  stato di allora, codice, fili]: la pagina legge le colonne per posizione
+    righe = PAC('pezzi', 0)
+    r = next(iter(righe.values())) if isinstance(righe, dict) else righe[0]
+    assert len(r) == 15 and isinstance(r[13], str) and r[13] and isinstance(r[14], list)

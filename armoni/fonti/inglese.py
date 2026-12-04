@@ -35,3 +35,13 @@ def tipo(testo):
     s = re.split(r'\s+(?:with|for|of|and|in|on|from|depicting|showing)\s+|[,;:]', s, maxsplit=1)[0].strip()
     parole = s.split()
     return [' '.join(parole[i:]) for i in range(len(parole))] if parole else []
+
+
+# il metodo di datazione, quando il testo della data lo scrive: si riporta al nome del concetto Getty AAT
+METODI_DATAZIONE = [(re.compile(r'radiocarbon|carbon[- ]?14|\bC[- ]?14\b', re.I), 'radiocarbon dating'),
+                    (re.compile(r'dendrochronolog', re.I), 'dendrochronology'),
+                    (re.compile(r'thermolumines', re.I), 'thermoluminescence dating')]
+
+
+def metodo_datazione(testo):
+    return next((m for r, m in METODI_DATAZIONE if r.search(testo or '')), '')

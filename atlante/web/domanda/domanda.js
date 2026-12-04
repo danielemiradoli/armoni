@@ -16,13 +16,17 @@ const NUM = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');  /
 const FONTI = {met: 'The Met, New York', cma: 'Cleveland Museum of Art', aic: 'Art Institute of Chicago',
   colbase: 'ColBase, musei nazionali del Giappone', emuseum: 'e뮤지엄, musei della Corea', wd: 'Wikidata'};
 // colonne di un pezzo in pezzi/*.json
-const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11, AL = 12;
+// in coda, sempre: lo stato di allora (anche vuoto), il codice del pezzo, i suoi fili
+const TI = 0, URL = 1, F = 2, D0 = 3, D1 = 4, DS = 5, LU = 6, LS = 7, PE = 8, MA = 9, CU = 10, ME = 11, AL = 12, ID = 13, FILI = 14;
 let CAT, C, STATO = {};
 const CACHE = {};
 const nome = i => C[i].e[0];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fonte = f => FONTI[CAT.fonti[f]] || CAT.fonti[f];
-const preciso = r => r[D0] !== null && r[D1] - r[D0] <= CAT.parametri.precisa;
+// la stessa regola di comune.py (data_precisa): l'incertezza ammessa cresce con l'età del pezzo
+const ammessa = (a, b) => Math.max(CAT.parametri.precisa,
+  Math.floor(CAT.parametri.precisa_quota * (CAT.parametri.precisa_riferimento - (a + b) / 2)));
+const preciso = r => r[D0] !== null && r[D1] - r[D0] <= ammessa(r[D0], r[D1]);
 const quota = (a, n) => Math.round(100 * a / Math.max(1, n)) + '%';
 const elenco = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1];
 const GENERE = {materiale: 'materiale', tecnica: 'tecnica', tipo: "tipo d'opera", luogo: 'luogo', periodo: 'periodo'};
@@ -141,7 +145,7 @@ function frasi(i, S) {
   const vaghi = S.vaghi / S.n;
   out.push(vaghi >= .95 ? 'Per quasi tutti i pezzi le fonti danno solo un\'epoca larga, o nessuna data.'
     : vaghi >= .3 ? `Per ${Math.round(vaghi * 10)} pezzi su 10 le fonti danno solo un'epoca larga, o nessuna data.`
-    : `Quasi tutti hanno una data con un'incertezza di ${CAT.parametri.precisa} anni al massimo.`);
+    : `Quasi tutti hanno una data precisa per la loro epoca.`);
   return out;
 }
 function scala(i) {
@@ -257,7 +261,7 @@ async function vistaTema(s) {
       el('div', {class: 'quadro'},
         el('div', {class: 'riquadro'}, el('p', {class: 't'}, 'Dove sono stati fatti, secondo le fonti'), mappa(S.lu),
           S.lu.some(([, n, s]) => s < n) ? el('p', {class: 'sub', style: 'margin:6px 0 0'}, 'Cerchio pieno: luogo scritto dalla fonte. Anello tratteggiato: tutti i pezzi, compresi quelli con il luogo ricavato da ArMoni.') : null),
-        el('div', {class: 'riquadro'}, el('p', {class: 't'}, `Quando: pezzi con una data precisa (incertezza di ${CAT.parametri.precisa} anni al massimo), per quarto di secolo`),
+        el('div', {class: 'riquadro'}, el('p', {class: 't'}, `Quando: pezzi con una data precisa per la loro epoca, per quarto di secolo`),
           tempo([[nome(i), S.q]], ['var(--co)']))),
       dentro.length ? el('div', {class: 'blocco', style: 'margin-top:22px'}, el('h3', {}, 'Dentro questo tema'),
         el('div', {class: 'chips'}, dentro.map(b => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(C[b].n)))))) : null,
@@ -318,7 +322,7 @@ const LENTE = {
     lente('silenzi', tabella(['fonte', 'pezzi', 'senza data', 'data troppo larga', 'senza luogo', 'senza materiale', 'mercato indicato'],
       S.fonti.map(([f, n, nd, , , , , larga, senzaLuogo, senzaMat, mercato]) =>
         [fonte(f), n, quota(n - nd, n), quota(larga, n), quota(senzaLuogo, n), quota(senzaMat, n), quota(mercato, n)])),
-      el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
+      el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza grande per l'epoca: oltre ${CAT.parametri.precisa} anni per i pezzi degli ultimi secoli, oltre un decimo dell'età per quelli più antichi (un pezzo del 3000 a.C. può avere 500 anni di incertezza). Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
   },
   async pezzi(i, S) {
     // l'elenco del tema è fatto di intervalli di posizioni; i pezzi stanno in file da PPF, ordinati per fonte e luogo

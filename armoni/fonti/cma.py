@@ -1,5 +1,5 @@
 """Cleveland Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/cma_data.csv"""
-from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese
+from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese, metodo_datazione
 from .. import GREZZI
 from ..testo import anno
 
@@ -24,7 +24,8 @@ def schede(ctx):
                    data_testo=d['creation_date'], inizio=anno(d['creation_date_earliest']),
                    fine=anno(d['creation_date_latest']), tecnica=d['technique'], materia=materia_inglese(d['technique']), tipo_in_materia=tipo_inglese(d['technique']), classe=d['type'],
                    centro=' | '.join([cult, d['title']]), paese=cult.split(',')[0],
-                   url=d['url'], sede=SEDE, wikidata='',
+                   url=d['url'], sede=SEDE, wikidata='', ritrovamento_testo=cultura_inglese(d.get('find_spot') or ''),
+                   metodo_datazione=metodo_datazione(d['creation_date']),
                    # i metadati sono CC0 per tutto il dataset, anche per le opere protette (README di
                    # ClevelandMuseumArt/openaccess, verificato il 4 dicembre 2026); share_license_status è l'immagine
                    licenza='CC0' if d['share_license_status'] == 'CC0' else

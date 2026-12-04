@@ -74,3 +74,33 @@ def test_periodi_in_ogni_lingua():
     assert [q for _, q, _ in P.riconosci('Qing dynasty (1644–1911), Kangxi period (1662–1722)', 1662, 1722)][0] == 'Q8733'
     assert P.riconosci('18th century', 1700, 1799) == []                        # un secolo non è un periodo
     assert [m for _, q, m in P.riconosci('Meiji period', 1600, 1650)] == ['date incompatibili']
+
+
+def test_la_precisione_delle_date_e_relativa_all_epoca():
+    import comune
+    assert comune.data_precisa(1700, 1760) and not comune.data_precisa(1700, 1800)
+    assert comune.data_precisa(-3000, -2600)       # 400 anni nel 3000 a.C.: entro un decimo dell'età
+    assert not comune.data_precisa(-3000, -2000)
+    assert not comune.data_precisa(None, None)
+
+
+def test_il_met_separa_produzione_e_ritrovamento():
+    from armoni.fonti.met import geografia
+    d = {'Geography Type': 'From', 'Locale': 'Lisht North', 'City': '', 'Subregion': '', 'Region': 'Memphite Region',
+         'State': '', 'County': '', 'Country': 'Egypt'}
+    assert geografia(d) == ('', 'Lisht North, Memphite Region, Egypt')
+    d = dict(d, **{'Geography Type': 'Made in|Excavated in', 'Locale': '|Nishapur', 'Region': '|', 'Country': 'Iran|Iran'})
+    assert geografia(d) == ('Iran', 'Nishapur, Iran')
+
+
+def test_i_resti_umani_non_entrano_nelle_schede():
+    from armoni.filo import resti_umani
+    assert resti_umani({'_tipo_dichiarato': ['mummy'], '_lingua': 'en', '_materia': ('', None)})
+    assert resti_umani({'_tipo_dichiarato': ['object'], '_lingua': 'en', '_materia': ('human bone', None)})
+    assert not resti_umani({'_tipo_dichiarato': ['bowl'], '_lingua': 'en', '_materia': ('bone, wood', None)})
+
+
+def test_il_metodo_di_datazione_si_legge_nel_testo_della_data():
+    from armoni.fonti.inglese import metodo_datazione
+    assert metodo_datazione('660–880 (radiocarbon date, 95% probability)') == 'radiocarbon dating'
+    assert metodo_datazione('ca. 1750') == ''

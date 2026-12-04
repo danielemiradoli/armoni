@@ -21,11 +21,14 @@ from . import ATLANTE, RADICE
 from . import luoghi as L
 from . import periodi as PER
 from . import vocabolari as V
+import sys
+sys.path.insert(0, str(RADICE))
+import comune  # noqa: E402
 
 DB = RADICE / 'out/armoni.sqlite'
 USCITA = ATLANTE / 'web/domanda/indice.json'
 DOMANDE = Path(__file__).parent / 'domande'
-PRECISA = 60      # anni: una datazione più larga non entra nei confronti per quarto di secolo
+# una datazione è precisa se l'incertezza è piccola per la sua epoca: la regola è in comune.py (data_precisa)
 QUARTO = 25
 LINGUE = ('it', 'en', 'fr', 'de', 'es', 'ja', 'zh', 'ko', 'nl', 'pt')
 DICH = {'dichiarato', 'documentato'}
@@ -131,7 +134,7 @@ def genere(c):
 
 
 def preciso(d):
-    return d and d[1] - d[0] <= PRECISA
+    return bool(d) and comune.data_precisa(d[0], d[1])
 
 
 def bussola(ind):
@@ -190,7 +193,7 @@ def bussola(ind):
     sil = sorted(((vaghi[m] / tot[m], m) for m in tot if tot[m] >= 300), reverse=True)[:3]
     for quota, m in sil:
         partenze.append({'tipo': 'dove_tacciono', 'valori': {'che_cosa': m},
-                         'regola': f'{round(100 * quota)}% dei pezzi senza una data precisa (entro {PRECISA} anni)'})
+                         'regola': f'{round(100 * quota)}% dei pezzi senza una data precisa per la loro epoca'})
     # 4. dispersione: luoghi i cui pezzi sono conservati da molte istituzioni
     disp = defaultdict(set)
     for p in ind['pezzi']:
@@ -227,6 +230,40 @@ PEZZI_PER_FILE = int(os.environ.get('ARMONI_PEZZI_PER_FILE', 2000))  # pezzi per
 PER_PACCHETTO = int(os.environ.get('ARMONI_TEMI_PER_FILE', 48))  # temi per file: i temi sono ordinati per grandezza e distribuiti a rotazione, un tema grande per pacchetto
 
 
+def distingui(con, ids):
+    """Due temi con lo stesso nome a schermo si distinguono: uno stato di oggi diventa «Cina (stato di oggi)» accanto
+    al territorio «Cina», un periodo «Cina (periodo)»; due concetti prendono tra parentesi il loro nome inglese di Wikidata («lacca (lacquer)»,
+    «lacca (varnish)»); se anche quello coincide, il codice Wikidata. Il nome cambia solo a schermo: le etichette per
+    la ricerca restano tutte."""
+    voci_c = V.vocabolario('concetto')[0]
+    per_nome = defaultdict(list)
+    for c in ids:
+        per_nome[con[c]['e'][0]].append(c)
+    for nome, cs in per_nome.items():
+        if len(cs) < 2:
+            continue
+        nuovi = {}
+        for c in cs:
+            tipo, q = c.split(':', 1)
+            if tipo == 'luogo' and not q.startswith('territorio:') and L.precisione(q) == 'paese' and \
+                    any(x != c and x.split(':', 1)[0] == 'luogo' for x in cs):
+                nuovi[c] = f'{nome} (stato di oggi)'
+            elif tipo in ('materiale', 'tipo') and sum(x.split(':', 1)[1] == q for x in cs) > 1:
+                # lo stesso concetto come materiale e come tipo (il tessuto di cui è fatto, il tessuto che è)
+                nuovi[c] = f"{nome} ({ {'materiale': 'materiale', 'tecnica': 'tecnica', 'tipo': 'tipo di oggetto'}[genere(c)] })"
+            elif tipo in ('materiale', 'tipo'):
+                en = voci_c.get(q, {}).get('nomi', {}).get('en')
+                nuovi[c] = f'{nome} ({en})' if en and en.lower() != nome.lower() else f'{nome} ({q})'
+            elif tipo == 'periodo' and any(x.split(':', 1)[0] != 'periodo' for x in cs):
+                nuovi[c] = f'{nome} (periodo)'
+        conta = Counter(nuovi.get(c, nome) for c in cs)
+        for c in cs:  # chi resta uguale a un altro prende anche il codice Wikidata
+            if conta[nuovi.get(c, nome)] > 1:
+                nuovi[c] = f'{nuovi.get(c, nome)} ({c.split(":")[-1]})'
+        for c, n in nuovi.items():
+            con[c]['e'] = [n] + con[c]['e']
+
+
 def intervalli(xs):
     """[3, 4, 5, 9] → [[3, 3], [9, 1]]: inizio e lunghezza delle sequenze consecutive."""
     out = []
@@ -243,7 +280,7 @@ def sommario(k, righe, genere_di):
     pezzi. Colonne di una riga: fonte, inizio, fine, data scritta dalla fonte, luoghi, luogo scritto, periodi,
     materiali e tipi, custode, mercati."""
     F, D0, D1, DS, LU, LS, PE, MA, CU, ME = range(10)
-    preciso = lambda r: r[D0] is not None and r[D1] - r[D0] <= PRECISA
+    preciso = lambda r: r[D0] is not None and comune.data_precisa(r[D0], r[D1])
     quarto = lambda r: (r[D0] + r[D1]) // 2 // QUARTO * QUARTO
     conta = lambda col, rr: Counter(x for r in rr for x in r[col]).most_common()
     def luoghi(rr):  # [luogo, pezzi, di cui con il luogo scritto dalla fonte]; gli altri li ha ricavati ArMoni
@@ -295,6 +332,13 @@ def genitori(c, voci_c, gen):
             out.append(('materiale:' if 'materiale' in amb else 'tipo:') + p)
         return out
     if tipo == 'luogo' and not q.startswith('territorio:'):
+        # il luogo sta dentro i paesi e territori di oggi che ne contengono il punto (carta del 2010); uno stato sta
+        # anche sotto il suo territorio attuale («Francia» sotto «Francia (territorio attuale)»)
+        dentro = ['luogo:' + c for c in L.contenitori(q)]
+        if L.precisione(q) == 'paese':
+            dentro.append('luogo:territorio:' + q)
+        if dentro:
+            return dentro
         paese = V.vocabolario('luogo')[0].get(q, {}).get('paese')
         if paese and paese != q:
             t, _ = L.come_luogo(paese, None, None)
@@ -357,6 +401,7 @@ def scrivi():
     pezzi_di = {c: sorted(set(per_tema.get(c, [])).union(*(per_tema.get(d, []) for d in discendenti(c)))) for c in ids}
     ids = [c for c in ids if pezzi_di[c]]
     num = {c: i for i, c in enumerate(ids)}
+    distingui(con, ids)
     # 1. i pezzi, una volta sola, in file da PEZZI_PER_FILE, ordinati per fonte, luogo, materiale e data: così i pezzi
     #    di un tema stanno vicini e una pagina dell'elenco tocca pochi file
     P = ind['pezzi']
@@ -381,7 +426,8 @@ def scrivi():
             d = p[3] or [None, None, 0]
             riga[j] = (p[2], d[0], d[1], d[2], [num[x] for x in p[4] if x in num], p[5], [num[x] for x in p[6] if x in num],
                        [num[x] for x in p[7] + p[8] if x in num], p[9], len(p[11]))
-            blocco.append([p[1], url(p), *riga[j]] + ([p[13]] if p[13] else []))
+            # in coda, sempre: lo stato di allora (anche vuoto), il codice del pezzo e i suoi fili
+            blocco.append([p[1], url(p), *riga[j], p[13] or '', p[0], p[12]])
         json.dump(blocco, open(CARTELLA / f'pezzi/{k // PEZZI_PER_FILE}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     # 2. per ogni tema, i conteggi già fatti (sommario) e l'elenco dei suoi pezzi come intervalli di posizioni
     genere_di = [con[c]['k'] for c in ids]
@@ -412,7 +458,8 @@ def scrivi():
         partenze.append(x)
     json.dump({'concetti': catalogo, 'fonti': ind['fonti'], 'custodi': ind['custodi'], 'tipi': ind['tipi'],
                'partenze': partenze, 'vicini': vic, 'regole': ind['bussola']['regole'],
-               'parametri': {'precisa': PRECISA, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE},
+               'parametri': {'precisa': comune.DATA_PRECISA_MIN, 'precisa_quota': comune.DATA_PRECISA_QUOTA,
+                             'precisa_riferimento': comune.DATA_PRECISA_RIFERIMENTO, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE},
                'indirizzi': [prefissi[f] for f in range(len(ind['fonti']))], 'licenze': ind['licenze']},
               open(CARTELLA / 'catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     (CARTELLA / 'indice.json').unlink(missing_ok=True)

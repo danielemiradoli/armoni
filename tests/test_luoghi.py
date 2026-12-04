@@ -94,3 +94,11 @@ def test_lo_stato_di_allora():
     assert L.stato_allora('Q641', 1900, 1910)[0] is None
     # un nome di confine uguale a quello di uno stato nato dopo non vale («Illinois» su una carta del 1783)
     assert all(L.etichetta(L.stato_allora(q, 1760, 1780)[0] or 'Q1') != 'Illinois' for q in ('Q577511',))
+
+
+def test_luoghi_di_ritrovamento_parole_dentro_nomi_lunghi():
+    from armoni import luoghi as L
+    trovati = lambda t: {q for _, q, _ in L.luoghi_di_ritrovamento(t) if q}
+    assert trovati('Tomb 4, Sheikh Abd el-Qurna, Upper Egypt, Thebes, Egypt') == {'territorio:Q79'}  # non «Abd» → USA
+    assert 'Q156358' not in trovati('Valley of the Kings, Thebes, Egypt')                          # non Kings County
+    assert 'Q287779' in trovati('Lisht North, Memphite Region, Egypt')                             # El-Lisht sì

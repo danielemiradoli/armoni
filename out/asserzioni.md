@@ -2,7 +2,7 @@
 
 Rigenerato da `python3 -m armoni.asserzioni`. L'archivio completo è `out/armoni.sqlite` (si rigenera).
 
-Entità: 15626 · asserzioni: 109378 · asserzioni fuori dall'accordo (comune.py): 0
+Entità: 15626 · asserzioni: 109395 · asserzioni fuori dall'accordo (comune.py): 0
 
 | entità | quante |
 | --- | ---: |
@@ -16,6 +16,8 @@ Entità: 15626 · asserzioni: 109378 · asserzioni fuori dall'accordo (comune.py
 | fonte | 7 |
 | filo | 2 |
 
+Pezzi che non entrano nelle schede, solo contati: nessuno.
+
 | relazione | grado | asserzioni |
 | --- | --- | ---: |
 | classificato_come | dedotto | 8767 |
@@ -28,12 +30,13 @@ Entità: 15626 · asserzioni: 109378 · asserzioni fuori dall'accordo (comune.py
 | periodo.definizione | dichiarato | 1371 |
 | produzione.artefice | dichiarato | 2239 |
 | produzione.data | dedotto | 6492 |
-| produzione.data | dichiarato | 6025 |
-| produzione.luogo | dichiarato | 13813 |
-| produzione.luogo | dedotto | 527 |
+| produzione.data | dichiarato | 6016 |
+| produzione.luogo | dichiarato | 13787 |
+| produzione.luogo | dedotto | 545 |
 | produzione.periodo | dichiarato | 10768 |
-| produzione.stato_allora | dedotto | 3621 |
+| produzione.stato_allora | dedotto | 3615 |
 | produzione.tecnica | dichiarato | 336 |
+| ritrovamento.luogo | dichiarato | 40 |
 
 ## Che cosa i cataloghi dichiarano, e quanto la base collega
 
@@ -42,11 +45,11 @@ I periodi scritti dai cataloghi si collegano ai concetti di periodo (riconosciut
 | relazione | collegate a un'entità | solo testo | pezzi |
 | --- | ---: | ---: | ---: |
 | produzione.artefice | 0 | 2239 | 2239 |
-| produzione.periodo | 8978 | 1790 | 9450 |
+| produzione.periodo | 8979 | 1789 | 9450 |
 
 ## Periodi
 
-Periodi citati dai cataloghi e riconosciuti: 47 · pezzi con almeno un periodo collegato: 7956 · definizioni PeriodO collegate a un periodo: 1371
+Periodi citati dai cataloghi e riconosciuti: 47 · pezzi con almeno un periodo collegato: 7957 · definizioni PeriodO collegate a un periodo: 1371
 
 | periodo | pezzi | definizioni PeriodO |
 | --- | ---: | ---: |
@@ -67,7 +70,7 @@ Periodi citati dai cataloghi e riconosciuti: 47 · pezzi con almeno un periodo c
 | Impero coreano (Q28233) | 27 | 0 |
 | Heisei (Q234510) | 22 | 4 |
 | Epoca Kamakura (Q236205) | 15 | 5 |
-| Song (Q7462) | 12 | 3 |
+| Song (Q7462) | 13 | 3 |
 | Southern Song dynasty (Q1147043) | 8 | 2 |
 | Han dell'ovest (Q1072949) | 7 | 2 |
 | Epoca Heian (Q193292) | 5 | 5 |

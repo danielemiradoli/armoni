@@ -1,6 +1,8 @@
 """Metropolitan Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/MetObjects.csv"""
-from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese
+from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese, metodo_datazione
 from .. import GREZZI
+import re
+
 from ..testo import anno
 
 SEDE = 'Q160236'  # Metropolitan Museum of Art
@@ -15,18 +17,45 @@ def tabella():
     return _CACHE['df']
 
 
+# I campi geografici del Met sono liste parallele, separate da «|», e «Geography Type» dice che cosa sono
+# (https://metmuseum.github.io/, campo geographyType). Si dividono in due: dove il pezzo è stato fatto e dove è stato
+# trovato. «From» (quasi solo nell'arte egizia) e «Excavated in», «Found» sono il luogo di ritrovamento o di
+# provenienza, non di produzione.
+GEO = ('Locale', 'City', 'Subregion', 'Region', 'State', 'County', 'Country')
+TROVATO = re.compile(r'excavat|found|\bfrom\b', re.I)
+
+
+def geografia(d):
+    """(testo del luogo di produzione, testo del luogo di ritrovamento) dai campi geografici del Met."""
+    tipi = d['Geography Type'].split('|')
+    colonne = {c: d[c].split('|') for c in GEO}
+    fatto, trovato = [], []
+    for i, tipo in enumerate(tipi):
+        parti = [colonne[c][i].strip() for c in GEO if i < len(colonne[c]) and colonne[c][i].strip()]
+        if parti:
+            (trovato if TROVATO.search(tipo) else fatto).append(', '.join(parti))
+    if not tipi or tipi == ['']:  # nessun tipo: i campi valgono come prima, per la produzione
+        fatto = [', '.join(x for x in (d['City'], d['State'], d['Region'], d['Country']) if x)]
+    return ' | '.join(x for x in fatto if x), ' | '.join(trovato)
+
+
 def schede(ctx):
     df = ctx.prefiltra(tabella())
     cols = list(df.columns)
     for row in df.itertuples(index=False, name=None):
         d = dict(zip(cols, row))
         cult = cultura_inglese(d['Culture'])
+        fatto, trovato = geografia(d)
+        # 0–0 senza una data scritta vuol dire «data non indicata», non l'anno zero
+        senza_data = d['Object Begin Date'] in ('0', '') and d['Object End Date'] in ('0', '') and not d['Object Date'].strip()
         yield dict(campi=d, id='met:' + d['Object ID'], fonte='met', titolo=d['Title'] or d['Object Name'],
-                   cultura=cult, data_testo=d['Object Date'], inizio=anno(d['Object Begin Date']),
-                   fine=anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), tipo_in_materia=tipo_inglese(d['Medium']), classe=d['Classification'],
+                   cultura=cult, data_testo=d['Object Date'], inizio=None if senza_data else anno(d['Object Begin Date']),
+                   fine=None if senza_data else anno(d['Object End Date']), tecnica=d['Medium'], materia=materia_inglese(d['Medium']), tipo_in_materia=tipo_inglese(d['Medium']), classe=d['Classification'],
                    centro=' | '.join([d['City'], d['State'], d['Region'], cult, d['Title'], d['Period']]),
                    paese=' | '.join([d['Country'], cult.split(',')[0], d['Period'], d['Dynasty']]),
-                   luogo_testo=' | '.join(x for x in (d['City'], d['State'], d['Region'], cultura_inglese(d['Country']), cult) if x),
+                   luogo_testo=' | '.join(x for x in (cultura_inglese(fatto), cult) if x),
+                   ritrovamento_testo=cultura_inglese(trovato), ritrovamento_contesto=d['Excavation'],
+                   metodo_datazione=metodo_datazione(d['Object Date']),
                    url=d['Link Resource'], sede=SEDE,
                    licenza='CC0' if d['Is Public Domain'] == 'True' else 'metadati CC0; immagine non di pubblico dominio',
                    wikidata=d['Object Wikidata URL'].rsplit('/', 1)[-1] if d['Object Wikidata URL'] else '',

@@ -29,9 +29,12 @@ mostrare.
 import json
 import os
 import pathlib
+import sys
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT.parent))
+import comune  # noqa: E402
 # In pubblicazione «Cerca un tema» si costruisce con le collezioni intere in una cartella temporanea
 # (armoni/pubblica.py, variabile ARMONI_DOMANDA): gli Ambiti vanno ricalcolati su quegli stessi file, altrimenti
 # sul sito la ceramica degli Ambiti conta i soli fili mentre la porcellana dei Temi conta tutte le collezioni.
@@ -93,21 +96,22 @@ def livello(cat, per_q, per_aat, amb):
 
     # Le regole del tempo sono quelle della base, lette dai suoi parametri e non
     # riscritte qui: «precisa» e' l'ampiezza oltre la quale una datazione non entra
-    # nel grafico per quarto di secolo, e il quarto si prende dal mezzo fra le due
+    # nel grafico per quarto di secolo (dal 4/12/2026 cresce con l'eta' del pezzo:
+    # la regola e' comune.data_precisa), e il quarto si prende dal mezzo fra le due
     # date. Cosi' la radice di un livello e un concetto dentro l'albero dicono la
     # stessa cosa: la pagina legge il sommario della base quando si scende, e qui
     # i numeri si calcolano allo stesso modo. «vaghi» sono i pezzi che non si
     # collocano nel tempo: senza data, oppure con una datazione piu' larga di
     # «precisa» anni. Un test confronta questi conti con il sommario della base.
     par = cat['parametri']
-    precisa, quarto = par['precisa'], par['quarto']
+    quarto = par['quarto']
     # Colonna 5 della riga: la fonte il luogo lo ha scritto, oppure ArMoni lo ha
     # ricavato (quasi sempre dalla nazionalita' di chi ha fatto il pezzo). Si contano
     # separati, come fa il sommario della base: dichiarato e dedotto restano distinti.
     luoghi, scritti, quarti, con_data, con_luogo, vaghi = Counter(), Counter(), Counter(), 0, 0, 0
     for riga in pezzi.values():
         d0, d1 = riga[1], riga[2]
-        if d0 is not None and d1 - d0 <= precisa:
+        if d0 is not None and comune.data_precisa(d0, d1):
             quarti[(d0 + d1) // 2 // quarto * quarto] += 1
         else:
             vaghi += 1          # come la base: senza data, oppure con una datazione troppo larga

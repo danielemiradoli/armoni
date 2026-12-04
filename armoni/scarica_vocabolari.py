@@ -347,6 +347,7 @@ def allora():
         if x and x.get('entita'):
             for q in [x['entita'][0][0]] + x.get('anche', []):
                 oggi[q] = forma if q not in oggi else oggi[q].union(forma)
+    aree = {q: round(shapely.make_valid(forma).area, 3) for q, forma in oggi.items()}  # gradi quadrati: solo per confrontare
     territori = {}
     for q, forma in oggi.items():
         forma = shapely.make_valid(forma)
@@ -378,11 +379,14 @@ def allora():
                 etichette_stati[q] = r['l']
     out = {'fonte': {'wikidata': 'Wikidata (CC0): P17 con P580/P582',
                      'confini': f'historical-basemaps (GPL-3.0), {CONFINI_GIT}, commit {commit}'},
-           'regole': allora.__doc__, 'p17': p17, 'nomi': nomi, 'stati': etichette_stati, 'territori': territori,
+           'regole': allora.__doc__, 'p17': p17, 'nomi': nomi, 'stati': etichette_stati, 'territori': territori, 'aree': aree,
            'confini': {str(a): d for a, d in istantanee.items()}}
     json.dump(out, gzip.open(DATI / 'luoghi_allora.json.gz', 'wt', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"{len(p17)} luoghi con stati datati su Wikidata; {len(nomi)} nomi di confini, "
           f"{sum(1 for x in nomi if x.get('entita'))} collegati a Wikidata; {len(istantanee)} istantanee")
+
+
+SITO_ARCHEOLOGICO = 'Q839954'  # Wikidata «sito archeologico»
 
 
 def precisione():
@@ -395,6 +399,7 @@ def precisione():
     if sedi.exists():
         ids = sorted(set(ids) | set(json.load(open(sedi, encoding='utf-8'))['sedi']))
     radici = {r: liv for liv, rs in NATURA for r in rs}
+    radici[SITO_ARCHEOLOGICO] = 'sito'  # non è un livello di precisione: dice che il luogo è un sito archeologico
     vr = ' '.join('wd:' + r for r in radici)
     def blocco(parte):  # un blocco che va oltre il tempo del servizio si divide in due, finché passa
         try:
@@ -412,8 +417,11 @@ def precisione():
     for r in (r for righe in risposte for r in righe):
         trovate.setdefault(qid(r['i']), set()).add(radici[qid(r['r'])])
     ordine = [liv for liv, _ in NATURA]
-    out = {q: min(liv, key=ordine.index) for q, liv in sorted(trovate.items())}
-    json.dump({'fonte': 'Wikidata (CC0): P31/P279* verso le classi radice', 'radici': dict(NATURA), 'precisione': out},
+    siti = sorted(q for q, liv in trovate.items() if 'sito' in liv)
+    out = {q: min(liv - {'sito'}, key=ordine.index) for q, liv in sorted(trovate.items()) if liv - {'sito'}}
+    print(len(siti), 'siti archeologici')
+    json.dump({'fonte': 'Wikidata (CC0): P31/P279* verso le classi radice', 'radici': dict(NATURA), 'precisione': out,
+               'siti_archeologici': siti},
               open(DATI / 'luoghi_precisione.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f'{len(out)} luoghi su {len(ids)} con una precisione;', dict(__import__("collections").Counter(out.values())))
 

@@ -86,6 +86,23 @@ def includi(s, reg):
     return None
 
 
+RESTI_UMANI = {'Q105525662', 'Q25513701'}  # Getty AAT: human remains (300379896), human bone (300451454)
+
+
+def resti_umani(rec):
+    """Vero se il pezzo è un resto umano: il tipo dichiarato o un materiale dichiarato è «resti umani» o uno dei
+    concetti sotto di esso nella gerarchia (osso umano, femore, mummia). Un oggetto che contiene resti umani (un
+    reliquiario, un amuleto con capelli) non è escluso per questo: lo è solo se il catalogo lo chiama così."""
+    from .asserzioni import tipo_dichiarato, antenati
+    from . import vocabolari as V
+    dentro = lambda q: q in RESTI_UMANI or bool(RESTI_UMANI & antenati(q))
+    _, q, _ = tipo_dichiarato(rec.get('_tipo_dichiarato') or [], rec.get('_lingua'))
+    if q and dentro(q):
+        return True
+    materia = (rec.get('_materia') or ('', None))[0]
+    return any(q and dentro(q) for _, q, _ in V.trova(materia, 'concetto'))
+
+
 def origine(s, ini, fin, centri, paesi):
     """(luogo | None, metodo): il luogo d'origine di un pezzo, con le regole della base. Prima ciò che la fonte dichiara
     in forma strutturata (un QID), poi i campi in cui la scrive (armoni/luoghi.py); i vecchi gazzettieri del filo
@@ -97,6 +114,10 @@ def origine(s, ini, fin, centri, paesi):
     q, m = L.luogo_principale(s.get('luogo_testo', s['cultura']) or '', ini, fin)
     if q:
         return q, 'luogo scritto nel catalogo: ' + m
+    # senza un luogo di produzione, quello di ritrovamento: è un'altra cosa, e lo si dice (ricavato, non dichiarato)
+    q, m = L.luogo_principale(s.get('ritrovamento_testo') or '', ini, fin, ritrovamento=True)
+    if q:
+        return q, 'ricavato dal luogo di ritrovamento scritto nel catalogo (dove è stato trovato, non dove è stato fatto): ' + m
     g = trova(centri, s.get('centro', '')) or trova(paesi, s.get('paese', ''))
     if g:
         q, m = L.luogo_principale(g, ini, fin)
@@ -151,6 +172,8 @@ def costruisci(nome):
             # che è il punto sulla mappa scelto per la vista
             # la materia come la dichiara la fonte; i concetti, se il lettore ha una tabella di corrispondenza
             rec['_luogo_testo'] = s.get('luogo_testo', s['cultura']) or ''
+            rec['_ritrovamento'] = (s.get('ritrovamento_testo') or '', s.get('ritrovamento_contesto') or '')
+            rec['_metodo_datazione'] = s.get('metodo_datazione') or ''
             rec['_tipo_dichiarato'] = s.get('tipo_dichiarato') or ''
             rec['_nazionalita'] = s.get('nazionalita') or ''
             rec['_lingua'] = s.get('lingua')
@@ -164,6 +187,10 @@ def costruisci(nome):
                 rec['_custode'] = (None, None)
             # periodi dichiarati dal catalogo e riconosciuti nel vocabolario comune (armoni/periodi.py): solo i QID
             rec['periodi'] = list(dict.fromkeys(q for k in ('periodo', 'dinastia') for _, q, _ in PER.riconosci(s.get(k, ''), ini, fin) if q))
+            # i resti umani non entrano nelle schede: si contano soltanto (decisione di Daniele, 4 dicembre 2026)
+            if resti_umani(rec):
+                esclusi['resti umani (solo contati)'] += 1
+                continue
             opere.append(rec)
     from tipi import tipo  # atlante/src/tipi.py: lettura del tipo di oggetto dal nome
     for rec in opere:

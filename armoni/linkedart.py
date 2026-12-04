@@ -104,6 +104,17 @@ def oggetto(sid, righe, entita):
             else:
                 prod.setdefault('attributed_by', []).append(assegnazione(a, 'timespan', ts))
             continue
+        if rel.startswith('ritrovamento.'):  # il ritrovamento è un Encounter, distinto dalla produzione
+            inc = rec.setdefault('encountered_by', [{'type': 'Encounter'}])[0]
+            if val is not None and dich:
+                inc.setdefault('took_place_at', []).append(val)
+            elif val is not None:
+                inc.setdefault('attributed_by', []).append(assegnazione(a, 'took_place_at', val))
+            else:
+                inc.setdefault('referred_to_by', []).append(dichiarazione(a['valore'], r.get('dichiarazione'), rel))
+            continue
+        if val is None and r.get('estensione'):
+            val = a['valore']
         if val is None:  # testo dichiarato dalla fonte, non ancora collegato a un'entità
             d = dichiarazione(a['valore'], r.get('dichiarazione'), rel)
             if not dich:

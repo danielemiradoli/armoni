@@ -6,11 +6,11 @@ base pubblica per «Cerca un tema». I pezzi sono distinti: ognuno compare una v
 | ambito | larghezza | forme | conta | pezzi | con data | con luogo | luoghi | radici |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Ceramica | materia | A | pezzi | 8001 | 7047 (88%) | 7755 (97%) | 90 | 1 |
-| Lacca | materia | A | pezzi | 3207 | 3170 (99%) | 3195 (100%) | 91 | 3 |
-| Metallo | materia | A | pezzi | 1109 | 1095 (99%) | 1108 (100%) | 58 | 1 |
-| Legno | materia | A | pezzi | 2014 | 1912 (95%) | 1991 (99%) | 66 | 1 |
+| Lacca | materia | A | pezzi | 3207 | 3164 (99%) | 3195 (100%) | 91 | 3 |
+| Metallo | materia | A | pezzi | 1109 | 1093 (99%) | 1108 (100%) | 58 | 1 |
+| Legno | materia | A | pezzi | 2014 | 1909 (95%) | 1991 (99%) | 66 | 1 |
 | Tessili e fibre | materia | A | pezzi | 276 | 275 (100%) | 276 (100%) | 22 | 3 |
-| Vetro | materia | A | pezzi | 54 | 54 (100%) | 53 (98%) | 25 | 1 |
+| Vetro | materia | A | pezzi | 54 | 54 (100%) | 53 (98%) | 26 | 1 |
 | Pittura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Scultura | disciplina | A | pezzi | 0 | — | — | 0 | 0 |
 | Disegno e stampa | disciplina | A B | pezzi | 0 | — | — | 0 | 0 |

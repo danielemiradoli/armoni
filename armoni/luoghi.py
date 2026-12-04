@@ -147,9 +147,43 @@ def _precisioni():
 
 
 @lru_cache(None)
+def _siti():
+    f = V.DATI / 'luoghi_precisione.json'
+    return frozenset(json.load(open(f, encoding='utf-8')).get('siti_archeologici', ())) if f.exists() else frozenset()
+
+
+def sito_archeologico(luogo):
+    """Vero se Wikidata dice che il luogo è un sito archeologico (P31/P279* Q839954). Le viste lo mostrano come
+    un'area, mai come un punto esatto (decisione di Daniele, 4 dicembre 2026); la base tiene la precisione della fonte."""
+    return (luogo.split(':', 1)[1] if luogo.startswith('territorio:') else luogo) in _siti()
+
+
+@lru_cache(None)
 def _sedi():
     f = V.DATI / 'sedi.json'
     return json.load(open(f, encoding='utf-8'))['sedi'] if f.exists() else {}
+
+
+def luoghi_di_ritrovamento(testo):
+    """[(frammento, luogo | None, motivo)]: i luoghi nominati in un testo di ritrovamento. Questi testi sono indirizzi
+    di scavo, dal particolare al generale («Tomb 4, Sheikh Abd el-Qurna, Upper Egypt, Thebes, Egypt»), pieni di nomi
+    locali che il vocabolario non ha. Una parola che riconosce un luogo dentro un nome più lungo vale solo se quel luogo
+    sta nel paese nominato nel testo: «Lisht» in «Lisht North, Egypt» sì; «Abd» (sigla turca degli Stati Uniti) in
+    «Sheikh Abd el-Qurna, Egypt» e «Kings» (contea di New York) in «Valley of the Kings, Egypt» no."""
+    voci = V.vocabolario('luogo')[0]
+    segmenti = [V.norma(s) for s in re.split(r'[,|;]', testo or '') if s.strip()]
+    trovati = luoghi_di_produzione(testo)
+    paesi = {q for f, q, _ in trovati if q and f in segmenti and (precisione(q) == 'paese' or q.startswith('territorio:'))}
+    paesi |= {p.split(':', 1)[-1] for p in paesi}
+    out = []
+    for f, q, m in trovati:
+        if q and f not in segmenti:
+            dentro = (voci.get(q.split(':', 1)[-1], {}).get('paese') or '') in paesi
+            if not dentro or q.split(':', 1)[-1] in paesi:
+                out.append((f, None, f'parola dentro un nome più lungo, fuori dal paese nominato nel testo ({m})'))
+                continue
+        out.append((f, q, m))
+    return out
 
 
 def precisione(luogo):
@@ -159,10 +193,10 @@ def precisione(luogo):
     return _precisioni().get(q)
 
 
-def luogo_principale(testo, inizio=None, fine=None):
+def luogo_principale(testo, inizio=None, fine=None, ritrovamento=False):
     """(luogo | None, motivo): fra i luoghi nominati nel testo, il più preciso (una città prima del suo paese);
-    a parità, il primo nominato."""
-    trovati = [(q, m) for _, q, m in luoghi_di_produzione(testo, inizio, fine) if q]
+    a parità, il primo nominato. Con `ritrovamento`, il testo è un luogo di ritrovamento (luoghi_di_ritrovamento)."""
+    trovati = [(q, m) for _, q, m in (luoghi_di_ritrovamento(testo) if ritrovamento else luoghi_di_produzione(testo, inizio, fine)) if q]
     if not trovati:
         return None, None
     rango = lambda qm: ORDINE_PRECISIONE.index(precisione(qm[0])) if precisione(qm[0]) else len(ORDINE_PRECISIONE)
@@ -186,7 +220,7 @@ def scheda(luogo, metodo='', registro=None):
         nome = r.get('nome', q)
     prec = precisione(luogo) or r.get('precisione') or ('istituzione' if s else None)
     return {'id': luogo, 'qid': luogo, 'nome': nome, 'lat': lat, 'lon': lon, 'paese': v.get('paese'),
-            'precisione': prec, 'metodo': metodo or r.get('metodo', '')}
+            'precisione': prec, 'metodo': metodo or r.get('metodo', ''), 'sito_archeologico': sito_archeologico(luogo)}
 
 
 # ---- lo stato di allora (armoni/scarica_vocabolari.py, allora) ----
@@ -304,3 +338,20 @@ def stato_allora(luogo, inizio, fine):
     if not q or q == V.vocabolario('luogo')[0].get(luogo, {}).get('paese'):
         return vuoto
     return q, metodo, licenza, None
+
+
+def contenitori(luogo):
+    """I paesi e i territori di oggi che contengono il luogo, dal più grande: quelli della carta del 2010 il cui confine
+    contiene il punto, con un'area maggiore di quella del luogo stesso (un luogo non sta dentro un luogo più piccolo:
+    l'Olanda sta nei Paesi Bassi, non il contrario; la Corea del Sud sta nella Corea). Serve alla scala dei temi."""
+    d = _allora()
+    q = luogo.split(':', 1)[1] if luogo.startswith('territorio:') else luogo
+    ultimo = str(max(d.get('anni') or [0]))
+    v = d['confini'].get(ultimo, {}).get(q)
+    if not v:
+        return []
+    n = d['nomi'][v[0]]
+    cand = [e[0] for e in n.get('entita', [])[:1]] + n.get('anche', [])
+    aree = d.get('aree', {})
+    mia = aree.get(q, 0)
+    return sorted((c for c in cand if c != q and aree.get(c, 0) > mia), key=lambda c: -aree.get(c, 0))

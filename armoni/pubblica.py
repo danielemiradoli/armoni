@@ -44,6 +44,11 @@ def main(pubblica=False):
     try:
         esegui('python3', '-m', 'armoni.asserzioni', 'blu', 'lacca', 'collezioni', cattura=True)
         esegui('python3', '-m', 'armoni.indice', env={**os.environ, 'ARMONI_DOMANDA': str(tmp / 'domanda')})
+        # gli Ambiti e gli universi del globo si contano sugli stessi file, con le collezioni intere
+        amb = {**os.environ, 'ARMONI_DOMANDA': str(tmp / 'domanda'), 'ARMONI_AMBITI': str(tmp / 'ambiti.json'),
+               'ARMONI_UNIVERSI': str(tmp / 'universi.json')}
+        esegui('python3', 'atlante/src/ambiti.py', env=amb)
+        esegui('python3', 'atlante/src/universi.py', env=amb)
         esegui('git', 'fetch', '-q', 'origin', 'online')
         sito = tmp / 'sito'
         esegui('git', 'worktree', 'add', '-q', '--detach', str(sito), 'origin/online')
@@ -56,6 +61,8 @@ def main(pubblica=False):
             shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
             q = tmp / 'domanda' / g
             shutil.copytree(q, p) if q.is_dir() else shutil.copy(q, p)
+        shutil.copy(tmp / 'ambiti.json', sito / 'ambiti.json')
+        shutil.copy(tmp / 'universi.json', sito / 'lib' / 'universi.json')
         esegui('git', 'add', '-A', '.', cwd=sito)
         print(esegui('git', 'diff', '--cached', '--shortstat', cwd=sito, cattura=True))
         principale = esegui('git', 'rev-parse', '--short', 'HEAD', cattura=True).strip()
