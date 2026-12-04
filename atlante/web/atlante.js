@@ -10,6 +10,8 @@ const PRECISIONI = {citta: 'città', paese: 'solo paese', regione: 'regione', zo
 // una parola vuota in mezzo alla scheda.
 const PREC = new Proxy(PRECISIONI, {get: (o, k) => o[k] || 'precisione non dichiarata'});
 // «del 1600» ma «dell'800» e «dell'1»: l'articolo segue il suono del numero (ottocento, uno, undici)
+// sul globo il nome basta: «(territorio attuale)» lo spiegano gli elenchi e la scheda
+const nomeC = n => n.replace(/ \(territorio attuale\)$/, '');
 const delAnno = y => { const t = fmtY(y), n = Math.abs(y); return (/^8/.test(String(n)) || n === 1 || n === 11 ? "dell'" : 'del ') + t; };
 /* Il nome di un luogo negli elenchi: la precisione è un segno, lo stesso del globo (pieno la città, anello il paese
    o la regione), invece di «· solo paese» ripetuto in ogni riga; «(territorio attuale)» diventa una nota leggera. */
@@ -66,28 +68,31 @@ const G = {on: {}, mem: {}};
 let CX = [], cagg = [], CXR = null; const APERTO = 30, TIPI_CX = ['movimento', 'scuola', 'stile', 'periodizzazione'];
 let QU = null, qmet = 'doc', LET = null, lagg = [], PO = null, VAM = null, vagg = [], NOD = [], O = [], LU = {}, PER = [], ANNI = [], TERRE = null, CONF = {}, act = [], agg = [];
 
+// hi: i luoghi che la tappa mette in evidenza, con il codice del luogo nei dati (lo stesso di luoghi.json).
+// Prima erano nomi inglesi («China»): quando i luoghi sono passati ai codici Wikidata nessuno corrispondeva più,
+// e ogni tappa spegneva tutto il globo. Un test controlla che ogni codice esista nel filo blu.
 const TAPPE = [
- {t: 'Blu su bianco, prima della porcellana', y: 850, w: 60, rot: [-44, -30], L: {}, hi: ['Iraq'],
+ {t: 'Blu su bianco, prima della porcellana', y: 850, w: 60, rot: [-44, -30], L: {}, hi: ['territorio:Q796'],
   p: 'Nel IX secolo, fra le merci cinesi che raggiungono il mondo islamico ci sono anche terracotte e gres dipinti sotto coperta in blu di manganese e cobalto (Zhao 2015, §16). Nell\'Iraq abbaside si dipinge in blu su bianco, e il catalogo del Met intitola uno di questi pezzi «Bowl Emulating Chinese Stoneware»: l\'imitazione la dichiara il museo stesso.',
   nv: 'Che l\'invetriatura bianca opaca irachena nasca per imitare la ceramica bianca cinese è una lettura corrente, non verificata qui su una fonte.'},
- {t: 'Il cobalto viaggia verso est', y: 1340, w: 30, rot: [-90, -32], L: {letteratura: 1}, hi: ['China', 'Jingdezhen', 'Iran', 'Kashan'],
+ {t: 'Il cobalto viaggia verso est', y: 1340, w: 30, rot: [-90, -32], L: {letteratura: 1}, hi: ['Q148', 'Q29520', 'Q34405', 'territorio:Q794', 'Q240475'],
   p: 'Sotto la dinastia Yuan, a Jingdezhen, la porcellana dipinta sotto coperta prende la forma che chiamiamo blu e bianco. Per Ömür Tufan, responsabile delle porcellane di Topkapı, furono maestri ceramisti iraniani a insegnare ai cinesi la tecnica con il cobalto, e mercanti iraniani a portare in Cina il minerale (Tufan 2024, p. 124): è la sua tesi, scritta da Istanbul, e va letta come tale. Ad Ardabil restano 37 pezzi di questo secolo, soprattutto grandi piatti, e a Topkapı 40 (Medley 1986, par. 3; Tufan 2024, p. 125).',
   nv: 'L\'uso di cobalto importato dall\'Iran è sostenuto da gran parte della storiografia; qui è riportato solo nella versione di Tufan.'},
- {t: 'Il Quattrocento, ovunque', y: 1450, w: 25, rot: [-60, -12], L: {letteratura: 1}, hi: ['Vietnam', 'China', 'Egypt', 'Syria'],
+ {t: 'Il Quattrocento, ovunque', y: 1450, w: 25, rot: [-60, -12], L: {letteratura: 1}, hi: ['territorio:Q881', 'Q148', 'Q29520', 'territorio:Q79', 'Q207118'],
   p: 'Nei dati, intorno al 1450, il Vietnam pesa quasi quanto la Cina, e il blu e bianco si imita anche in Egitto. Dal 1370 il blu e bianco vietnamita arriva anche in Africa orientale (Zhao 2015, §24). Ad Ardabil il blu e bianco del primo Quattrocento è il gruppo più grande, oltre 200 pezzi; dopo il 1436, con la fine delle spedizioni marittime cinesi, il commercio cala bruscamente: del tardo Quattrocento restano 25-30 pezzi (Medley 1986, par. 4 e 7).',
   nv: 'Il legame fra l\'ascesa delle esportazioni vietnamite e le restrizioni marittime dei Ming è un\'ipotesi diffusa, non verificata qui. Corea e Siria, che pure dipingono o imitano il blu e bianco in questo periodo secondo la storiografia, nei dati di questa finestra non compaiono.'},
  {t: 'Collezioni di corte: Tabriz, Ardabil, Istanbul', y: 1570, w: 50, rot: [-40, -36], L: {letteratura: 1}, hi: [],
   p: 'Nel 1516 il blu e bianco del Trecento della collezione reale di Tabriz finisce a Istanbul come bottino (Medley 1986, par. 3). Nel 1611 Shah Abbas I installa nel santuario di Ardabil un dono di 1.162 porcellane cinesi, circa 400 blu e bianche (par. 1-3). Topkapı ne conserva oggi circa 12.000, di cui 5.373 blu e bianche in inventario (Tufan 2024, p. 124). Le grandi raccolte di blu e bianco antico non nascono in Europa.'},
- {t: 'Iznik, il ricambio della corte', y: 1560, w: 30, rot: [-30, -38], L: {letteratura: 1}, hi: ['İznik', 'Kütahya'],
+ {t: 'Iznik, il ricambio della corte', y: 1560, w: 30, rot: [-30, -38], L: {letteratura: 1}, hi: ['Q217125', 'Q126874'],
   p: 'Nel 1582, per la festa di circoncisione del principe Mehmed, le 397 porcellane cinesi prese dal tesoro non bastarono, e si comprarono al bazar 541 piatti di Iznik (Tufan 2024, p. 145, dal cronista Selânikî). Iznik non è soltanto imitazione: è ciò con cui la corte sostituisce la Cina quando la Cina non basta. Per molti pezzi di Iznik, però, il catalogo non nomina il colore: nei dati sono ipotetici.',
   nv: 'Che le botteghe di Iznik partano da modelli cinesi trasformandoli è una lettura corrente, non verificata qui.'},
- {t: 'Dalla porcellana kraak a Delft', y: 1640, w: 25, rot: [-50, -38], L: {mercati: 1, vam: 1}, hi: ['China', 'Netherlands', 'Delft'],
+ {t: 'Dalla porcellana kraak a Delft', y: 1640, w: 25, rot: [-50, -38], L: {mercati: 1, vam: 1}, hi: ['Q148', 'Q29520', 'Q55', 'Q102911', 'Q690'],
   p: 'Intorno al 1640 il catalogo del Met dichiara due destinazioni: porcellana cinese per il mercato giapponese e porcellana giapponese per quello europeo (le linee rosse tratteggiate). Il mercato europeo, nei cataloghi, si legge più nei luoghi di conservazione che nelle destinazioni dichiarate. I rombi del V&A mostrano dove si concentra la sua raccolta di questi decenni.',
   nv: 'Il ruolo della Compagnia olandese delle Indie orientali nel portare la porcellana kraak in Europa e la nascita di Delft come sua imitazione sono letture correnti, non verificate qui su una fonte.'},
- {t: 'Arita dopo la caduta dei Ming', y: 1675, w: 20, rot: [-120, -30], L: {mercati: 1, vam: 1}, hi: ['Japan', 'Arita'],
+ {t: 'Arita dopo la caduta dei Ming', y: 1675, w: 20, rot: [-120, -30], L: {mercati: 1, vam: 1}, hi: ['Q17', 'territorio:Q17', 'Q668427'],
   p: 'Nei dati il Giappone cresce proprio in questi decenni: i pezzi giapponesi che iniziano fra il 1650 e il 1699 sono 127, contro gli 87 del cinquantennio precedente, e nei conteggi del V&A passano da circa 44 a circa 98.',
   nv: 'Che le fornaci di Arita entrino nell\'esportazione per supplire alla crisi della produzione cinese fra Ming e Qing, attraverso Nagasaki, è una lettura corrente, non verificata qui.'},
- {t: 'Il galeone di Manila', y: 1640, w: 70, rot: [120, -22], L: {letteratura: 1}, hi: ['Puebla City', 'Mexico'],
+ {t: 'Il galeone di Manila', y: 1640, w: 70, rot: [120, -22], L: {letteratura: 1}, hi: ['Q125293', 'Q1489'],
   p: 'Sulla costa della Baja California un galeone di Manila diretto verso est lascia un carico di porcellana kraak, datato 1575-1577; a Drakes Bay restano le porcellane di Francis Drake (1579) e del naufragio del San Agustín (1595) (Von der Porten 2015). I Miwok della baia ne trasformarono i frammenti in gioielli (Zhao 2015, §30). A Puebla, nei dati, tutti i pezzi sono ipotetici: nessun record nomina il blu.',
   nv: 'Che la maiolica blu di Puebla risponda alla porcellana arrivata con il galeone e alla Talavera spagnola è una lettura corrente, non verificata qui.'},
  {t: 'Chi divide il tempo', y: 1500, w: 25, rot: [-60, -30], L: {}, hi: [], po: true,
@@ -306,8 +311,8 @@ function draw() {
     if (S.place === g.id) { ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.strokeStyle = fe; ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.stroke(); }
     ctx.globalAlpha = 1;
     if (r > (W < 520 ? 15 : 8) || (hi && hi.has(g.id))) { const citta = g.l.precisione === 'citta' && !g.l.sito_archeologico;
-      ctx.font = `${citta ? 600 : 400} 12.5px "Instrument Sans",sans-serif`; const w = ctx.measureText(g.l.nome).width, bx = posto(x, y, r, w, S.place === g.id || (hi && hi.has(g.id)));
-      if (bx) { OCC.push(bx); ctx.fillStyle = citta ? co : mute; ctx.fillText(g.l.nome, bx[0], y + 4); } }
+      ctx.font = `${citta ? 600 : 400} 12.5px "Instrument Sans",sans-serif`; const nc = nomeC(g.l.nome), w = ctx.measureText(nc).width, bx = posto(x, y, r, w, S.place === g.id || (hi && hi.has(g.id)));
+      if (bx) { OCC.push(bx); ctx.fillStyle = citta ? co : mute; ctx.fillText(nc, bx[0], y + 4); } }
   }
   if (S.L.vam) for (const g of vagg) {
     const c = [g.l.lon, g.l.lat]; if (!visibile(c)) continue; const [x, y] = P('v', g.id, c), r = 3 + Math.sqrt(g.n) * 1.3;
@@ -597,7 +602,12 @@ $('#vaia').onchange = e => { const r = e.target.value; e.target.value = ''; if (
   if (r === 'mondo') { S.k = 1; } else { const [lon, lat, k] = CENTRI_REG[r]; S.rot = [-lon, -lat]; S.k = k; }
   draw(); };
 /* pannelli richiudibili, ricordati da una visita all'altra */
-const PANN = (() => { try { return JSON.parse(localStorage.getItem('armoni-pannelli') || '{}'); } catch (e) { return {}; } })();
+/* Sul telefono, alla prima visita, la versione di consultazione: globo, tempo e risultati; strumenti e livelli si
+   aprono dal basso con «Livelli e filtri»; «nominato da chi» e «come leggere» restano nei Riquadri. Prima la pagina
+   era lunga circa 8.000 px e i livelli stavano oltre i 2.200. */
+const TELEFONO = matchMedia('(max-width: 700px)');
+const PANN = (() => { try { const v = localStorage.getItem('armoni-pannelli'); if (v) return JSON.parse(v); } catch (e) { return {}; }
+  return TELEFONO.matches ? {lay: true, nom: true, leg: true} : {}; })();
 function pannelli() {
   for (const [k, id, nome] of [['lay', '#chiudi-lay', 'sinistra'], ['ctx', '#chiudi-ctx', 'destra']]) {
     document.body.classList.toggle('senza-' + k, !!PANN[k]); const b = $(id);
@@ -605,6 +615,7 @@ function pannelli() {
     b.textContent = (k === 'lay') === !PANN[k] ? '‹' : '›'; }
 
   for (const [k] of RIQUADRI) if (k !== 'lay' && k !== 'ctx' && k !== 'per') document.body.classList.toggle('senza-' + k, !!PANN[k]);
+  const lb = $('#livbtn'); if (lb) { lb.textContent = PANN.lay ? 'Livelli e filtri' : 'Chiudi i livelli'; lb.setAttribute('aria-expanded', String(!PANN.lay)); }
   document.querySelectorAll('[data-riq]').forEach(i => { i.checked = i.dataset.riq === 'per' ? !!S.L.periodi : !PANN[i.dataset.riq]; });
   try { localStorage.setItem('armoni-pannelli', JSON.stringify(PANN)); } catch (e) { }
   requestAnimationFrame(() => draw());
@@ -623,6 +634,8 @@ $('#riq-globo').onclick = () => { for (const [k] of RIQUADRI) if (k !== 'per') P
 document.addEventListener('click', e => { const n = e.target.closest('[data-nascondi]'); if (!n) return; const k = n.dataset.nascondi;
   if (k === 'per') { S.L.periodi = 0; syncChecks(); update(); } else PANN[k] = true; pannelli(); });
 for (const [id, k] of [['#chiudi-lay', 'lay'], ['#chiudi-ctx', 'ctx']]) $(id).onclick = () => { PANN[k] = !PANN[k]; pannelli(); };
+{ const b = document.createElement('button'); b.id = 'livbtn'; b.setAttribute('aria-controls', 'lay'); document.body.appendChild(b);
+  b.onclick = () => { PANN.lay = !PANN.lay; pannelli(); if (!PANN.lay) $('#lay').scrollTop = 0; }; }
 $('#tlinfobtn').onclick = () => { const i = $('#tlinfo'), o = i.hidden; i.hidden = !o; $('#tlinfobtn').setAttribute('aria-expanded', o); };
 let timer = null;
 $('#play').onclick = () => { const b = $('#play'); if (timer) { clearInterval(timer); timer = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Scorri'; return; }
@@ -903,7 +916,8 @@ function renderConteggi() {
     const cnt = i.closest('label,.shead')?.querySelector('.cnt'); if (cnt) cnt.textContent = v == null ? '' : v ? v.toLocaleString('it') : '–'; });
 }
 /* Legenda: solo i segni accesi che in questa finestra hanno qualcosa da mostrare. */
-let LEG_APERTA = (() => { try { return localStorage.getItem('armoni-legenda') !== 'chiusa'; } catch (e) { return true; } })();  // aperta, finché non la chiudi
+// aperta finché non la chiudi; sul telefono chiusa, perché coprirebbe metà del globo
+let LEG_APERTA = (() => { try { const v = localStorage.getItem('armoni-legenda'); return v ? v === 'aperta' : !matchMedia('(max-width: 700px)').matches; } catch (e) { return true; } })();
 function renderLegenda() {
   const sv = (d, w = 22) => `<svg width="${w}" height="16" viewBox="0 0 ${w} 16" aria-hidden="true">${d}</svg>`, v = [];
   if (S.L.opere && S.L.origini && agg.length) {
@@ -1101,10 +1115,10 @@ function applyTappa() {
     return `<b>${esc(r)}</b> ${ps.length} (${Object.entries(lg).map(([l, n]) => (LINGUE[l] || l) + ' ' + n).join(', ')})`; }).filter(Boolean).join(' · ') + '.'; };
   const dati = t.po ? poDati() : t.hi.length ? `Fra ${fmtY(t.y - t.w)} e ${fmtY(t.y + t.w)} i dati contengono <b>${act.length}</b> pezzi; <b>${inHi.length}</b> vengono dai luoghi evidenziati${ipo ? `, di cui ${ipo} ipotetici` : ''}.`
     : `<b>${O.length}</b> pezzi con data, ${NOD.length} senza. Il ${Math.round(100 * O.filter(x => x.o && x.o.precisione !== 'citta').length / O.length)}% è localizzato solo per paese; il ${Math.round(100 * O.filter(x => x.fonte === 'met' || x.fonte === 'cma').length / O.length)}% è conservato negli Stati Uniti.`;
-  $('#nar').innerHTML = `<div class="step">Tappa ${S.tappa + 1} di ${TAPPE.length} · ${fmtY(t.y)}</div><h2>${esc(t.t)}</h2><p>${esc(t.p)}</p>${t.nv ? `<p class="nv"><b>Da verificare.</b> ${esc(t.nv)}</p>` : ''}<div class="dati">${dati}</div>
+  $('#nar').innerHTML = `<div class="step">Tappa ${S.tappa + 1} di ${TAPPE.length} · ${fmtY(t.y)}</div><h2>${esc(t.t)}</h2><p>${esc(t.p)}</p>${t.nv ? `<p class="nv"><b>Lettura corrente, senza fonte verificata qui.</b> ${esc(t.nv)}</p>` : ''}<div class="dati">${dati}</div>
   <div class="acts"><button data-go="${Math.max(0, S.tappa - 1)}" ${S.tappa ? '' : 'disabled'}>← Precedente</button><button data-go="${Math.min(TAPPE.length - 1, S.tappa + 1)}" ${S.tappa < TAPPE.length - 1 ? '' : 'disabled'}>Successiva →</button></div>
   <div class="dots">${TAPPE.map((_, i) => `<button data-go="${i}" aria-pressed="${i === S.tappa}" aria-label="Tappa ${i + 1}">${i + 1}</button>`).join('')}</div>
-  <p class="nota">Testi scritti da Claude. Le frasi con un riferimento tra parentesi rimandano a pagina o paragrafo della fonte, letta per intero; quanto sta in «Da verificare» non ha ancora una fonte. I numeri sono calcolati sui dati. Fonti: Zhao 2015, <i>Afriques</i> 06; Medley 1986, <i>Encyclopaedia Iranica</i>; Tufan 2024, <i>Millî Saraylar</i> 26; Von der Porten 2015, SHA; PeriodO; Japan Search.</p>`;
+  <p class="nota">Testi scritti da Claude. Le frasi con un riferimento tra parentesi rimandano a pagina o paragrafo della fonte, letta per intero; quanto è segnato come «lettura corrente» è diffuso negli studi ma qui non ha ancora una fonte letta. I numeri sono calcolati sui dati. Fonti: Zhao 2015, <i>Afriques</i> 06; Medley 1986, <i>Encyclopaedia Iranica</i>; Tufan 2024, <i>Millî Saraylar</i> 26; Von der Porten 2015, SHA; PeriodO; Japan Search.</p>`;
 }
 function renderQual() {
   if (!QU) { $('#qual').innerHTML = PRIMO ? '<p>Riepilogo non disponibile.</p>' : '<p>Il riepilogo di affidabilità per regione e secolo per ora esiste solo per il filo blu e bianco. Le metriche di questo filo sono in <code>out/filo_' + FILO + '.md</code> nel repository.</p>'; return; }
@@ -1112,18 +1126,23 @@ function renderQual() {
     n: ['pezzi', c => c.n, 'quanti pezzi con luogo e data'], vam: ['V&A (conteggi)', c => c.vam, 'pezzi del V&A, solo conteggi']};
   const [nome, f, spiega] = M[qmet], cel = new Map(QU.celle.filter(c => c.n || c.vam >= .5).map(c => [c.r + c.s, c]));
   const mx = qmet === 'n' || qmet === 'vam' ? Math.max(...QU.celle.map(f), 1) : 1;
-  const col = v => `color-mix(in srgb, var(--co) ${Math.round(100 * Math.sqrt(v / mx))}%, transparent)`;
-  $('#qual').innerHTML = `<h2>Dove l'atlante regge, e dove no</h2>
+  /* L'intensità dice la misura e anche quanti pezzi la sostengono: con le percentuali, una cella di 3 pezzi al 100%
+     non può avere lo stesso blu pieno di una di 380 al 96%. Sotto i 30 pezzi la tinta schiarisce in proporzione. */
+  const peso = c => qmet === 'n' || qmet === 'vam' ? 1 : Math.min(1, Math.sqrt((c.n || 0) / 30));
+  const forza = (v, c) => Math.sqrt(v / mx) * peso(c);
+  const col = (v, c) => `color-mix(in srgb, var(--co) ${Math.round(100 * forza(v, c))}%, transparent)`;
+  $('#qual').innerHTML = `<h2>Dove il filo della porcellana blu e bianca regge, e dove no</h2>
   <p>Per regione d'origine e secolo (punto medio della datazione). Lo schema che emerge: in Asia il colore è quasi sempre dichiarato ma il luogo raramente è una città; in Europa e Anatolia il contrario. Asia meridionale e Africa sono vuote nei cataloghi museali: l'Africa compare solo grazie alle ${QU.letteratura} asserzioni bibliografiche.</p>
   <p>Un pezzo entra in un secolo solo se la sua datazione lo colloca. Quanta incertezza basta dipende dall'epoca: ${QU.regola_date.minimo} anni per un pezzo recente, un decimo della distanza dal ${QU.regola_date.riferimento} per uno antico — ${QU.regola_date.minimo} anni sul 1750 sono una datazione stretta, sul 3000 a.C. sarebbero una precisione che nessuno ha. Gli altri stanno nell'ultima colonna: non sono pezzi senza data, sono pezzi che la fonte data con il nome di un periodo — «dinastia Joseon», 1392-1897 — e un periodo non si schiaccia su un secolo.</p>
   <div class="qsel" role="group" aria-label="Misura">${Object.entries(M).map(([k, m]) => `<button data-qm="${k}" aria-pressed="${k === qmet}">${m[0]}</button>`).join('')}</div>
-  <p class="sub" style="margin-top:6px">Colore della cella: ${esc(spiega)}. Testo piccolo: pezzi della cella.</p>
+  <p class="sub" style="margin-top:6px">Colore della cella: ${esc(spiega)}. Testo piccolo: pezzi della cella.${qmet === 'n' || qmet === 'vam' ? '' : ' Una cella con meno di 30 pezzi è più chiara, perché una percentuale su pochi pezzi dice poco: 100% su 3 pezzi non vale 96% su 380.'}</p>
   <div class="scroll"><table class="qt"><thead><tr><th>regione</th>${QU.secoli.map(s => `<th>${s}</th>`).join('')}<th class="larga">datazione larga</th></tr></thead><tbody>
   ${QU.regioni.map(r => `<tr><td>${esc(r)}</td>${QU.secoli.map(s => { const c = cel.get(r + s); if (!c || !(c.n || c.vam)) return '<td>—</td>';
-    const v = c.n ? f(c) : (qmet === 'vam' ? c.vam : null); if (v == null) return `<td><small>V&A ~${Math.round(c.vam)}</small></td>`;
+    // i conteggi del V&A sono un'altra misura: si leggono solo nella loro vista, non mescolati alle celle dei pezzi
+    const v = qmet === 'vam' ? c.vam : c.n ? f(c) : null; if (v == null || (qmet === 'vam' && !c.vam)) return '<td>—</td>';
     const txt = qmet === 'n' ? c.n : qmet === 'vam' ? '~' + Math.round(c.vam) : Math.round(100 * v) + '%';
-    const sc = Math.sqrt(v / mx) > .55;  // su fondo scuro il testo passa al colore del fondo pagina
-    return `<td style="background:${col(v)}${sc ? ';color:var(--bg)' : ''}">${txt}<small${sc ? ' style="color:var(--bg);opacity:.85"' : ''}>${c.n} pezzi</small></td>`; }).join('')}<td class="larga">${(QU.larghe || {})[r] || '—'}</td></tr>`).join('')}
+    const sc = forza(v, c) > .55;  // su fondo scuro il testo passa al colore del fondo pagina
+    return `<td style="background:${col(v, c)}${sc ? ';color:var(--bg)' : ''}">${txt}<small${sc ? ' style="color:var(--bg);opacity:.85"' : ''}>${qmet === 'vam' ? 'conteggio V&A' : c.n + ' pezzi'}</small></td>`; }).join('')}<td class="larga">${(QU.larghe || {})[r] || '—'}</td></tr>`).join('')}
   </tbody></table></div>
   ${(QU.periodi_larghe || []).length ? `<h3 style="margin-top:22px">Le datazioni larghe, per periodo dichiarato</h3>
   <p class="sub">I pezzi che un secolo non colloca quasi sempre portano il nome di un periodo. Qui sono per periodo, con gli anni che il periodo copre. ${Object.values(QU.senza_periodo || {}).reduce((a, b) => a + b, 0)} pezzi non hanno nemmeno quello: la fonte dà solo un intervallo lungo.</p>

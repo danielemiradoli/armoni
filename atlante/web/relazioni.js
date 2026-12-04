@@ -54,6 +54,10 @@ let visN = [], visE = [], visSet = new Set();
 let sel = null, hover = null, trovati = new Set();
 let tr = d3.zoomIdentity, W = 0, H = 0, dpr = 1;
 const F = {rel: new Set(RELK), tipo: new Set(TIPIK), reg: '', da: null, a: null};
+/* Si parte da un fenomeno e dai suoi vicini: il grafo intero, 436 fenomeni insieme, è un gomitolo in cui si leggono
+   cinque nomi. Senza un fenomeno scelto si vedono i più collegati, come punti di partenza; il grafo intero resta
+   a un clic («Tutto il grafo»). passi: quanti legami si seguono a partire dal fenomeno. */
+const VIC = {on: true, passi: 1}, PARTENZE = 14;
 const canvas = $('#c'), ctx = canvas.getContext('2d');
 let sim;
 const R = n => n.r / Math.sqrt(Math.max(1, tr.k));  // raggio nel mondo: ingrandendo, i nodi crescono meno dello zoom
@@ -90,6 +94,7 @@ function prepara(dati) {
   $('#conta').innerHTML = `Le relazioni sono soltanto quelle dichiarate da Wikidata, e nessuna è dedotta da ArMoni: <b>${E.length} relazioni fra ${N.length} fenomeni</b> <span class="sub">(${nColl} collocati nell'atlante, ${N.length - nColl} citati da Wikidata ma non collocati, in grigio).</span> <span class="sub" id="visibili"></span>`;
   costruisciFiltri(dati);
   leggiURL();
+  document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.vista === 'vicini') === VIC.on))); $('#f-passi').disabled = !VIC.on;
   avvia();
 }
 
@@ -127,19 +132,31 @@ function passa(n) {
   if (F.a != null && n.da > F.a) return false;
   return true;
 }
+function vicinato(n, passi) {
+  const visti = new Set([n]); let bordo = [n];
+  for (let k = 0; k < passi; k++) { const nuovo = [];
+    for (const m of bordo) for (const l of adj.get(m) || []) { if (!F.rel.has(l.rel)) continue; const o = l.source === m ? l.target : l.source;
+      if (!visti.has(o) && (!o.coll || passa(o))) { visti.add(o); nuovo.push(o); } }
+    bordo = nuovo; }
+  return visti;
+}
 function filtra() {
-  const ok = new Set(N.filter(n => n.coll && passa(n)));
+  let ok = new Set(N.filter(n => n.coll && passa(n)));
   if (sel && sel.coll) ok.add(sel);  // la selezione resta visibile
-  visE = E.filter(l => F.rel.has(l.rel) && (ok.has(l.source) || !l.source.coll) && (ok.has(l.target) || !l.target.coll)
+  if (VIC.on && sel) { const v = vicinato(sel, VIC.passi); ok = new Set([...ok].filter(n => v.has(n))); for (const n of v) if (!n.coll) ok.add(n); }
+  if (VIC.on && !sel) ok = new Set([...ok].sort((a, b) => b.grado - a.grado).slice(0, PARTENZE));
+  visE = E.filter(l => F.rel.has(l.rel) && (ok.has(l.source) || (!l.source.coll && !VIC.on)) && (ok.has(l.target) || (!l.target.coll && !VIC.on))
     && (l.source.coll || l.target.coll || false));
+  if (VIC.on) visE = visE.filter(l => ok.has(l.source) && ok.has(l.target));
   // un legame fra due capi non collocati non esiste nei dati, ma per sicurezza lo escludo sopra
   visSet = new Set(); for (const l of visE) { visSet.add(l.source); visSet.add(l.target); }
   if (sel) visSet.add(sel);
+  if (VIC.on) for (const n of ok) visSet.add(n);  // i punti di partenza si vedono anche se fra loro non c'è un legame
   visN = N.filter(n => visSet.has(n));
   const nc = visN.filter(n => n.coll).length;
   const tutti = visE.length === E.length && visN.length === N.length;
   const v = $('#visibili'); if (v) v.textContent = tutti ? '' : `Con i filtri: ${visE.length} relazioni fra ${visN.length} fenomeni (${nc} collocati).`;
-  $('#vuoto').style.display = visE.length ? 'none' : 'flex';
+  $('#vuoto').style.display = visE.length || (VIC.on && visN.length) ? 'none' : 'flex';
 }
 
 // ---------- Simulazione ----------
@@ -221,9 +238,12 @@ let daAdattare = false;  // dopo un cambio di filtri, si reinquadra quando il gr
 function aggiorna() {
   filtra();
   trovati = new Set([...trovati].filter(n => visSet.has(n)));
+  // il vicinato è piccolo: lo si assesta subito e lo si inquadra, invece di aspettare che il grafo si fermi
+  if (VIC.on) { sim.nodes(visN); sim.force('link').links(visE); sim.stop(); sim.alpha(1); for (let i = 0; i < 220; i++) sim.tick();
+    sim.alpha(0.02); if (!RIDOTTO.matches) sim.restart(); adatta(true); disegna(); return; }
   assesta(false);
   disegna();
-  if (sel) return;
+  if (sel && !VIC.on) return;
   if (RIDOTTO.matches) adatta(true); else daAdattare = true;
 }
 
@@ -330,18 +350,33 @@ function freccia(l, k) {
 
 // ---------- Pannello ----------
 function pannelloVuoto() {
-  $('#pan').innerHTML = `<h3 style="margin-top:0">Come si usa</h3>
+  const part = N.filter(n => n.coll && passa(n)).sort((a, b) => b.grado - a.grado).slice(0, PARTENZE);
+  $('#pan').innerHTML = `${VIC.on ? `<h3 style="margin-top:0">Da dove partire</h3>
+   <p class="sub" style="margin:0 0 6px">I fenomeni con più legami. Scegline uno, o cercalo per nome in alto: il grafo mostra lui e i suoi vicini.</p>
+   ${part.map(n => `<button type="button" class="rel" data-id="${esc(n.id)}">${iconaForma(TIPI[n.tipo])} <i>${esc(n.nome)}</i> <span class="sub">· ${n.grado} legami</span></button>`).join('')}` : ''}
+   <h3${VIC.on ? '' : ' style="margin-top:0"'}>Come si usa</h3>
    <p>Fai clic su un fenomeno per leggere la sua scheda e i suoi legami. Trascina per spostare il grafo, usa la rotella o i pulsanti per ingrandire; con la tastiera, dal grafo, frecce, + e −.</p>
    <p>Ogni freccia è un'affermazione di Wikidata, e la scheda la riporta come tale. Dove Wikidata tace, il grafo non disegna nulla: l'assenza di un legame non vuol dire che il legame non esista.</p>
    <p class="sub">I nodi grigi sono fenomeni che Wikidata cita in un legame ma ai quali non dà data o luogo: per questo non sono nell'atlante.</p>`;
+  $('#pan').querySelectorAll('.rel').forEach(b => b.onclick = () => seleziona(byId.get(b.dataset.id), true));
 }
+// la scelta fra il vicinato di un fenomeno e il grafo intero, e quanti legami seguire
+function impostaVista() {
+  document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.vista === 'vicini') === VIC.on)));
+  $('#f-passi').disabled = !VIC.on;
+  const u = new URL(location.href); if (VIC.on) u.searchParams.delete('tutto'); else u.searchParams.set('tutto', '1'); history.replaceState(null, '', u);
+  if (!sel) pannelloVuoto(); else scheda(sel);
+  aggiorna();
+}
+document.querySelectorAll('[data-vista]').forEach(b => b.onclick = () => { VIC.on = b.dataset.vista === 'vicini'; impostaVista(); });
+$('#f-passi').onchange = e => { VIC.passi = +e.target.value; aggiorna(); };
 function seleziona(n, centrare) {
   sel = n || null;
   const u = new URL(location.href);
   if (sel) u.searchParams.set('id', sel.id); else u.searchParams.delete('id');
   history.replaceState(null, '', u);
   if (!sel) { pannelloVuoto(); aggiorna(); return; }
-  if (!visSet.has(sel)) aggiorna(); else { filtra(); disegna(); }
+  if (VIC.on || !visSet.has(sel)) aggiorna(); else { filtra(); disegna(); }
   scheda(sel);
   if (centrare) centra(sel);
 }
@@ -382,6 +417,7 @@ const avvio = {};
 function leggiURL() {
   const q = new URLSearchParams(location.search);
   if (q.get('id') && /^Q\d+$/.test(q.get('id'))) avvio.id = q.get('id');
+  if (q.get('tutto') === '1') VIC.on = false;
   const y = q.get('y'), w = q.get('w');
   if (y !== null && y !== '' && Number.isFinite(+y)) {
     const ww = w !== null && w !== '' && Number.isFinite(+w) ? Math.abs(+w) : 50;

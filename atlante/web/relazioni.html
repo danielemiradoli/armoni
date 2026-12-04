@@ -72,6 +72,9 @@ select{width:100%;padding:4px 8px}
  body{overflow:auto}.app{height:auto;grid-template:"top" auto "nota" auto "fig" 70vh "pan" auto "fil" auto/1fr}
  #fil,#pan{border:0;border-top:1px solid var(--line)}
 }
+#f-vista .seg{display:grid;gap:4px;margin:4px 0 8px}#f-vista .seg button{text-align:left;min-height:34px;font-size:var(--c2)}
+#f-vista .seg button[aria-pressed=true]{background:var(--strumento);color:var(--bg);border-color:var(--strumento)}
+#f-vista .passi{font-size:var(--c2);color:var(--mute);display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -86,6 +89,10 @@ select{width:100%;padding:4px 8px}
 </header>
 <p id="nota">Il grafo mostra i legami fra movimenti, scuole, stili e periodizzazioni dell'atlante. <span id="conta">Caricamento…</span></p>
 <aside id="fil" aria-label="Filtri">
+  <fieldset id="f-vista"><legend>Che cosa vedere</legend>
+    <div class="seg" role="group" aria-label="Che cosa vedere"><button type="button" data-vista="vicini" aria-pressed="true">Un fenomeno e i suoi vicini</button><button type="button" data-vista="tutto" aria-pressed="false">Tutto il grafo</button></div>
+    <label class="passi">Legami da seguire <select id="f-passi"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+  </fieldset>
   <fieldset id="f-rel"><legend>Tipo di relazione</legend></fieldset>
   <fieldset id="f-tipo"><legend>Tipo di contesto</legend></fieldset>
   <fieldset><legend>Macro-regione</legend>

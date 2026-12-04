@@ -55,6 +55,18 @@ def test_i_numeri_della_barra_sono_quelli_dei_dati():
     assert pubblicato == u.misura(), 'lib/universi.json non è aggiornato: python3 atlante/src/universi.py'
 
 
+def test_le_tappe_del_percorso_evidenziano_luoghi_che_esistono():
+    # il Percorso evidenzia i luoghi con il loro codice nei dati: un nome o un codice che non c'è spegne la tappa
+    import json
+    js = (WEB / 'atlante.js').read_text(encoding='utf-8')
+    tappe = js[js.index('const TAPPE = ['):js.index('\n];', js.index('const TAPPE = ['))]
+    codici = [c for blocco in re.findall(r"hi: \[([^\]]*)\]", tappe) for c in re.findall(r"'([^']+)'", blocco)]
+    assert codici, 'nessun luogo evidenziato trovato nelle tappe'
+    luoghi = {l['id'] for l in json.load(open(WEB / 'luoghi.json', encoding='utf-8'))}
+    mancano = sorted(set(codici) - luoghi)
+    assert not mancano, f'tappe con luoghi che il filo blu non ha: {mancano}'
+
+
 if __name__ == '__main__':
     import sys
     falliti = 0
