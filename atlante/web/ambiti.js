@@ -132,12 +132,20 @@ function leggiHash() {
 
 // ── i livelli, a sinistra ──────────────────────────────────────────────────────
 function renderLivelli() {
-  const gruppi = [['materia', $('#liv-materia'), 'Per materia', 'Le radici sono nodi di Getty AAT che i pezzi dichiarano come materiale o tecnica.'],
-                  ['disciplina', $('#liv-disciplina'), 'Per disciplina', 'Servirebbe il tipo di oggetto come concetto AAT: la base non lo classifica ancora. I livelli restano vuoti, con il motivo.']];
+  const gruppi = [['materia', $('#liv-materia'), 'Per materia', 'I pezzi raccolti secondo il materiale o la tecnica che la fonte dichiara, con il vocabolario Getty AAT.'],
+                  ['disciplina', $('#liv-disciplina'), 'Per disciplina', 'Per ordinare i pezzi per disciplina serve il tipo d\'oggetto, che la base non classifica ancora.']];
   for (const [larghezza, dove, titolo, spiega] of gruppi) {
     const liv = AMB.livelli.filter(l => l.larghezza === larghezza);
     if (!liv.length) { dove.replaceChildren(); continue; }
     const figli = [el('h4', {}, titolo), el('p', {class: 'sub', style: 'margin:0 0 6px'}, spiega)];
+    // un gruppo tutto vuoto è lavoro in preparazione: una riga con i nomi, e il perché a richiesta
+    if (liv.every(l => !l.pezzi)) {
+      figli.push(el('details', {class: 'preparazione'}, el('summary', {}, 'In preparazione: ', liv.map(l => l.nome.toLowerCase()).join(', ')),
+        ...liv.map(l => el('div', {class: 'vuoto', 'data-letto': S.letto === l.id ? 'si' : 'no'},
+          el('button', {class: 'vnome', onclick: () => leggi(l.id)}, l.nome),
+          el('span', {class: 'perche'}, l.attesa || 'Nessuna radice dichiarata.')))));
+      dove.replaceChildren(...figli); continue;
+    }
     for (const l of liv) {
       if (!l.pezzi) {
         figli.push(el('div', {class: 'vuoto', 'data-letto': S.letto === l.id ? 'si' : 'no'},
@@ -180,7 +188,6 @@ function renderLettura() {
   if (!l.pezzi) {
     $('#let').replaceChildren(
       el('h2', {}, l.nome),
-      el('p', {class: 'sub'}, `larghezza: ${l.larghezza} · conta: ${l.conta}`),
       el('p', {class: 'att'}, l.attesa || 'Nessuna radice dichiarata.'),
       el('p', {class: 'sub'}, 'Un livello vuoto è un silenzio delle fonti, o un dato che manca al modello. Si mostra come tale: tenerlo fuori finché non ha pezzi nasconderebbe proprio ciò che questa pagina serve a far vedere.'));
     return;
@@ -193,7 +200,6 @@ function renderLettura() {
     briciole.push(k === S.giu.length - 1 ? el('b', {}, CAT[i].e[0]) : el('button', {onclick: () => risali(k + 1)}, CAT[i].e[0])); });
 
   fuori.push(el('h2', {}, nome),
-    el('p', {class: 'sub'}, `larghezza: ${l.larghezza} · conta: ${l.conta}`),
     S.acc.includes(S.letto) ? null : el('p', {class: 'att'},
       'Questo livello non è acceso sul globo: i cerchi che vedi sono di un altro livello. ',
       S.acc.length < MAX_ACCESI
@@ -213,15 +219,15 @@ function renderLettura() {
     const mostra = d.figli.filter(f => f.n).slice(0, 10);
     fuori.push(el('h3', {class: 'sez'}, 'Scendi'),
       el('p', {class: 'sub', style: 'margin:0 0 6px'}, S.giu.length || livello(S.letto).radici.length === 1
-        ? 'Le sottoclassi dichiarate da AAT, attraverso Wikidata. Nessun albero inventato da noi.'
+        ? 'Le suddivisioni vengono dal vocabolario Getty AAT, attraverso Wikidata: nessun albero è inventato.'
         : 'Questo ambito ha più di una radice: il primo passo sono le sue radici.'),
       el('div', {class: 'giu'}, mostra.map(f => el('button', {onclick: () => scendi(f.i)},
         el('span', {}, f.nome), el('span', {class: 'n'}, num(f.n))))),
       d.figli.filter(f => f.n).length > mostra.length
-        ? el('p', {class: 'sub', style: 'margin-top:6px'}, `Altre ${num(d.figli.filter(f => f.n).length - mostra.length)} sottoclassi con pezzi: si vedono in «Cerca un tema».`) : null);
+        ? el('p', {class: 'sub', style: 'margin-top:6px'}, `Altre ${num(d.figli.filter(f => f.n).length - mostra.length)} suddivisioni con pezzi: si vedono nei Temi.`) : null);
   } else {
     fuori.push(el('h3', {class: 'sez'}, 'Scendi'),
-      el('p', {class: 'sub'}, 'Sotto questo concetto AAT non ci sono sottoclassi con pezzi: qui l\'albero finisce.'));
+      el('p', {class: 'sub'}, 'Non ci sono suddivisioni più specifiche con pezzi: qui l\'albero finisce.'));
   }
 
   if (d.luoghi.length) {
@@ -243,8 +249,7 @@ function renderLettura() {
   if (S.acc.length > 1) fuori.push(...confronto());
 
   fuori.push(el('h3', {class: 'sez'}, 'Da dove vengono questi numeri'),
-    el('p', {class: 'sub'}, 'L\'ambito e le sue radici stanno in ', el('code', {}, 'atlante/data/ambiti.json'),
-      '. I pezzi sono quelli dei cataloghi letti dalla base: i numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva. L\'appartenenza a un ambito è dichiarata dalla fonte, che scrive il materiale o la tecnica; la discesa nell\'albero viene da ', AMB.fonte, '.'));
+    el('p', {class: 'sub'}, 'I pezzi sono quelli dei cataloghi letti dalla base: i numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva. L\'appartenenza a un ambito è dichiarata dalla fonte, che scrive il materiale o la tecnica; la discesa nell\'albero viene da ', AMB.fonte, '.'));
 
   const atl = el('a', {class: 'sec', href: nellAtlante(d), title: 'L\'Atlante mostra solo i pezzi dei suoi fili: si apre sul confronto fra i due, nell\'epoca e nel luogo in cui questo livello ha più pezzi'}, 'Apri nell\'Atlante');
   if (d.i !== null && d.i !== undefined) fuori.push(el('p', {class: 'azioni'},

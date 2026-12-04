@@ -23,12 +23,12 @@ base pubblica per «Cerca un tema». I pezzi sono distinti: ognuno compare una v
 Un livello vuoto non e' un errore: dice che le fonti mancano, o che manca al
 modello il dato che servirebbe. Si mostra come tale.
 
-- **Pittura** (disciplina): Serve il tipo di oggetto come concetto AAT. Non si definisce con le materie: «vernice» raccoglie oggetti laccati, non dipinti.
-- **Scultura** (disciplina): Serve il tipo di oggetto come concetto AAT. Non si definisce con le tecniche: «scultura» e' anche la tecnica con cui si decora un inrō di lacca.
-- **Disegno e stampa** (disciplina): Serve il tipo di oggetto come concetto AAT. Non si definisce con le materie: «carta» raccoglie anche componenti e fodere di oggetti laccati.
-- **Fotografia** (disciplina): Nessun pezzo nelle fonti aperte lette finora; serve anche una fonte, non solo il tipo di oggetto.
-- **Architettura** (disciplina): Nessuna fonte di architettura letta finora. Candidate nello studio: Wikidata e ArCo.
-- **Patrimonio immateriale** (disciplina): Il modello della forma E va costruito su casi veri e la licenza del dataset UNESCO DIVE va chiarita.
+- **Pittura** (disciplina): Per riconoscere un dipinto serve il tipo d'oggetto, che la base non classifica ancora. Il materiale non basta: «vernice» indica anche oggetti laccati, non dipinti.
+- **Scultura** (disciplina): Serve il tipo d'oggetto. La tecnica non basta: «scultura» è anche il modo in cui si decora un inrō di lacca.
+- **Disegno e stampa** (disciplina): Serve il tipo d'oggetto. Il materiale non basta: «carta» indica anche parti e fodere di oggetti laccati.
+- **Fotografia** (disciplina): Le fonti aperte lette finora non hanno fotografie come opere: serve una fonte, oltre al tipo d'oggetto.
+- **Architettura** (disciplina): Nessuna fonte di architettura letta finora. Le candidate sono Wikidata e il catalogo italiano ArCo.
+- **Patrimonio immateriale** (disciplina): Le pratiche viventi (feste, saperi, mestieri) hanno bisogno di un modello diverso da quello degli oggetti, da costruire su casi veri; e la licenza dei dati UNESCO va chiarita.
 
 ## Radici di ogni ambito
 
@@ -47,9 +47,9 @@ modello il dato che servirebbe. Si mostra come tale.
 
 ## Le due larghezze
 
-Gli ambiti si possono affiancare in due modi diversi, e oggi solo uno dei due ha dati. Per MATERIA (ceramica, lacca, metallo, legno, tessili) le radici sono nodi AAT che i pezzi dichiarano, e la profondita' e' la catena vera dell'albero: materiale -> ceramica -> porcellana. Per DISCIPLINA (pittura, scultura, fotografia, architettura) servirebbe il tipo di oggetto, che la base non classifica ancora con AAT: e' la priorita' 1 dello studio sugli ambiti. Le discipline restano quindi dichiarate e senza radici, e i loro livelli si mostrano vuoti con il motivo.
+Gli ambiti si possono affiancare in due modi diversi, e oggi solo uno dei due ha dati. Per MATERIA (ceramica, lacca, metallo, legno, tessili) le radici sono nodi AAT che i pezzi dichiarano, e la profondità è la catena vera dell'albero: materiale -> ceramica -> porcellana. Per DISCIPLINA (pittura, scultura, fotografia, architettura) servirebbe il tipo di oggetto, che la base non classifica ancora con AAT: è la priorità 1 dello studio sugli ambiti. Le discipline restano quindi dichiarate e senza radici, e i loro livelli si mostrano vuoti con il motivo.
 
 ## Perche' la disciplina non si ricava dalla materia
 
-Lo studio sugli ambiti (claude/studio_ambiti.md, §9) dava come esempio di profondita' «arti applicate -> ceramica -> porcellana». In AAT quella catena non esiste: risalendo P279 da «ceramica» si arriva a «materiale», non a «arti applicate», perche' un materiale non e' un caso particolare di una disciplina. Provato il 3 dicembre 2026 a definire comunque le discipline con le loro materie e tecniche, il risultato era falso: sotto «scultura» finivano 151 inrō di lacca, perche' la scultura vi e' la tecnica del decoro; sotto «vernice» pugnali, elmi e un'arma da fuoco; sotto «carta» cofanetti coreani in madreperla. Un livello falso e' peggio di un livello vuoto, perche' il vuoto si vede e l'errore no. La materia di un oggetto non dice la sua disciplina.
+Lo studio sugli ambiti (claude/studio_ambiti.md, §9) dava come esempio di profondità «arti applicate -> ceramica -> porcellana». In AAT quella catena non esiste: risalendo P279 da «ceramica» si arriva a «materiale», non a «arti applicate», perché un materiale non è un caso particolare di una disciplina. Provato il 3 dicembre 2026 a definire comunque le discipline con le loro materie e tecniche, il risultato era falso: sotto «scultura» finivano 151 inrō di lacca, perché la scultura vi è la tecnica del decoro; sotto «vernice» pugnali, elmi e un'arma da fuoco; sotto «carta» cofanetti coreani in madreperla. Un livello falso è peggio di un livello vuoto, perché il vuoto si vede e l'errore no. La materia di un oggetto non dice la sua disciplina.
 

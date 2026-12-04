@@ -9,6 +9,12 @@ const PRECISIONI = {citta: 'città', paese: 'solo paese', regione: 'regione', zo
 // per qualche luogo Wikidata non dice di che cosa si tratta. Si scrive, non si lascia
 // una parola vuota in mezzo alla scheda.
 const PREC = new Proxy(PRECISIONI, {get: (o, k) => o[k] || 'precisione non dichiarata'});
+// «del 1600» ma «dell'800» e «dell'1»: l'articolo segue il suono del numero (ottocento, uno, undici)
+const delAnno = y => { const t = fmtY(y), n = Math.abs(y); return (/^8/.test(String(n)) || n === 1 || n === 11 ? "dell'" : 'del ') + t; };
+/* Il nome di un luogo negli elenchi: la precisione è un segno, lo stesso del globo (pieno la città, anello il paese
+   o la regione), invece di «· solo paese» ripetuto in ogni riga; «(territorio attuale)» diventa una nota leggera. */
+const nomeL = l => { const m = /^(.*) \(territorio attuale\)$/.exec(l.nome);
+  return `<span class="pm p-${l.precisione === 'citta' ? 'citta' : l.precisione === 'istituzione' ? 'ist' : 'paese'}" title="${PREC[l.precisione]}"></span><span class="vis-solo">${PREC[l.precisione]}: </span>${esc(m ? m[1] : l.nome)}${m ? '<span class="sub" title="La fonte non nomina un territorio storico: l\'area è quella dei confini di oggi">, confini di oggi</span>' : ''}`; };
 // I livelli di precisione che portano un alone, cioè un'estensione sulla mappa.
 // Deve restare uguale a comune.PRECISIONE_CON_ESTENSIONE: un test lo verifica.
 // Prima la stessa domanda era scritta in due modi diversi dentro prepAloni —
@@ -363,7 +369,7 @@ function drawContesti(ink, mute) {
 function chip(anno) {
   if (!O.length) { $('#chip').textContent = 'Carico opere, luoghi e confini…'; return; }
   const n = act.length, paese = act.filter(x => x.o && x.o.precisione !== 'citta').length, ipo = act.filter(x => x.grado === 'ipotetico').length;
-  let h = S.L.opere ? `<b>${n}</b> pezzi attivi · confini del ${fmtY(anno)}` : `filo spento · confini del ${fmtY(anno)}`;
+  let h = S.L.opere ? `<b>${n}</b> pezzi attivi · confini ${delAnno(anno)}` : `filo spento · confini ${delAnno(anno)}`;
   if (S.L.silenzio && n) { const us = act.filter(x => x.fonte === 'met' || x.fonte === 'cma').length, sedi = new Set(act.map(x => x.sede).filter(Boolean)).size, pu = 100 * us / n;
     if (VAM && S.L.vam && S.L.opere) { const tv = vagg.reduce((a, g) => a + g.n, 0), cv = vagg.filter(g => g.l.precisione === 'citta').reduce((a, g) => a + g.n, 0); h += `<br>V&A (rombi, tutti conservati a Londra): ~${Math.round(tv)} pezzi, ${tv ? Math.round(100 * cv / tv) : 0}% localizzati per città`; }
     h += `<br>${Math.round(100 * paese / n)}% localizzati solo per paese · ${ipo} ipotetici · ${act.filter(x => !x.o).length} senza luogo<br>${sedi} sedi di conservazione · ${pu > 99 && pu < 100 ? pu.toFixed(1) : Math.round(pu)}% delle schede negli Stati Uniti<br>${NOD.filter(x => S.F[x.fonte]).length} pezzi senza data: esistono nei dati, non nel tempo`; }
@@ -391,7 +397,7 @@ cv.addEventListener('pointermove', e => {
   let pol = '';
   if (!g && S.L.confini) { const c = proj.invert([e.clientX - b.left, e.clientY - b.top]), cf = confini(S.year); if (c && cf.geo) { const f = cf.geo.features.find(f => f.properties.NAME && d3.geoContains(f, c)); if (f) pol = f.properties.NAME; } }
   if (g || pol) { tip.style.display = 'block'; tip.style.left = (e.clientX - b.left + 14) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px';
-    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${g.l.sito_archeologico ? 'sito archeologico, mostrato come area' : PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini del ${fmtY(confini(S.year).anno)}</span>`; }
+    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${g.l.sito_archeologico ? 'sito archeologico, mostrato come area' : PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini ${delAnno(confini(S.year).anno)}</span>`; }
   else tip.style.display = 'none';
 });
 cv.addEventListener('pointerup', e => {
@@ -712,7 +718,7 @@ function schedaMov(e) {
   ${e.descr ? `<p style="margin-top:10px">${esc(e.descr)}${e.descr_lingua === 'en' ? ' <span class="sub">(descrizione di Wikidata in inglese)</span>' : ''}</p>` : ''}
   <h3>Quando</h3><p><b>${fmtY(q.da)}–${fine}</b><br><span class="sub">${esc(q.metodo)}${q.a == null ? ` · sulla mappa resta visibile ${APERTO} anni` : ''}</span></p>
   <h3>Dove: oggi e allora</h3>${e.luoghi.map(l => `<div class="row" style="cursor:default;display:block"><span class="sub">${l.via}:</span> <b>${esc(l.oggi)}</b>${l.paese_oggi && l.paese_oggi !== l.oggi ? ' · ' + esc(l.paese_oggi) : ''} <span class="sub">(${PRECM[l.precisione]}${l.macroregione ? ' · ' + l.macroregione : ''})</span>
-    ${l.stato_allora ? `<br>allora: <b>${esc(l.stato_allora)}</b> <span class="sub">nei confini del ${fmtY(l.istantanea)}, historical-basemaps</span>` : l.precisione !== 'regione' ? `<br><span class="sub">allora: nessuna carta dei confini entro 50 anni${l.istantanea ? ' (la più vicina è del ' + fmtY(l.istantanea) + ')' : ''}</span>` : ''}${l.nome_allora ? `<br>nome di allora: ${esc(l.nome_allora)}` : ''}</div>`).join('')}
+    ${l.stato_allora ? `<br>allora: <b>${esc(l.stato_allora)}</b> <span class="sub">nei confini ${delAnno(l.istantanea)}, historical-basemaps</span>` : l.precisione !== 'regione' ? `<br><span class="sub">allora: nessuna carta dei confini entro 50 anni${l.istantanea ? ' (la più vicina è ' + delAnno(l.istantanea) + ')' : ''}</span>` : ''}${l.nome_allora ? `<br>nome di allora: ${esc(l.nome_allora)}` : ''}</div>`).join('')}
   <h3>Relazioni dichiarate su Wikidata</h3>${e.relazioni.length ? e.relazioni.map(r => `<div class="row" ${r.collocata ? `data-place="mov:${r.id}"` : 'style="cursor:default"'}><span><span class="sub">${r.verso === '>' ? r.rel : INVERSA[r.rel]}</span> ${esc(r.nome)}</span><span class="n sub">${r.collocata ? '' : 'senza data o luogo'}</span></div>`).join('')
     : '<p class="sub">Nessuna. L\'atlante non ne deduce dalla vicinanza nello spazio o nel tempo.</p>'}
   <h3>Negli anni della nascita (±${CXR.finestra})</h3>${e.contesto.length ? e.contesto.map(c => `<div class="row" style="cursor:default;display:block">${esc(c.nome)} <span class="sub">· ${c.tipo}, ${fmtY(c.da)}–${fmtY(c.a)} · ${VIA[c.via]}</span></div>`).join('')
@@ -799,8 +805,8 @@ function renderCtx() {
   c.innerHTML = cercaInfo() + filtriAttivi() + `<div class="sub">Fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}</div><div class="big" style="margin:4px 0">${n}</div>
   <div class="sub">pezzi da ${agg.length} luoghi · ${act.filter(x => x.grado === 'documentato').length} documentati</div>
   <h3 class="sez">Da dove</h3>
-  ${agg.slice(0, 14).map(g => `<div class="row" data-place="${g.id}"><span>${esc(g.l.nome)} <span class="sub">${g.l.precisione === 'citta' ? '' : '· ' + PREC[g.l.precisione]}</span><div class="bar" style="width:${100 * g.n / mx}%"></div></span><span class="n">${g.n}</span></div>`).join('') || '<p class="sub">Nessun pezzo in questa finestra.</p>'}
-  ${VAM && S.L.vam && S.L.opere && vagg.length ? `<h3 class="sez">V&A, solo conteggi</h3>${vagg.slice(0, 8).map(g => `<div class="row" data-place="${g.id}"><span>${esc(g.l.nome)} <span class="sub">${g.l.precisione === 'citta' ? '' : '· ' + PREC[g.l.precisione]}</span></span><span class="n">~${Math.round(g.n)}</span></div>`).join('')}` : ''}
+  ${agg.slice(0, 14).map(g => `<div class="row" data-place="${g.id}"><span>${nomeL(g.l)}<div class="bar" style="width:${100 * g.n / mx}%"></div></span><span class="n">${g.n}</span></div>`).join('') || '<p class="sub">Nessun pezzo in questa finestra.</p>'}
+  ${VAM && S.L.vam && S.L.opere && vagg.length ? `<h3 class="sez">V&A, solo conteggi</h3>${vagg.slice(0, 8).map(g => `<div class="row" data-place="${g.id}"><span>${nomeL(g.l)}</span><span class="n">~${Math.round(g.n)}</span></div>`).join('')}` : ''}
   ${S.L.contesti ? `<h3 class="sez">Fenomeni artistici in questa finestra</h3>${cagg.length ? cagg.slice(0, 12).map(e => `<div class="row" data-place="mov:${e.id}"><span><i>${esc(e.nome)}</i> <span class="sub">· ${e.tipo}, ${esc(e.luoghi[0].oggi)}</span></span><span class="n">${fmtY(e.quando.da)}</span></div>`).join('') + (cagg.length > 12 ? `<p class="sub">e altri ${cagg.length - 12}: li trovi sulla mappa</p>` : '') : '<p class="sub">Nessuno con data e luogo su Wikidata in questa finestra, per i tipi scelti.</p>'}` : ''}
   ${nominato()}
   <p class="sub" style="margin-top:14px">Ogni punto è un luogo d'origine dichiarato dal catalogo. Il pieno indica una città; l'anello tratteggiato un paese, perché il record non dice di più. I pezzi «ipotetici» appartengono a una manifattura nota per il blu, ma il loro record non nomina il colore. Clicca un luogo per l'elenco, poi un pezzo per la scheda.</p><a class="giu" href="#leggi" data-scorri="leggi">Come leggere tutti i segni ↓</a>`;
@@ -833,7 +839,7 @@ function pannelloConfronto() {
   const per = new Map(); for (const g of agg) { const v = per.get(g.id) || {l: g.l, blu: 0, lacca: 0}; v[g.f] += g.n; per.set(g.id, v); }
   const tot = f => act.filter(x => x.fl === f).length, comuni = [...per].filter(([, v]) => v.blu && v.lacca).sort((a, b) => Math.min(b[1].blu, b[1].lacca) - Math.min(a[1].blu, a[1].lacca));
   const mx = Math.max(1, ...[...per.values()].map(v => Math.max(v.blu, v.lacca)));
-  const riga = ([id, v]) => `<div class="row" data-place="${id}"><span>${esc(v.l.nome)} <span class="sub">${v.l.precisione === 'citta' ? '' : '· ' + PREC[v.l.precisione]}</span><div class="bar" style="width:${100 * v.blu / mx}%"></div><div class="bar lac" style="width:${100 * v.lacca / mx}%"></div></span><span class="n">${v.blu} · <span class="lacn">${v.lacca}</span></span></div>`;
+  const riga = ([id, v]) => `<div class="row" data-place="${id}"><span>${nomeL(v.l)}<div class="bar" style="width:${100 * v.blu / mx}%"></div><div class="bar lac" style="width:${100 * v.lacca / mx}%"></div></span><span class="n">${v.blu} · <span class="lacn">${v.lacca}</span></span></div>`;
   return `<div class="sub">Confronto fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}</div>
   <div class="conf"><div><div class="big">${tot('blu')}</div><div class="sub"><span class="seg-blu"></span>blu e bianco</div></div><div><div class="big lacn">${tot('lacca')}</div><div class="sub"><span class="seg-lac"></span>lacca</div></div></div>
   <h3 class="sez">Luoghi dove compaiono entrambi</h3>
@@ -1274,12 +1280,12 @@ function chiudiGuida() { gd.hidden = true; gd.innerHTML = ''; ultimoFuoco?.focus
 function apriGuida(scheda = 'visita') {
   ultimoFuoco = document.activeElement; gd.hidden = false;
   if (scheda === 'visita' && location.hash === '#qualita') location.hash = '#ricerca';
-  scheda === 'visita' ? mostraPasso() : mostraDomande();
+  ({visita: mostraPasso, domande: mostraDomande, parole: mostraParole})[scheda]();
 }
 function cornice(corpo) {
   gd.innerHTML = `<div class="gd-ombra"></div><div class="gd-luce" hidden></div><div class="gd-card" role="dialog" aria-modal="true" aria-labelledby="gd-t">
-    <div class="gd-tabs" role="tablist"><button role="tab" data-gs="visita">Come si usa</button><button role="tab" data-gs="domande">Domande da provare</button><button class="gd-x" data-gx aria-label="Chiudi la guida">×</button></div>${corpo}</div>`;
-  gd.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { passo = 0; b.dataset.gs === 'visita' ? mostraPasso() : mostraDomande(); });
+    <div class="gd-tabs" role="tablist"><button role="tab" data-gs="visita">Come si usa</button><button role="tab" data-gs="domande">Domande da provare</button><button role="tab" data-gs="parole">Parole</button><button class="gd-x" data-gx aria-label="Chiudi la guida">×</button></div>${corpo}</div>`;
+  gd.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => { passo = 0; ({visita: mostraPasso, domande: mostraDomande, parole: mostraParole})[b.dataset.gs](); });
   gd.querySelector('[data-gx]').onclick = chiudiGuida;
 }
 function mostraPasso() {
@@ -1305,6 +1311,12 @@ function mostraDomande() {
   gd.querySelector('[data-gs="domande"]').setAttribute('aria-selected', 'true');
   gd.querySelectorAll('[data-gq]').forEach(b => b.onclick = () => vai(DOMANDE[+b.dataset.gq]));
   gd.querySelector('[data-gq]').focus();
+}
+function mostraParole() {
+  cornice(`<h2 id="gd-t">Parole</h2><p class="sub">Le parole che l'atlante usa in un senso suo.</p>
+    <dl class="gd-gloss">${(window.ArMoniGlossario || []).map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`);
+  gd.querySelector('[data-gs="parole"]').setAttribute('aria-selected', 'true');
+  gd.querySelector('[data-gs="parole"]').focus();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !gd.hidden) chiudiGuida(); });
 gd.addEventListener('keydown', e => {

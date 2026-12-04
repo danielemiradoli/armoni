@@ -387,6 +387,11 @@ a.pulsante:hover{border-color:var(--co)}
 .lista-ctl .chips button small{color:var(--mute);margin-left:3px}
 .lista-ctl .chips button[aria-pressed=true] small{color:inherit}
 .row.voce>span:first-child{display:grid;gap:1px}.row.voce .t{line-height:1.3}.row.voce .sub{font-size:var(--c1)}
+/* il segno della precisione del luogo negli elenchi, come sul globo */
+.pm{display:inline-block;width:9px;height:9px;margin-right:7px;vertical-align:1px;border-radius:50%;flex:none}
+.pm.p-citta{background:var(--co)}.pm.p-paese{border:1.5px dashed var(--co)}.pm.p-ist{background:var(--ink);border-radius:1px;width:8px;height:8px}
+#guida .gd-gloss{max-height:min(56vh,520px);overflow:auto;margin:8px 0 0;display:grid;gap:2px}
+#guida .gd-gloss dt{font-weight:600;margin-top:8px}#guida .gd-gloss dd{margin:2px 0 0;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -427,7 +432,7 @@ a.pulsante:hover{border-color:var(--co)}
     <div id="fac-tipo"></div>
    </div>
   <div class="grp" data-grp="opere">
-   <div class="ghead"><input type="checkbox" data-g="opere" checked aria-label="Accendi o spegni la cartella Segni e fonti"><button data-gt aria-expanded="false"><b>Segni e fonti</b> <span class="sub" data-gn="opere"></span></button></div>
+   <div class="ghead"><input type="checkbox" data-g="opere" checked aria-label="Accendi o spegni la cartella Luoghi e fonti"><button data-gt aria-expanded="false"><b>Luoghi e fonti</b> <span class="sub" data-gn="opere"></span></button></div>
    <div class="gbody">
   <label class="chk"><input type="checkbox" data-l="origini" checked><span>Luoghi d'origine (cerchi e nomi blu)<small>pieno: città · anello: solo paese · tratteggio: incerto · alone: quanto è grande il paese o la regione</small></span></label>
   <label class="chk"><input type="checkbox" data-l="sedi" checked><span>Dove si trovano oggi (quadratini pieni)<small>le sedi di conservazione dichiarate dalle fonti</small></span></label>
@@ -446,7 +451,7 @@ a.pulsante:hover{border-color:var(--co)}
    </div>
   </div>
   <div class="grp" data-grp="quantita">
-   <div class="ghead"><input type="checkbox" data-g="quantita" checked aria-label="Accendi o spegni la cartella Quantità e consumo"><button data-gt aria-expanded="false"><b>Quantità e consumo</b> <span class="sub" data-gn="quantita"></span></button></div>
+   <div class="ghead"><input type="checkbox" data-g="quantita" checked aria-label="Accendi o spegni la cartella V&amp;A e scavi"><button data-gt aria-expanded="false"><b>V&amp;A e scavi</b> <span class="sub" data-gn="quantita"></span></button></div>
    <div class="gbody">
   <label class="chk"><input type="checkbox" data-l="vam" checked><span>Densità V&amp;A (rombi)<small>6.396 ceramiche, solo conteggi per luogo e decennio: le condizioni del V&amp;A non permettono di conservare le schede</small></span></label>
   <label class="chk"><input type="checkbox" data-l="letteratura" checked><span>Consumo, dalla letteratura (triangoli)<small>siti archeologici dove gli scavi documentano porcellana cinese; ogni numero con autore e pagina</small></span></label>
@@ -520,6 +525,7 @@ a.pulsante:hover{border-color:var(--co)}
 </dialog>
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
+<script src="lib/glossario.js"></script>
 <script src="lib/tavolo.js"></script>
 <script src="atlante.js"></script>
 </body>
