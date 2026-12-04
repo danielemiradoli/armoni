@@ -30,13 +30,13 @@ code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
 </tr>
 <tr>
 <td>asserzioni e tabelle derivate</td>
-<td><code>web/opere.json</code>, <code>web/luoghi.json</code>, <code>web/qualita.json</code>, <code>data/letteratura.csv</code>, <code>data/luoghi.csv</code>, <code>data/siti_consumo.csv</code></td>
+<td><code>web/opere.json</code>, <code>web/luoghi.json</code>, <code>web/qualita.json</code>, <code>web/copertura.json</code> (che cosa le fonti coprono e che cosa manca), <code>web/letteratura.json</code> (asserzioni prese dalla letteratura scientifica, ognuna con autore e pagina), <code>data/letteratura.csv</code>, <code>data/luoghi.csv</code>, <code>data/siti_consumo.csv</code></td>
 <td>CC0</td>
 <td>— (ogni riga cita comunque la propria fonte)</td>
 </tr>
 <tr>
 <td>metadati Met, Cleveland, Wikidata, PeriodO</td>
-<td>ricavati in <code>web/opere.json</code>, <code>web/periodo.json</code></td>
+<td>ricavati in <code>web/opere.json</code>, <code>web/periodo.json</code>, <code>web/periodi.json</code> e <code>web/periodi_base.json</code> (i periodi come li dichiarano Wikidata, PeriodO e la base)</td>
 <td>CC0 / pubblico dominio</td>
 <td>—</td>
 </tr>
@@ -63,6 +63,18 @@ code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
 <td><code>web/confini/*.json</code>, <code>web/confini/fini/*.json</code> (dettaglio)</td>
 <td><strong>GPL-3.0</strong>, da <code>aourednik/historical-basemaps</code></td>
 <td>André Ourednik, <em>historical-basemaps</em></td>
+</tr>
+<tr>
+<td><strong>lo Stato di allora dei pezzi</strong></td>
+<td>ricavato in <code>web/domanda/pezzi/*.json</code> («allora: …» accanto al luogo) e nelle asserzioni della base</td>
+<td>CC0 (Wikidata, dove il paese del luogo ha le sue date) e <strong>GPL-3.0</strong> (confini storici) per tutto il resto</td>
+<td>André Ourednik, <em>historical-basemaps</em>, per la parte ricavata dai confini</td>
+</tr>
+<tr>
+<td>livelli degli ambiti</td>
+<td><code>web/ambiti.json</code>, da <code>data/ambiti.json</code> e dai file di «Cerca un tema»</td>
+<td>CC0; i nomi e l'albero dei concetti vengono da Getty AAT attraverso Wikidata</td>
+<td>Getty Research Institute, <em>Art &amp; Architecture Thesaurus</em> (ODC-By 1.0)</td>
 </tr>
 <tr>
 <td>superfici per gli aloni</td>
@@ -96,6 +108,7 @@ code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
 </tr>
 </tbody>
 </table>
+<p>I confini storici non sono più solo un livello della mappa: da dicembre 2026 ArMoni li usa anche per ricavare lo Stato a cui apparteneva un luogo negli anni del pezzo, e quel dato compare in «Cerca un tema». È un'asserzione dedotta, con la sua regola scritta, e dove la carta non basta ArMoni non dice niente: se il territorio era diviso lo scrive («uno fra Stato Pontificio, Regno di Napoli e altri»), se gli Stati riconosciuti coprono meno di metà del territorio tace.</p>
 <p>I confini sono file di dati separati, distribuiti accanto al codice e non incorporati in esso: restano sotto GPL-3.0, con l'attribuzione qui sopra. Sostituibili con OpenHistoricalMap (CC0) dove la copertura basta. Questa nota descrive una scelta di progetto, non un parere legale.</p>
 <p>La pagina non chiede nulla a server di terzi: caratteri e librerie sono serviti insieme al sito, così nessun indirizzo IP dei visitatori viene trasmesso altrove.</p>
 <h2>Rigenerare e verificare</h2>

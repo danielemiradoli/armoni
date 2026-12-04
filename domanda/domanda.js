@@ -260,8 +260,8 @@ const LENTE = {
       el('p', {class: 'sub'}, `Ogni pezzo conta nel quarto di secolo in cui cade il centro della sua datazione. ${destinazioni(oa[4] + ob[4])}`));
   },
   async fonti(i, S) {
-    lente('fonti', tabella(['fonte', 'pezzi', 'date scritte dalla fonte', 'datazione tipica', 'luogo scritto dalla fonte'],
-      S.fonti.map(([f, n, nd, nds, m0, m1, nls]) => [fonte(f), n, nd ? quota(nds, nd) : '–', nd ? `${m0}–${m1}` : 'nessuna data', quota(nls, n)])),
+    lente('fonti', tabella(['fonte', 'pezzi', 'date scritte dalla fonte', 'datazione tipica', 'luogo scritto dalla fonte', 'licenza dei dati'],
+      S.fonti.map(([f, n, nd, nds, m0, m1, nls]) => [fonte(f), n, nd ? quota(nds, nd) : '–', nd ? `${m0}–${m1}` : 'nessuna data', quota(nls, n), (CAT.licenze[f] || []).join('; ')])),
       el('p', {class: 'sub'}, 'La datazione tipica è l\'anno di inizio e di fine più comune che quella fonte dà ai suoi pezzi (la mediana). Se una fonte data quasi tutto con l\'intera durata di un periodo, qui si vede.'));
   },
   async custodi(i, S) {
@@ -292,14 +292,17 @@ const LENTE = {
         const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
         return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
           el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
-            ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ', fonte(r[F])]));
+            ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ',
+            // l'istituzione e la fonte: è l'attribuzione che le licenze chiedono (KOGL, CC BY)
+            r[CU] !== null && CAT.custodi[r[CU]] !== fonte(r[F]) ? `${CAT.custodi[r[CU]]}, ${fonte(r[F])}` : fonte(r[F])]));
       }));
       mostrati += pos.length;
       bottone.hidden = mostrati >= S.n;
       bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, S.n - mostrati))} (${NUM(mostrati)} su ${NUM(S.n)})`;
     };
     const bottone = el('button', {onclick: altri});
-    lente('pezzi', lista, bottone, el('p', {class: 'sub'}, '«Allora» è lo stato a cui il luogo apparteneva negli anni del pezzo. Non lo scrive la fonte: viene da Wikidata o, dove Wikidata tace, da confini storici approssimati (historical-basemaps).'));
+    lente('pezzi', lista, bottone, el('p', {class: 'sub'}, `Titoli e dati delle schede sono delle fonti, con le loro licenze: ${CAT.fonti.map((f, i) => `${fonte(i)} ${(CAT.licenze[i] || []).join(' / ')}`).join('; ')}.`),
+      el('p', {class: 'sub'}, '«Allora» è lo stato a cui il luogo apparteneva negli anni del pezzo. Non lo scrive la fonte: viene da Wikidata o, dove Wikidata tace, da confini storici approssimati (historical-basemaps).'));
     await altri();
   }};
 function destinazioni(n) {
