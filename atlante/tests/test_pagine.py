@@ -46,6 +46,15 @@ def test_le_grandezze_dei_caratteri_stanno_nella_scala():
     assert not fuori, 'grandezze fuori scala: ' + ', '.join(sorted(set(fuori)))
 
 
+def test_i_numeri_della_barra_sono_quelli_dei_dati():
+    # la barra dice su quanti pezzi lavora ogni strumento: se i dati cambiano e il file no, mente
+    import importlib.util, json
+    spec = importlib.util.spec_from_file_location('universi', WEB.parent / 'src/universi.py')
+    u = importlib.util.module_from_spec(spec); spec.loader.exec_module(u)
+    pubblicato = json.load(open(WEB / 'lib/universi.json', encoding='utf-8'))
+    assert pubblicato == u.misura(), 'lib/universi.json non è aggiornato: python3 atlante/src/universi.py'
+
+
 if __name__ == '__main__':
     import sys
     falliti = 0

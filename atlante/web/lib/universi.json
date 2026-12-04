@@ -1,0 +1,40 @@
+{
+ "nota": "Generato da atlante/src/universi.py; non si scrive a mano.",
+ "atlante": {
+  "pezzi": 14200,
+  "fili": [
+   {
+    "nome": "La porcellana blu e bianca",
+    "pezzi": 8977
+   },
+   {
+    "nome": "La lacca",
+    "pezzi": 5235
+   }
+  ],
+  "fonti": [
+   "Art Institute of Chicago",
+   "Cleveland Museum of Art",
+   "ColBase (musei nazionali giapponesi)",
+   "Metropolitan Museum",
+   "Wikidata",
+   "eMuseum (musei pubblici coreani)"
+  ],
+  "regola": "ogni pezzo entra in un filo con una regola dichiarata (per il blu e bianco: il catalogo nomina il blu, o la manifattura è nota per il blu)"
+ },
+ "temi": {
+  "pezzi": 14191,
+  "fonti": 6,
+  "istituzioni": 58,
+  "regola": "tutti i pezzi letti dalla base, con il materiale, il luogo, il periodo e il tipo che la fonte dichiara"
+ },
+ "ambiti": {
+  "pezzi": 14191,
+  "regola": "gli stessi pezzi dei Temi, raccolti nelle grandi famiglie di materia che la fonte dichiara"
+ },
+ "relazioni": {
+  "contesti": 1036,
+  "legami": 411,
+  "regola": "i legami fra contesti dichiarati da Wikidata; non contiene pezzi"
+ }
+}

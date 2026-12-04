@@ -77,7 +77,7 @@ function preparaRicerca() {
 function fraseProposta(x) {
   const v = x.valori;
   if (x.tipo === 'confronta_nel_tempo') return `${cap(nome(v.che_cosa))}: ${nome(v.dove_a)} e ${nome(v.dove_b)} a confronto, ${v.da}–${v.a}`;
-  if (x.tipo === 'chi_lo_dichiara') return `«${cap(nome(v.quando))}»: come lo datano fonti diverse`;
+  if (x.tipo === 'chi_lo_dichiara') return `Fonti diverse a confronto sulle date: «${nome(v.quando)}»`;
   if (x.tipo === 'dove_tacciono') return `Che cosa le fonti non dicono su: ${nome(v.che_cosa)}`;
   return `Dove sono oggi i pezzi fatti in ${nome(v.dove)}`;
 }
@@ -89,7 +89,7 @@ function vistaIniziale() {
     return el('button', {class: 'proposta', title: 'Scelta dai dati: ' + x.regola, onclick: () => vai(dest)}, fraseProposta(x));
   });
   const gruppo = (k, titolo) => el('div', {}, el('h3', {}, titolo), el('div', {class: 'chips'},
-    C.map((v, i) => [v, i]).filter(([v]) => v.k === k).slice(0, 12).map(([v, i]) => el('button', {onclick: () => vai({t: i})}, v.e[0], el('small', {}, NUM(v.n))))));
+    C.map((v, i) => [v, i]).filter(([v]) => v.k === k).sort(([a], [b]) => b.n - a.n).slice(0, 12).map(([v, i]) => el('button', {onclick: () => vai({t: i})}, v.e[0], el('small', {}, NUM(v.n))))));
   $('#vista').replaceChildren(
     el('p', {class: 'aiuto'}, 'Scrivi un materiale, un tipo d\'opera, un luogo, un periodo o una tecnica. Per ogni tema si vedono subito quanti pezzi ci sono, da dove vengono, di quando sono e dove le fonti tacciono.'),
     el('section', {class: 'blocco'}, el('h3', {}, 'Da dove partire'),
@@ -220,7 +220,10 @@ async function vistaTema(s) {
       dentro.length ? el('div', {class: 'blocco', style: 'margin-top:22px'}, el('h3', {}, 'Dentro questo tema'),
         el('div', {class: 'chips'}, dentro.map(b => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(C[b].n)))))) : null,
       vicini.length ? el('div', {class: 'blocco', style: 'margin-top:18px'}, el('h3', {}, 'Spesso negli stessi pezzi'),
-        el('div', {class: 'chips'}, vicini.map(([b, n]) => el('button', {onclick: () => vai({t: b})}, nome(b), el('small', {}, NUM(n)))))) : null),
+        // il numero di un vicino conta solo i pezzi che nominano proprio questo termine, il tema conta anche le sue varietà:
+        // senza dirlo, la stessa Cina avrebbe due numeri diversi nella stessa pagina
+        el('p', {class: 'sub', style: 'margin:0 0 8px'}, `Il numero conta i pezzi in cui la fonte nomina insieme «${nome(i)}» e l'altro termine${v.giu.length ? `. Nelle frasi in alto «${nome(i)}» comprende anche le sue varietà (${nome(v.giu[0])}${v.giu.length > 1 ? ' e altre' : ''}), per questo i numeri lì possono essere più alti` : ''}.`),
+        el('div', {class: 'chips'}, vicini.map(([b, n]) => el('button', {onclick: () => vai({t: b}), title: `Apri il tema «${nome(b)}»`}, nome(b), el('small', {}, NUM(n)))))) : null),
     el('section', {class: 'blocco'}, el('h3', {}, 'Che cosa vuoi sapere?'),
       el('div', {class: 'lenti', role: 'group', 'aria-label': 'Domande sul tema'},
         LENTI.map(([id, t]) => el('button', {'aria-pressed': String(s.l === id), onclick: () => vai(s.l === id ? {t: i} : {t: i, l: id})}, t))),

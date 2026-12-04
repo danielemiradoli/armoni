@@ -27,11 +27,16 @@ finche' non hanno dati, nasconderebbe proprio la cosa che l'Atlante esiste per
 mostrare.
 """
 import json
+import os
 import pathlib
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DOM = ROOT / 'web' / 'domanda'
+# In pubblicazione «Cerca un tema» si costruisce con le collezioni intere in una cartella temporanea
+# (armoni/pubblica.py, variabile ARMONI_DOMANDA): gli Ambiti vanno ricalcolati su quegli stessi file, altrimenti
+# sul sito la ceramica degli Ambiti conta i soli fili mentre la porcellana dei Temi conta tutte le collezioni.
+DOM = pathlib.Path(os.environ['ARMONI_DOMANDA']) if os.environ.get('ARMONI_DOMANDA') else ROOT / 'web' / 'domanda'
+USCITA = pathlib.Path(os.environ['ARMONI_AMBITI']) if os.environ.get('ARMONI_AMBITI') else ROOT / 'web' / 'ambiti.json'
 
 
 def leggi():
@@ -143,9 +148,10 @@ def main():
            'quarto': cat['parametri']['quarto'],   # il passo del tempo e' quello della base
            'conteggio': cfg['conteggio'], 'due_larghezze': cfg['due_larghezze'],
            'livelli': liv}
-    json.dump(out, open(ROOT / 'web/ambiti.json', 'w', encoding='utf-8'),
+    json.dump(out, open(USCITA, 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
-    scrivi_misure(cfg, liv)
+    if not os.environ.get('ARMONI_AMBITI'):  # le misure nel repository restano quelle del ramo main
+        scrivi_misure(cfg, liv)
     print(len(liv), 'livelli;', sum(l['pezzi'] for l in liv), 'pezzi contati per ambito (con sovrapposizioni fra ambiti)')
 
 

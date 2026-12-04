@@ -60,3 +60,23 @@ header{border-top:4px solid var(--strumento)}
 /* stessa altezza e stessi margini dell'intestazione in ogni pagina */
 html header{padding:8px 16px;min-height:58px;align-items:center;gap:12px}
 .am-fonti{text-decoration:none}
+/* Su quali pezzi lavora ogni strumento: il numero accanto alla barra, e il confronto fra gli strumenti */
+.am-universo{position:relative}
+.am-universo summary{list-style:none;cursor:pointer;font:500 var(--c1)/1 var(--sans);color:var(--mute);white-space:nowrap;
+ border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.am-universo summary::-webkit-details-marker{display:none}
+.am-universo summary:hover,.am-universo[open] summary{color:var(--ink);border-color:var(--strumento)}
+.am-pop{position:absolute;left:0;top:calc(100% + 8px);width:min(440px,calc(100vw - 32px));background:var(--panel);color:var(--ink);
+ border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:0 8px 28px rgb(16 28 70 / .18);z-index:80;font:400 var(--c2)/1.45 var(--sans)}
+.am-pop-t{font:600 var(--c3)/1.2 var(--serif);margin:0 0 8px}
+.am-pop dl{margin:0;display:grid;gap:8px}
+.am-pop dl>div{padding:6px 8px;border-radius:6px}.am-pop dl>div.qui{background:var(--co2)}
+.am-pop dt{display:flex;align-items:center;gap:7px;font-weight:600}
+.am-pop dt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tinta);flex:none}
+.am-pop dt[data-s=atlante]{--tinta:var(--s-atlante)}.am-pop dt[data-s=temi]{--tinta:var(--s-temi)}
+.am-pop dt[data-s=ambiti]{--tinta:var(--s-ambiti)}.am-pop dt[data-s=relazioni]{--tinta:var(--s-relazioni)}
+.am-pop dd{margin:2px 0 0 15px;color:var(--mute)}
+.am-pop-n{margin:10px 0 0;font-size:var(--c1);color:var(--mute)}
+@media(max-width:900px){.am-pop{position:fixed;left:16px;top:auto;margin-top:8px}}
+.am-strumenti li{flex:none}
+@media(max-width:900px){.am-barra{flex-wrap:wrap;row-gap:6px}.am-marchio{flex:1}.am-universo{order:2}.am-strumenti{order:3;flex:1 1 100%}}
