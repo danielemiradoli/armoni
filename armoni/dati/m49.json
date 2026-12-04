@@ -1,0 +1,3733 @@
+{
+"fonte": "UN Statistics Division, Standard Country or Area Codes for Statistical Use (M49), https://unstats.un.org/unsd/methodology/m49/overview/; legame con Wikidata attraverso P298 (ISO 3166-1 alpha-3)",
+"paesi": [
+{
+"iso3": "DZA",
+"m49": "012",
+"nome": "Algeria",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "EGY",
+"m49": "818",
+"nome": "Egypt",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "LBY",
+"m49": "434",
+"nome": "Libya",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "MAR",
+"m49": "504",
+"nome": "Morocco",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "SDN",
+"m49": "729",
+"nome": "Sudan",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "TUN",
+"m49": "788",
+"nome": "Tunisia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "ESH",
+"m49": "732",
+"nome": "Western Sahara",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "015",
+"sottoregione_nome": "Northern Africa"
+},
+{
+"iso3": "IOT",
+"m49": "086",
+"nome": "British Indian Ocean Territory",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "BDI",
+"m49": "108",
+"nome": "Burundi",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "COM",
+"m49": "174",
+"nome": "Comoros",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "DJI",
+"m49": "262",
+"nome": "Djibouti",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ERI",
+"m49": "232",
+"nome": "Eritrea",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ETH",
+"m49": "231",
+"nome": "Ethiopia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ATF",
+"m49": "260",
+"nome": "French Southern Territories",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "KEN",
+"m49": "404",
+"nome": "Kenya",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MDG",
+"m49": "450",
+"nome": "Madagascar",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MWI",
+"m49": "454",
+"nome": "Malawi",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MUS",
+"m49": "480",
+"nome": "Mauritius",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MYT",
+"m49": "175",
+"nome": "Mayotte",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MOZ",
+"m49": "508",
+"nome": "Mozambique",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "REU",
+"m49": "638",
+"nome": "Réunion",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "RWA",
+"m49": "646",
+"nome": "Rwanda",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SYC",
+"m49": "690",
+"nome": "Seychelles",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SOM",
+"m49": "706",
+"nome": "Somalia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SSD",
+"m49": "728",
+"nome": "South Sudan",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "UGA",
+"m49": "800",
+"nome": "Uganda",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "TZA",
+"m49": "834",
+"nome": "United Republic of Tanzania",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ZMB",
+"m49": "894",
+"nome": "Zambia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ZWE",
+"m49": "716",
+"nome": "Zimbabwe",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "AGO",
+"m49": "024",
+"nome": "Angola",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "CMR",
+"m49": "120",
+"nome": "Cameroon",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "CAF",
+"m49": "140",
+"nome": "Central African Republic",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "TCD",
+"m49": "148",
+"nome": "Chad",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "COG",
+"m49": "178",
+"nome": "Congo",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "COD",
+"m49": "180",
+"nome": "Democratic Republic of the Congo",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GNQ",
+"m49": "226",
+"nome": "Equatorial Guinea",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GAB",
+"m49": "266",
+"nome": "Gabon",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "STP",
+"m49": "678",
+"nome": "Sao Tome and Principe",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "BWA",
+"m49": "072",
+"nome": "Botswana",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SWZ",
+"m49": "748",
+"nome": "Eswatini",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "LSO",
+"m49": "426",
+"nome": "Lesotho",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "NAM",
+"m49": "516",
+"nome": "Namibia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "ZAF",
+"m49": "710",
+"nome": "South Africa",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "BEN",
+"m49": "204",
+"nome": "Benin",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "BFA",
+"m49": "854",
+"nome": "Burkina Faso",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "CPV",
+"m49": "132",
+"nome": "Cabo Verde",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "CIV",
+"m49": "384",
+"nome": "Côte d’Ivoire",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GMB",
+"m49": "270",
+"nome": "Gambia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GHA",
+"m49": "288",
+"nome": "Ghana",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GIN",
+"m49": "324",
+"nome": "Guinea",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "GNB",
+"m49": "624",
+"nome": "Guinea-Bissau",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "LBR",
+"m49": "430",
+"nome": "Liberia",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MLI",
+"m49": "466",
+"nome": "Mali",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "MRT",
+"m49": "478",
+"nome": "Mauritania",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "NER",
+"m49": "562",
+"nome": "Niger",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "NGA",
+"m49": "566",
+"nome": "Nigeria",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SHN",
+"m49": "654",
+"nome": "Saint Helena",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SEN",
+"m49": "686",
+"nome": "Senegal",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "SLE",
+"m49": "694",
+"nome": "Sierra Leone",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "TGO",
+"m49": "768",
+"nome": "Togo",
+"regione": "002",
+"regione_nome": "Africa",
+"sottoregione": "202",
+"sottoregione_nome": "Sub-Saharan Africa"
+},
+{
+"iso3": "AIA",
+"m49": "660",
+"nome": "Anguilla",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "ATG",
+"m49": "028",
+"nome": "Antigua and Barbuda",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "ABW",
+"m49": "533",
+"nome": "Aruba",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BHS",
+"m49": "044",
+"nome": "Bahamas",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BRB",
+"m49": "052",
+"nome": "Barbados",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BES",
+"m49": "535",
+"nome": "Bonaire, Sint Eustatius and Saba",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "VGB",
+"m49": "092",
+"nome": "British Virgin Islands",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "CYM",
+"m49": "136",
+"nome": "Cayman Islands",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "CUB",
+"m49": "192",
+"nome": "Cuba",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "CUW",
+"m49": "531",
+"nome": "Curaçao",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "DMA",
+"m49": "212",
+"nome": "Dominica",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "DOM",
+"m49": "214",
+"nome": "Dominican Republic",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "GRD",
+"m49": "308",
+"nome": "Grenada",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "GLP",
+"m49": "312",
+"nome": "Guadeloupe",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "HTI",
+"m49": "332",
+"nome": "Haiti",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "JAM",
+"m49": "388",
+"nome": "Jamaica",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "MTQ",
+"m49": "474",
+"nome": "Martinique",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "MSR",
+"m49": "500",
+"nome": "Montserrat",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "PRI",
+"m49": "630",
+"nome": "Puerto Rico",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BLM",
+"m49": "652",
+"nome": "Saint Barthélemy",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "KNA",
+"m49": "659",
+"nome": "Saint Kitts and Nevis",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "LCA",
+"m49": "662",
+"nome": "Saint Lucia",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "MAF",
+"m49": "663",
+"nome": "Saint Martin (French Part)",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "VCT",
+"m49": "670",
+"nome": "Saint Vincent and the Grenadines",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "SXM",
+"m49": "534",
+"nome": "Sint Maarten (Dutch part)",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "TTO",
+"m49": "780",
+"nome": "Trinidad and Tobago",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "TCA",
+"m49": "796",
+"nome": "Turks and Caicos Islands",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "VIR",
+"m49": "850",
+"nome": "United States Virgin Islands",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BLZ",
+"m49": "084",
+"nome": "Belize",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "CRI",
+"m49": "188",
+"nome": "Costa Rica",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "SLV",
+"m49": "222",
+"nome": "El Salvador",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "GTM",
+"m49": "320",
+"nome": "Guatemala",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "HND",
+"m49": "340",
+"nome": "Honduras",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "MEX",
+"m49": "484",
+"nome": "Mexico",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "NIC",
+"m49": "558",
+"nome": "Nicaragua",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "PAN",
+"m49": "591",
+"nome": "Panama",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "ARG",
+"m49": "032",
+"nome": "Argentina",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BOL",
+"m49": "068",
+"nome": "Bolivia (Plurinational State of)",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BVT",
+"m49": "074",
+"nome": "Bouvet Island",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BRA",
+"m49": "076",
+"nome": "Brazil",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "CHL",
+"m49": "152",
+"nome": "Chile",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "COL",
+"m49": "170",
+"nome": "Colombia",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "ECU",
+"m49": "218",
+"nome": "Ecuador",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "FLK",
+"m49": "238",
+"nome": "Falkland Islands (Malvinas)",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "GUF",
+"m49": "254",
+"nome": "French Guiana",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "GUY",
+"m49": "328",
+"nome": "Guyana",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "PRY",
+"m49": "600",
+"nome": "Paraguay",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "PER",
+"m49": "604",
+"nome": "Peru",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "SGS",
+"m49": "239",
+"nome": "South Georgia and the South Sandwich Islands",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "SUR",
+"m49": "740",
+"nome": "Suriname",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "URY",
+"m49": "858",
+"nome": "Uruguay",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "VEN",
+"m49": "862",
+"nome": "Venezuela (Bolivarian Republic of)",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "419",
+"sottoregione_nome": "Latin America and the Caribbean"
+},
+{
+"iso3": "BMU",
+"m49": "060",
+"nome": "Bermuda",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "021",
+"sottoregione_nome": "Northern America"
+},
+{
+"iso3": "CAN",
+"m49": "124",
+"nome": "Canada",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "021",
+"sottoregione_nome": "Northern America"
+},
+{
+"iso3": "GRL",
+"m49": "304",
+"nome": "Greenland",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "021",
+"sottoregione_nome": "Northern America"
+},
+{
+"iso3": "SPM",
+"m49": "666",
+"nome": "Saint Pierre and Miquelon",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "021",
+"sottoregione_nome": "Northern America"
+},
+{
+"iso3": "USA",
+"m49": "840",
+"nome": "United States of America",
+"regione": "019",
+"regione_nome": "Americas",
+"sottoregione": "021",
+"sottoregione_nome": "Northern America"
+},
+{
+"iso3": "ATA",
+"m49": "010",
+"nome": "Antarctica",
+"regione": "",
+"regione_nome": "",
+"sottoregione": "",
+"sottoregione_nome": ""
+},
+{
+"iso3": "KAZ",
+"m49": "398",
+"nome": "Kazakhstan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "143",
+"sottoregione_nome": "Central Asia"
+},
+{
+"iso3": "KGZ",
+"m49": "417",
+"nome": "Kyrgyzstan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "143",
+"sottoregione_nome": "Central Asia"
+},
+{
+"iso3": "TJK",
+"m49": "762",
+"nome": "Tajikistan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "143",
+"sottoregione_nome": "Central Asia"
+},
+{
+"iso3": "TKM",
+"m49": "795",
+"nome": "Turkmenistan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "143",
+"sottoregione_nome": "Central Asia"
+},
+{
+"iso3": "UZB",
+"m49": "860",
+"nome": "Uzbekistan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "143",
+"sottoregione_nome": "Central Asia"
+},
+{
+"iso3": "CHN",
+"m49": "156",
+"nome": "China",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "HKG",
+"m49": "344",
+"nome": "China, Hong Kong Special Administrative Region",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "MAC",
+"m49": "446",
+"nome": "China, Macao Special Administrative Region",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "PRK",
+"m49": "408",
+"nome": "Democratic People's Republic of Korea",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "JPN",
+"m49": "392",
+"nome": "Japan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "MNG",
+"m49": "496",
+"nome": "Mongolia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "KOR",
+"m49": "410",
+"nome": "Republic of Korea",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "030",
+"sottoregione_nome": "Eastern Asia"
+},
+{
+"iso3": "BRN",
+"m49": "096",
+"nome": "Brunei Darussalam",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "KHM",
+"m49": "116",
+"nome": "Cambodia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "IDN",
+"m49": "360",
+"nome": "Indonesia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "LAO",
+"m49": "418",
+"nome": "Lao People's Democratic Republic",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "MYS",
+"m49": "458",
+"nome": "Malaysia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "MMR",
+"m49": "104",
+"nome": "Myanmar",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "PHL",
+"m49": "608",
+"nome": "Philippines",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "SGP",
+"m49": "702",
+"nome": "Singapore",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "THA",
+"m49": "764",
+"nome": "Thailand",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "TLS",
+"m49": "626",
+"nome": "Timor-Leste",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "VNM",
+"m49": "704",
+"nome": "Viet Nam",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "035",
+"sottoregione_nome": "South-eastern Asia"
+},
+{
+"iso3": "AFG",
+"m49": "004",
+"nome": "Afghanistan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "BGD",
+"m49": "050",
+"nome": "Bangladesh",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "BTN",
+"m49": "064",
+"nome": "Bhutan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "IND",
+"m49": "356",
+"nome": "India",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "IRN",
+"m49": "364",
+"nome": "Iran (Islamic Republic of)",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "MDV",
+"m49": "462",
+"nome": "Maldives",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "NPL",
+"m49": "524",
+"nome": "Nepal",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "PAK",
+"m49": "586",
+"nome": "Pakistan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "LKA",
+"m49": "144",
+"nome": "Sri Lanka",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "034",
+"sottoregione_nome": "Southern Asia"
+},
+{
+"iso3": "ARM",
+"m49": "051",
+"nome": "Armenia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "AZE",
+"m49": "031",
+"nome": "Azerbaijan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "BHR",
+"m49": "048",
+"nome": "Bahrain",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "CYP",
+"m49": "196",
+"nome": "Cyprus",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "GEO",
+"m49": "268",
+"nome": "Georgia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "IRQ",
+"m49": "368",
+"nome": "Iraq",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "ISR",
+"m49": "376",
+"nome": "Israel",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "JOR",
+"m49": "400",
+"nome": "Jordan",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "KWT",
+"m49": "414",
+"nome": "Kuwait",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "LBN",
+"m49": "422",
+"nome": "Lebanon",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "OMN",
+"m49": "512",
+"nome": "Oman",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "QAT",
+"m49": "634",
+"nome": "Qatar",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "SAU",
+"m49": "682",
+"nome": "Saudi Arabia",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "PSE",
+"m49": "275",
+"nome": "State of Palestine",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "SYR",
+"m49": "760",
+"nome": "Syrian Arab Republic",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "TUR",
+"m49": "792",
+"nome": "Türkiye",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "ARE",
+"m49": "784",
+"nome": "United Arab Emirates",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "YEM",
+"m49": "887",
+"nome": "Yemen",
+"regione": "142",
+"regione_nome": "Asia",
+"sottoregione": "145",
+"sottoregione_nome": "Western Asia"
+},
+{
+"iso3": "BLR",
+"m49": "112",
+"nome": "Belarus",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "BGR",
+"m49": "100",
+"nome": "Bulgaria",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "CZE",
+"m49": "203",
+"nome": "Czechia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "HUN",
+"m49": "348",
+"nome": "Hungary",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "POL",
+"m49": "616",
+"nome": "Poland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "MDA",
+"m49": "498",
+"nome": "Republic of Moldova",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "ROU",
+"m49": "642",
+"nome": "Romania",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "RUS",
+"m49": "643",
+"nome": "Russian Federation",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "SVK",
+"m49": "703",
+"nome": "Slovakia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "UKR",
+"m49": "804",
+"nome": "Ukraine",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "151",
+"sottoregione_nome": "Eastern Europe"
+},
+{
+"iso3": "ALA",
+"m49": "248",
+"nome": "Åland Islands",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "DNK",
+"m49": "208",
+"nome": "Denmark",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "EST",
+"m49": "233",
+"nome": "Estonia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "FRO",
+"m49": "234",
+"nome": "Faroe Islands",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "FIN",
+"m49": "246",
+"nome": "Finland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "GGY",
+"m49": "831",
+"nome": "Guernsey",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "ISL",
+"m49": "352",
+"nome": "Iceland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "IRL",
+"m49": "372",
+"nome": "Ireland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "IMN",
+"m49": "833",
+"nome": "Isle of Man",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "JEY",
+"m49": "832",
+"nome": "Jersey",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "LVA",
+"m49": "428",
+"nome": "Latvia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "LTU",
+"m49": "440",
+"nome": "Lithuania",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "NOR",
+"m49": "578",
+"nome": "Norway",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "SJM",
+"m49": "744",
+"nome": "Svalbard and Jan Mayen Islands",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "SWE",
+"m49": "752",
+"nome": "Sweden",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "GBR",
+"m49": "826",
+"nome": "United Kingdom of Great Britain and Northern Ireland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "154",
+"sottoregione_nome": "Northern Europe"
+},
+{
+"iso3": "ALB",
+"m49": "008",
+"nome": "Albania",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "AND",
+"m49": "020",
+"nome": "Andorra",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "BIH",
+"m49": "070",
+"nome": "Bosnia and Herzegovina",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "HRV",
+"m49": "191",
+"nome": "Croatia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "GIB",
+"m49": "292",
+"nome": "Gibraltar",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "GRC",
+"m49": "300",
+"nome": "Greece",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "VAT",
+"m49": "336",
+"nome": "Holy See",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "ITA",
+"m49": "380",
+"nome": "Italy",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "MLT",
+"m49": "470",
+"nome": "Malta",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "MNE",
+"m49": "499",
+"nome": "Montenegro",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "MKD",
+"m49": "807",
+"nome": "North Macedonia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "PRT",
+"m49": "620",
+"nome": "Portugal",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "SMR",
+"m49": "674",
+"nome": "San Marino",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "SRB",
+"m49": "688",
+"nome": "Serbia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "SVN",
+"m49": "705",
+"nome": "Slovenia",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "ESP",
+"m49": "724",
+"nome": "Spain",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "039",
+"sottoregione_nome": "Southern Europe"
+},
+{
+"iso3": "AUT",
+"m49": "040",
+"nome": "Austria",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "BEL",
+"m49": "056",
+"nome": "Belgium",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "FRA",
+"m49": "250",
+"nome": "France",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "DEU",
+"m49": "276",
+"nome": "Germany",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "LIE",
+"m49": "438",
+"nome": "Liechtenstein",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "LUX",
+"m49": "442",
+"nome": "Luxembourg",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "MCO",
+"m49": "492",
+"nome": "Monaco",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "NLD",
+"m49": "528",
+"nome": "Netherlands (Kingdom of the)",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "CHE",
+"m49": "756",
+"nome": "Switzerland",
+"regione": "150",
+"regione_nome": "Europe",
+"sottoregione": "155",
+"sottoregione_nome": "Western Europe"
+},
+{
+"iso3": "AUS",
+"m49": "036",
+"nome": "Australia",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "CXR",
+"m49": "162",
+"nome": "Christmas Island",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "CCK",
+"m49": "166",
+"nome": "Cocos (Keeling) Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "HMD",
+"m49": "334",
+"nome": "Heard Island and McDonald Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "NZL",
+"m49": "554",
+"nome": "New Zealand",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "NFK",
+"m49": "574",
+"nome": "Norfolk Island",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "053",
+"sottoregione_nome": "Australia and New Zealand"
+},
+{
+"iso3": "FJI",
+"m49": "242",
+"nome": "Fiji",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "054",
+"sottoregione_nome": "Melanesia"
+},
+{
+"iso3": "NCL",
+"m49": "540",
+"nome": "New Caledonia",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "054",
+"sottoregione_nome": "Melanesia"
+},
+{
+"iso3": "PNG",
+"m49": "598",
+"nome": "Papua New Guinea",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "054",
+"sottoregione_nome": "Melanesia"
+},
+{
+"iso3": "SLB",
+"m49": "090",
+"nome": "Solomon Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "054",
+"sottoregione_nome": "Melanesia"
+},
+{
+"iso3": "VUT",
+"m49": "548",
+"nome": "Vanuatu",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "054",
+"sottoregione_nome": "Melanesia"
+},
+{
+"iso3": "GUM",
+"m49": "316",
+"nome": "Guam",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "KIR",
+"m49": "296",
+"nome": "Kiribati",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "MHL",
+"m49": "584",
+"nome": "Marshall Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "FSM",
+"m49": "583",
+"nome": "Micronesia (Federated States of)",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "NRU",
+"m49": "520",
+"nome": "Naoero",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "MNP",
+"m49": "580",
+"nome": "Northern Mariana Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "PLW",
+"m49": "585",
+"nome": "Palau",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "UMI",
+"m49": "581",
+"nome": "United States Minor Outlying Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "057",
+"sottoregione_nome": "Micronesia"
+},
+{
+"iso3": "ASM",
+"m49": "016",
+"nome": "American Samoa",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "COK",
+"m49": "184",
+"nome": "Cook Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "PYF",
+"m49": "258",
+"nome": "French Polynesia",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "NIU",
+"m49": "570",
+"nome": "Niue",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "PCN",
+"m49": "612",
+"nome": "Pitcairn",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "WSM",
+"m49": "882",
+"nome": "Samoa",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "TKL",
+"m49": "772",
+"nome": "Tokelau",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "TON",
+"m49": "776",
+"nome": "Tonga",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "TUV",
+"m49": "798",
+"nome": "Tuvalu",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+},
+{
+"iso3": "WLF",
+"m49": "876",
+"nome": "Wallis and Futuna Islands",
+"regione": "009",
+"regione_nome": "Oceania",
+"sottoregione": "061",
+"sottoregione_nome": "Polynesia"
+}
+],
+"per_qid": {
+"Q851": {
+"iso3": "SAU",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q854": {
+"iso3": "LKA",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q858": {
+"iso3": "SYR",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q863": {
+"iso3": "TJK",
+"regione": "142",
+"sottoregione": "143",
+"nome": "Central Asia"
+},
+"Q869": {
+"iso3": "THA",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q874": {
+"iso3": "TKM",
+"regione": "142",
+"sottoregione": "143",
+"nome": "Central Asia"
+},
+"Q878": {
+"iso3": "ARE",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q881": {
+"iso3": "VNM",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q884": {
+"iso3": "KOR",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q889": {
+"iso3": "AFG",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q902": {
+"iso3": "BGD",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q912": {
+"iso3": "MLI",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q916": {
+"iso3": "AGO",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q917": {
+"iso3": "BTN",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q921": {
+"iso3": "BRN",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q924": {
+"iso3": "TZA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q928": {
+"iso3": "PHL",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q929": {
+"iso3": "CAF",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q945": {
+"iso3": "TGO",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q948": {
+"iso3": "TUN",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q954": {
+"iso3": "ZWE",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q953": {
+"iso3": "ZMB",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q958": {
+"iso3": "SSD",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q962": {
+"iso3": "BEN",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q963": {
+"iso3": "BWA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q967": {
+"iso3": "BDI",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q965": {
+"iso3": "BFA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q970": {
+"iso3": "COM",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q971": {
+"iso3": "COG",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q974": {
+"iso3": "COD",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q977": {
+"iso3": "DJI",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q983": {
+"iso3": "GNQ",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q986": {
+"iso3": "ERI",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1000": {
+"iso3": "GAB",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1006": {
+"iso3": "GIN",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1007": {
+"iso3": "GNB",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1005": {
+"iso3": "GMB",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1011": {
+"iso3": "CPV",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1008": {
+"iso3": "CIV",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1009": {
+"iso3": "CMR",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1014": {
+"iso3": "LBR",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1013": {
+"iso3": "LSO",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1019": {
+"iso3": "MDG",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1016": {
+"iso3": "LBY",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q1020": {
+"iso3": "MWI",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1027": {
+"iso3": "MUS",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1025": {
+"iso3": "MRT",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1030": {
+"iso3": "NAM",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1028": {
+"iso3": "MAR",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q1029": {
+"iso3": "MOZ",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1032": {
+"iso3": "NER",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1033": {
+"iso3": "NGA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1039": {
+"iso3": "STP",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1036": {
+"iso3": "UGA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1037": {
+"iso3": "RWA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1042": {
+"iso3": "SYC",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1041": {
+"iso3": "SEN",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1044": {
+"iso3": "SLE",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1045": {
+"iso3": "SOM",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1050": {
+"iso3": "SWZ",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q1049": {
+"iso3": "SDN",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q1183": {
+"iso3": "PRI",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q1410": {
+"iso3": "GIB",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q3769": {
+"iso3": "GUF",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q4628": {
+"iso3": "FRO",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q5689": {
+"iso3": "ALA",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q5785": {
+"iso3": "CYM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q6250": {
+"iso3": "ESH",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q8646": {
+"iso3": "HKG",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q9648": {
+"iso3": "FLK",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q9676": {
+"iso3": "IMN",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q11703": {
+"iso3": "VIR",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q13353": {
+"iso3": "MSR",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q14773": {
+"iso3": "MAC",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q16635": {
+"iso3": "GUM",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q16641": {
+"iso3": "ASM",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q16644": {
+"iso3": "MNP",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q16645": {
+"iso3": "UMI",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q17012": {
+"iso3": "GLP",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q17054": {
+"iso3": "MTQ",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q17063": {
+"iso3": "MYT",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q17070": {
+"iso3": "REU",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q18221": {
+"iso3": "TCA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q21203": {
+"iso3": "ABW",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q23408": {
+"iso3": "BVT",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q23635": {
+"iso3": "BMU",
+"regione": "019",
+"sottoregione": "021",
+"nome": "Northern America"
+},
+"Q25230": {
+"iso3": "GGY",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q25228": {
+"iso3": "AIA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q25279": {
+"iso3": "CUW",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q25305": {
+"iso3": "VGB",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q25362": {
+"iso3": "BLM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q26273": {
+"iso3": "SXM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q26988": {
+"iso3": "COK",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q27561": {
+"iso3": "BES",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q29999": {
+"iso3": "NLD",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q30971": {
+"iso3": "PYF",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q31057": {
+"iso3": "NFK",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q31063": {
+"iso3": "CXR",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q16": {
+"iso3": "CAN",
+"regione": "019",
+"sottoregione": "021",
+"nome": "Northern America"
+},
+"Q17": {
+"iso3": "JPN",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q20": {
+"iso3": "NOR",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q27": {
+"iso3": "IRL",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q30": {
+"iso3": "USA",
+"regione": "019",
+"sottoregione": "021",
+"nome": "Northern America"
+},
+"Q31": {
+"iso3": "BEL",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q28": {
+"iso3": "HUN",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q29": {
+"iso3": "ESP",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q34": {
+"iso3": "SWE",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q35": {
+"iso3": "DNK",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q32": {
+"iso3": "LUX",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q33": {
+"iso3": "FIN",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q38": {
+"iso3": "ITA",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q39": {
+"iso3": "CHE",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q36": {
+"iso3": "POL",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q37": {
+"iso3": "LTU",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q43": {
+"iso3": "TUR",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q40": {
+"iso3": "AUT",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q41": {
+"iso3": "GRC",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q45": {
+"iso3": "PRT",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q51": {
+"iso3": "ATA",
+"regione": "",
+"sottoregione": "",
+"nome": ""
+},
+"Q79": {
+"iso3": "EGY",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q77": {
+"iso3": "URY",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q96": {
+"iso3": "MEX",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q114": {
+"iso3": "KEN",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q115": {
+"iso3": "ETH",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q117": {
+"iso3": "GHA",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q142": {
+"iso3": "FRA",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q145": {
+"iso3": "GBR",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q148": {
+"iso3": "CHN",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q155": {
+"iso3": "BRA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q159": {
+"iso3": "RUS",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q183": {
+"iso3": "DEU",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q184": {
+"iso3": "BLR",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q191": {
+"iso3": "EST",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q189": {
+"iso3": "ISL",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q211": {
+"iso3": "LVA",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q214": {
+"iso3": "SVK",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q215": {
+"iso3": "SVN",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q212": {
+"iso3": "UKR",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q213": {
+"iso3": "CZE",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q218": {
+"iso3": "ROU",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q219": {
+"iso3": "BGR",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q217": {
+"iso3": "MDA",
+"regione": "150",
+"sottoregione": "151",
+"nome": "Eastern Europe"
+},
+"Q222": {
+"iso3": "ALB",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q223": {
+"iso3": "GRL",
+"regione": "019",
+"sottoregione": "021",
+"nome": "Northern America"
+},
+"Q221": {
+"iso3": "MKD",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q227": {
+"iso3": "AZE",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q224": {
+"iso3": "HRV",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q225": {
+"iso3": "BIH",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q230": {
+"iso3": "GEO",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q228": {
+"iso3": "AND",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q229": {
+"iso3": "CYP",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q235": {
+"iso3": "MCO",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q232": {
+"iso3": "KAZ",
+"regione": "142",
+"sottoregione": "143",
+"nome": "Central Asia"
+},
+"Q233": {
+"iso3": "MLT",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q238": {
+"iso3": "SMR",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q236": {
+"iso3": "MNE",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q237": {
+"iso3": "VAT",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q242": {
+"iso3": "BLZ",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q241": {
+"iso3": "CUB",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q244": {
+"iso3": "BRB",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q252": {
+"iso3": "IDN",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q33788": {
+"iso3": "NCL",
+"regione": "009",
+"sottoregione": "054",
+"nome": "Melanesia"
+},
+"Q34020": {
+"iso3": "NIU",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q34617": {
+"iso3": "SPM",
+"regione": "019",
+"sottoregione": "021",
+"nome": "Northern America"
+},
+"Q35086": {
+"iso3": "SGS",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q35555": {
+"iso3": "WLF",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q35672": {
+"iso3": "PCN",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q36004": {
+"iso3": "CCK",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q36823": {
+"iso3": "TKL",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q43448": {
+"iso3": "IOT",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q126125": {
+"iso3": "MAF",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q129003": {
+"iso3": "ATF",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q131198": {
+"iso3": "HMD",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q192184": {
+"iso3": "SHN",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q219060": {
+"iso3": "PSE",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q407199": {
+"iso3": "PSE",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q842829": {
+"iso3": "SJM",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q258": {
+"iso3": "ZAF",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q262": {
+"iso3": "DZA",
+"regione": "002",
+"sottoregione": "015",
+"nome": "Northern Africa"
+},
+"Q265": {
+"iso3": "UZB",
+"regione": "142",
+"sottoregione": "143",
+"nome": "Central Asia"
+},
+"Q298": {
+"iso3": "CHL",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q334": {
+"iso3": "SGP",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q347": {
+"iso3": "LIE",
+"regione": "150",
+"sottoregione": "155",
+"nome": "Western Europe"
+},
+"Q398": {
+"iso3": "BHR",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q399": {
+"iso3": "ARM",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q403": {
+"iso3": "SRB",
+"regione": "150",
+"sottoregione": "039",
+"nome": "Southern Europe"
+},
+"Q408": {
+"iso3": "AUS",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q414": {
+"iso3": "ARG",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q419": {
+"iso3": "PER",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q423": {
+"iso3": "PRK",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q424": {
+"iso3": "KHM",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q574": {
+"iso3": "TLS",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q657": {
+"iso3": "TCD",
+"regione": "002",
+"sottoregione": "202",
+"nome": "Sub-Saharan Africa"
+},
+"Q664": {
+"iso3": "NZL",
+"regione": "009",
+"sottoregione": "053",
+"nome": "Australia and New Zealand"
+},
+"Q668": {
+"iso3": "IND",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q672": {
+"iso3": "TUV",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q678": {
+"iso3": "TON",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q683": {
+"iso3": "WSM",
+"regione": "009",
+"sottoregione": "061",
+"nome": "Polynesia"
+},
+"Q686": {
+"iso3": "VUT",
+"regione": "009",
+"sottoregione": "054",
+"nome": "Melanesia"
+},
+"Q685": {
+"iso3": "SLB",
+"regione": "009",
+"sottoregione": "054",
+"nome": "Melanesia"
+},
+"Q691": {
+"iso3": "PNG",
+"regione": "009",
+"sottoregione": "054",
+"nome": "Melanesia"
+},
+"Q695": {
+"iso3": "PLW",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q697": {
+"iso3": "NRU",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q702": {
+"iso3": "FSM",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q710": {
+"iso3": "KIR",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q711": {
+"iso3": "MNG",
+"regione": "142",
+"sottoregione": "030",
+"nome": "Eastern Asia"
+},
+"Q709": {
+"iso3": "MHL",
+"regione": "009",
+"sottoregione": "057",
+"nome": "Micronesia"
+},
+"Q712": {
+"iso3": "FJI",
+"regione": "009",
+"sottoregione": "054",
+"nome": "Melanesia"
+},
+"Q717": {
+"iso3": "VEN",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q730": {
+"iso3": "SUR",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q734": {
+"iso3": "GUY",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q733": {
+"iso3": "PRY",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q739": {
+"iso3": "COL",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q736": {
+"iso3": "ECU",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q750": {
+"iso3": "BOL",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q754": {
+"iso3": "TTO",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q757": {
+"iso3": "VCT",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q763": {
+"iso3": "KNA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q760": {
+"iso3": "LCA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q766": {
+"iso3": "JAM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q769": {
+"iso3": "GRD",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q774": {
+"iso3": "GTM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q778": {
+"iso3": "BHS",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q783": {
+"iso3": "HND",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q781": {
+"iso3": "ATG",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q786": {
+"iso3": "DOM",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q784": {
+"iso3": "DMA",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q785": {
+"iso3": "JEY",
+"regione": "150",
+"sottoregione": "154",
+"nome": "Northern Europe"
+},
+"Q790": {
+"iso3": "HTI",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q794": {
+"iso3": "IRN",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q792": {
+"iso3": "SLV",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q796": {
+"iso3": "IRQ",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q800": {
+"iso3": "CRI",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q801": {
+"iso3": "ISR",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q804": {
+"iso3": "PAN",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q805": {
+"iso3": "YEM",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q810": {
+"iso3": "JOR",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q811": {
+"iso3": "NIC",
+"regione": "019",
+"sottoregione": "419",
+"nome": "Latin America and the Caribbean"
+},
+"Q813": {
+"iso3": "KGZ",
+"regione": "142",
+"sottoregione": "143",
+"nome": "Central Asia"
+},
+"Q819": {
+"iso3": "LAO",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q817": {
+"iso3": "KWT",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q822": {
+"iso3": "LBN",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q826": {
+"iso3": "MDV",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q833": {
+"iso3": "MYS",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q836": {
+"iso3": "MMR",
+"regione": "142",
+"sottoregione": "035",
+"nome": "South-eastern Asia"
+},
+"Q837": {
+"iso3": "NPL",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q842": {
+"iso3": "OMN",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+},
+"Q843": {
+"iso3": "PAK",
+"regione": "142",
+"sottoregione": "034",
+"nome": "Southern Asia"
+},
+"Q846": {
+"iso3": "QAT",
+"regione": "142",
+"sottoregione": "145",
+"nome": "Western Asia"
+}
+}
+}

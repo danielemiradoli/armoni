@@ -1,5 +1,6 @@
 """Il costruttore della domanda: tipi di domanda come configurazione e indice statico (armoni/indice.py)."""
 import json, re, tomllib
+from itertools import combinations
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[1]
@@ -122,3 +123,78 @@ def test_le_righe_dei_pezzi_finiscono_con_stato_codice_fili():
     righe = PAC('pezzi', 0)
     r = next(iter(righe.values())) if isinstance(righe, dict) else righe[0]
     assert len(r) == 15 and isinstance(r[13], str) and r[13] and isinstance(r[14], list)
+
+
+def test_le_proposte_rispettano_i_criteri_del_4_dicembre():
+    """«Da dove partire»: i tre criteri approvati da Daniele il 4 dicembre 2026.
+
+    Prima le regole premiavano solo i numeri, e i numeri piu' grandi stanno nelle
+    collezioni americane ed europee, dove stanno anche i disegni e le stampe: la prima
+    schermata dei Temi proponeva «Grafite: Stati Uniti e Francia a confronto» e
+    ripeteva lo squilibrio che ArMoni esiste per mostrare.
+
+    I criteri, uno per volta:
+     1. il tema di un confronto non e' uno strumento per disegnare o scrivere;
+     2. i due luoghi stanno in macroregioni UN M49 diverse, almeno uno fuori da Europa
+        e America settentrionale, e nessuno dentro l'altro;
+     3. al massimo due proposte per tipo di domanda, e mai due sullo stesso tema.
+    """
+    import sys
+    sys.path.insert(0, str(RADICE))
+    from armoni import indice as I
+    from collections import Counter
+
+    # Il numero sta scritto qui, non preso da indice.py: se lo prendesse di la', una
+    # modifica del programma cambierebbe anche la misura che dovrebbe giudicarlo, e il
+    # test direbbe sempre di si'. Alla fine si controlla che le due parti coincidano.
+    MAX_PER_TIPO = 2
+    STRUMENTI = ('Q121916', 'Q26972858')   # strumento di scrittura, strumento per disegnare
+
+    part = CAT['partenze']
+    # macroregione e contenimento si leggono con le funzioni del programma: qui si
+    # giudicano i criteri, non il modo di risalire la geografia
+    antenati = lambda i: I._antenati(C, i)
+    macro = lambda i: I._macroregione(C, i)
+    ricco = lambda i: I._europa_o_nordamerica(C, i)
+
+    # nel catalogo pubblicato i valori di una proposta sono gia' posizioni in «concetti»
+    def idx(x):
+        return x if isinstance(x, int) and 0 <= x < len(C) else None
+
+    # criterio 3
+    per_tipo = Counter(x['tipo'] for x in part)
+    assert all(n <= MAX_PER_TIPO for n in per_tipo.values()), f'troppe proposte per tipo: {per_tipo}'
+    temi = [x['valori']['che_cosa'] for x in part if 'che_cosa' in x['valori']]
+    assert len(temi) == len(set(temi)), f'due proposte sullo stesso tema: {temi}'
+
+    dove_si_trova = []
+    for x in part:
+        v = x['valori']
+        if 'che_cosa' in v:
+            i = idx(v['che_cosa'])
+            # criterio 1
+            assert i is not None and not any(C[j].get('q') in STRUMENTI for j in antenati(i) | {i}), \
+                f"{v['che_cosa']}: e' uno strumento per disegnare o scrivere, non materia di un'opera"
+        if x['tipo'] == 'confronta_nel_tempo':
+            a, b = idx(v['dove_a']), idx(v['dove_b'])
+            assert a is not None and b is not None
+            # criterio 2. Prima il contenimento: un luogo dentro un altro ha quasi
+            # sempre anche la stessa macroregione, e il messaggio piu' preciso aiuta
+            # chi legge il fallimento.
+            assert a not in antenati(b) and b not in antenati(a), \
+                f"{v['dove_a']} e {v['dove_b']}: uno sta dentro l'altro"
+            ra, rb = macro(a), macro(b)
+            assert ra and rb and ra != rb, f"{v['dove_a']} e {v['dove_b']}: stessa macroregione ({ra})"
+            assert not (ricco(a) and ricco(b)), \
+                f"{v['dove_a']} e {v['dove_b']}: tutti e due in Europa o Nord America"
+        if x['tipo'] == 'dove_si_trova':
+            dove_si_trova.append(idx(v['dove']))
+    regioni = [macro(i) for i in dove_si_trova]
+    assert all(regioni), f'un luogo proposto non ha macroregione: {dove_si_trova}'
+    assert len(regioni) == len(set(regioni)), f'due proposte «dove si trova» nella stessa macroregione: {regioni}'
+    for a, b in combinations(dove_si_trova, 2):
+        assert a not in antenati(b) and b not in antenati(a), 'due luoghi proposti, uno dentro l\'altro'
+
+    # ultimo: il programma e questo test devono dire gli stessi numeri
+    assert (I.PROPOSTE_PER_TIPO, I.STRUMENTI) == (MAX_PER_TIPO, STRUMENTI), \
+        'indice.py e il test non dichiarano piu\' gli stessi criteri'

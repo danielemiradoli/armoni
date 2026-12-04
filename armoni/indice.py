@@ -21,6 +21,7 @@ from . import ATLANTE, RADICE
 from . import luoghi as L
 from . import periodi as PER
 from . import vocabolari as V
+from . import m49 as M49
 import sys
 sys.path.insert(0, str(RADICE))
 import comune  # noqa: E402
@@ -137,11 +138,100 @@ def preciso(d):
     return bool(d) and comune.data_precisa(d[0], d[1])
 
 
+# --- criteri delle proposte «Da dove partire» (decisione di Daniele, 4 dicembre 2026) ---
+#
+# Le regole di prima premiavano solo i numeri, e i numeri piu' grandi stanno nelle
+# collezioni americane ed europee, dove stanno anche i disegni e le stampe. La prima
+# schermata dei Temi proponeva cosi' «Grafite: Stati Uniti e Francia a confronto»:
+# ripeteva lo squilibrio che ArMoni esiste per mostrare.
+#
+# I tre criteri, tutti verificati da un test:
+#  1. niente strumenti per disegnare o scrivere come tema di un confronto;
+#  2. i luoghi di un confronto stanno in macroregioni UN M49 diverse, e almeno uno
+#     fuori da Europa e America settentrionale; nessuno dentro l'altro;
+#  3. al massimo due proposte per tipo di domanda, e mai due sullo stesso tema.
+#
+# Se una regola lascia meno proposte, la pagina ne mostra meno: non si riempie il posto
+# abbassando le soglie.
+
+# I due rami di Wikidata/AAT che tengono gli strumenti per disegnare e per scrivere.
+# Sono rami, non nomi: una matita e' esclusa perche' sta sotto «strumento di scrittura»,
+# e ogni strumento che arrivera' domani lo sara' per la stessa ragione.
+#
+# LIMITE DICHIARATO. La grafite non sta sotto nessuno dei due: in Wikidata e' un
+# minerale, cioe' un materiale come la seta. Nessun ramo universale la separa dagli
+# altri materiali, perche' a renderla «mezzo di uno schizzo» e' l'uso, non la sua
+# natura. Il criterio 2 toglie comunque dalle proposte i confronti che la grafite
+# produceva, perche' sono tutti fra Stati Uniti ed Europa.
+STRUMENTI = ('Q121916', 'Q26972858')   # strumento di scrittura, strumento per disegnare
+PROPOSTE_PER_TIPO = 2                  # quindi otto in tutto, se tutte le regole trovano materia
+
+
+def _antenati(con, i, visti=None):
+    """Tutti i concetti sopra questo, risalendo `su`."""
+    visti = set() if visti is None else visti
+    for j in con[i].get('su', []):
+        if j not in visti:
+            visti.add(j)
+            _antenati(con, j, visti)
+    return visti
+
+
+def _strumento(con, i):
+    """Vero se il concetto sta sotto «strumento di scrittura» o «strumento per
+    disegnare»: e' il mezzo di uno schizzo, non la materia di un'opera."""
+    return any(con[j].get('q') in STRUMENTI for j in _antenati(con, i) | {i})
+
+
+def _paese(con, i):
+    q = str(con[i].get('q') or '').split(':')[-1]
+    return V.vocabolario('luogo')[0].get(q, {}).get('paese') or q
+
+
+def _macroregione(con, i, giu=2):
+    """La macroregione UN M49 di un luogo del catalogo.
+
+    Quasi sempre basta il paese che la base gli da'. Alcuni luoghi pero' non hanno un
+    paese perche' sono piu' grandi di uno stato: «Cina» (Q29520) e' il territorio sotto
+    cui sta la Repubblica popolare, e Wikidata non gli mette un P17. Per questi si
+    guarda che cosa contengono: se i luoghi dentro stanno tutti nella stessa
+    macroregione, quella vale anche per il contenitore. Se non concordano, il luogo
+    resta senza macroregione e non entra nelle proposte.
+    """
+    r = M49.regione(_paese(con, i))
+    if r or giu <= 0:
+        return r
+    dentro = {_macroregione(con, j, giu - 1) for j in con[i].get('giu', [])[:12]}
+    dentro.discard(None)
+    return next(iter(dentro)) if len(dentro) == 1 else None
+
+
+def _europa_o_nordamerica(con, i):
+    r = _macroregione(con, i)
+    return bool(r) and M49.blocco_ricco(r)
+
+
+def _dentro(con, a, b):
+    """Vero se uno dei due luoghi sta dentro l'altro secondo `su` (Corea del Sud dentro
+    Corea), oltre alla regola sui luoghi che compaiono negli stessi pezzi."""
+    return a in _antenati(con, b) or b in _antenati(con, a)
+
+
 def bussola(ind):
     """Punti di partenza e concetti vicini, con regole dichiarate."""
     con = ind['concetti']
     nome = lambda c: con[c]['e'][0]
     partenze = []
+    antenati = lambda i: _antenati(con, i)
+    strumento = lambda i: _strumento(con, i)
+    macroregione = lambda i: _macroregione(con, i)
+    dentro = lambda a, b: _dentro(con, a, b)
+
+    def coppia_valida(a, b):
+        ra, rb = macroregione(a), macroregione(b)
+        if not ra or not rb or ra == rb or dentro(a, b):
+            return False
+        return not (_europa_o_nordamerica(con, a) and _europa_o_nordamerica(con, b))
     # 1. confronti ricchi: per i materiali più presenti, le coppie di luoghi con molti pezzi datati con precisione in
     #    quarti di secolo comuni
     per_mat = defaultdict(lambda: defaultdict(Counter))
@@ -152,6 +242,18 @@ def bussola(ind):
         for m in p[7]:
             for l in p[4]:
                 per_mat[m][l][q] += 1
+    # criterio 3: al massimo due proposte per tipo di domanda, e mai due sullo stesso
+    # tema. `posto` risponde se c'e' ancora spazio, e tiene il conto.
+    quante, temi = Counter(), set()
+
+    def posto(tipo, tema=None):
+        if quante[tipo] >= PROPOSTE_PER_TIPO or (tema is not None and tema in temi):
+            return False
+        quante[tipo] += 1
+        if tema is not None:
+            temi.add(tema)
+        return True
+
     # due luoghi che compaiono insieme negli stessi pezzi più di una volta su tre sono uno dentro l'altro
     # («China, Jingdezhen»): non si propongono come confronto
     insieme_l, conta_l = Counter(), Counter()
@@ -163,25 +265,30 @@ def bussola(ind):
     annidati = lambda a, b: insieme_l[tuple(sorted((a, b)))] > 0.3 * min(conta_l[a], conta_l[b])
     cand = []
     for m, perl in per_mat.items():
-        grandi = sorted(perl, key=lambda l: -sum(perl[l].values()))[:6]
+        if strumento(m):
+            continue                      # criterio 1: non e' materia di un'opera
+        grandi = sorted(perl, key=lambda l: -sum(perl[l].values()))[:12]
         for a, b in combinations(grandi, 2):
-            if annidati(a, b):
-                continue
+            if annidati(a, b) or not coppia_valida(a, b):
+                continue                  # criterio 2: macroregioni diverse, non solo Europa e Nord America
             comuni = [q for q in perl[a] if perl[a][q] >= 5 and perl[b][q] >= 5]
             if len(comuni) >= 2:
                 punti = min(sum(perl[a][q] for q in comuni), sum(perl[b][q] for q in comuni))
                 cand.append((punti, m, a, b, min(comuni), max(comuni) + QUARTO - 1))
-    for punti, m, a, b, da, fino in sorted(cand, reverse=True)[:6]:
+    for punti, m, a, b, da, fino in sorted(cand, reverse=True):
+        if not posto('confronta_nel_tempo', m):
+            continue
         partenze.append({'tipo': 'confronta_nel_tempo', 'valori': {'che_cosa': m, 'dove_a': a, 'dove_b': b, 'da': da, 'a': fino},
-                         'regola': f'{punti} pezzi datati con precisione in ciascun luogo, in almeno due quarti di secolo comuni'})
+                         'regola': f'{punti} pezzi datati con precisione in ciascun luogo, in almeno due quarti di secolo comuni; '
+                                   f'due macroregioni diverse ({nome(a)} e {nome(b)}), almeno una fuori da Europa e Nord America'})
     # 2. periodi dichiarati da più fonti: dove confrontare come le fonti datano lo stesso periodo
     per_per = defaultdict(Counter)
     for p in ind['pezzi']:
         for c in p[6]:
             per_per[c][p[2]] += 1
     multi = sorted(((sum(1 for n in v.values() if n >= 10), sum(v.values()), c) for c, v in per_per.items()), reverse=True)
-    for nf, tot, c in multi[:4]:
-        if nf >= 2:
+    for nf, tot, c in multi:
+        if nf >= 2 and posto('chi_lo_dichiara', c):
             partenze.append({'tipo': 'chi_lo_dichiara', 'valori': {'quando': c},
                              'regola': f'{nf} fonti dichiarano questo periodo per almeno 10 pezzi ciascuna ({tot} pezzi)'})
     # 3. silenzi: i materiali più presenti con la quota più alta di pezzi senza date precise
@@ -190,18 +297,27 @@ def bussola(ind):
         for m in p[7]:
             tot[m] += 1
             vaghi[m] += not preciso(p[3])
-    sil = sorted(((vaghi[m] / tot[m], m) for m in tot if tot[m] >= 300), reverse=True)[:3]
+    sil = sorted(((vaghi[m] / tot[m], m) for m in tot if tot[m] >= 300 and not strumento(m)), reverse=True)
     for quota, m in sil:
-        partenze.append({'tipo': 'dove_tacciono', 'valori': {'che_cosa': m},
-                         'regola': f'{round(100 * quota)}% dei pezzi senza una data precisa per la loro epoca'})
+        if posto('dove_tacciono', m):
+            partenze.append({'tipo': 'dove_tacciono', 'valori': {'che_cosa': m},
+                             'regola': f'{round(100 * quota)}% dei pezzi senza una data precisa per la loro epoca'})
     # 4. dispersione: luoghi i cui pezzi sono conservati da molte istituzioni
     disp = defaultdict(set)
     for p in ind['pezzi']:
         for l in p[4]:
             if p[9] is not None:
                 disp[l].add(p[9])
-    for n, l in sorted(((len(v), l) for l, v in disp.items()), reverse=True)[:3]:
-        partenze.append({'tipo': 'dove_si_trova', 'valori': {'dove': l}, 'regola': f'pezzi conservati da {n} istituzioni'})
+    scelti = []
+    for n, l in sorted(((len(v), l) for l, v in disp.items()), reverse=True):
+        r = macroregione(l)
+        if not r or any(r == macroregione(x) or dentro(l, x) for x in scelti):
+            continue                      # criterio 2: una macroregione per proposta, e nessun luogo dentro un altro
+        if not posto('dove_si_trova', l):
+            continue
+        scelti.append(l)
+        partenze.append({'tipo': 'dove_si_trova', 'valori': {'dove': l},
+                         'regola': f'pezzi conservati da {n} istituzioni; una proposta per macroregione'})
     for x in partenze:
         x['nomi'] = {k: nome(v) for k, v in x['valori'].items() if isinstance(v, str)}
     # concetti vicini: quelli che compaiono negli stessi pezzi più di quanto il caso farebbe pensare
