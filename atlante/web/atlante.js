@@ -654,6 +654,44 @@ function cercaInfo() {
   return `<div class="cerca" role="status"><b>«${esc(S.q.trim())}»</b>: ${[S.L.opere ? `${tutti.length} pezzi in tutto il tempo, ${act.length} in questa finestra` : '', S.L.contesti ? `${fen} fenomeni artistici in tutto il tempo, ${cagg.length} in questa finestra` : ''].filter(Boolean).join('; ') || 'accendi un filo o i contesti per cercare'}.
     <div class="acts" style="margin-top:8px">${picco !== '' && tutti.length > act.length && Math.abs(picco + 5 - S.year) > S.win ? `<button data-anno="${picco + 5}">Vai agli anni con più risultati (${fmtY(picco)}–${fmtY(picco + 9)})</button>` : ''}<button data-svuota>Togli la ricerca</button></div></div>`;
 }
+/* L'elenco dei pezzi di un luogo, su cui si lavora: si ordina, si filtra per parola, si restringe a un tipo d'oggetto
+   (con i conteggi). Lo stato resta mentre ci si sposta fra i luoghi; la lista si ridisegna da sola, senza
+   ridisegnare il pannello, così il campo di ricerca non perde il cursore. */
+const LISTA = {xs: [], ord: 'data', q: '', tipo: null, tutti: false};
+const ORDINI = {data: ['data', (a, b) => a.inizio - b.inizio || a.fine - b.fine], titolo: ['titolo', (a, b) => a.titolo.localeCompare(b.titolo, 'it')],
+  museo: ['museo di oggi', (a, b) => (a.museo || a.s?.nome || '').localeCompare(b.museo || b.s?.nome || '', 'it') || a.inizio - b.inizio],
+  tipo: ['tipo d\'oggetto', (a, b) => (a.tipo || '~').localeCompare(b.tipo || '~', 'it') || a.inizio - b.inizio]};
+function barraLista(xs) {
+  const tipi = new Map(); for (const x of xs) tipi.set(x.tipo || '', (tipi.get(x.tipo || '') || 0) + 1);
+  if (LISTA.tipo !== null && !tipi.has(LISTA.tipo)) LISTA.tipo = null;
+  return `<div class="lista-ctl">
+    <div class="lista-riga"><label>Ordina per <select data-lord>${Object.entries(ORDINI).map(([k, [t]]) => `<option value="${k}"${k === LISTA.ord ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+    <input type="search" data-lq placeholder="Filtra in questo elenco" value="${esc(LISTA.q)}" aria-label="Filtra i pezzi di questo luogo per parola"></div>
+    ${tipi.size > 1 ? `<div class="chips" role="group" aria-label="Tipo d'oggetto">${[...tipi].sort((a, b) => b[1] - a[1]).map(([t, n]) =>
+      `<button data-ltipo="${esc(t)}" aria-pressed="${LISTA.tipo === t}">${t ? esc(t) : 'tipo non riconosciuto'} <small>${n}</small></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+function renderLista() {
+  const el = $('#lista-luogo'); if (!el) return;
+  const q = LISTA.q.toLowerCase(), sede = x => x.museo || x.s?.nome || '';
+  const xs = LISTA.xs.filter(x => (LISTA.tipo === null || (x.tipo || '') === LISTA.tipo)
+    && (!q || [x.titolo, x.cultura, x.tecnica, x.data_testo, sede(x)].some(v => (v || '').toLowerCase().includes(q)))).sort(ORDINI[LISTA.ord][1]);
+  const n = LISTA.tutti ? xs.length : Math.min(xs.length, 100);
+  const pz = k => k === 1 ? '1 pezzo' : `${k} pezzi`;
+  el.innerHTML = `<p class="sub" style="margin:10px 0 4px">${xs.length === LISTA.xs.length ? pz(xs.length) : `${pz(xs.length)} su ${LISTA.xs.length}`}, per ${ORDINI[LISTA.ord][0]}</p>`
+    + xs.slice(0, n).map(x => `<div class="row voce" data-sel="${x.id}"><span><span class="t">${esc(x.titolo)}</span><span class="sub">${[x.fl ? NOMI_FILO[x.fl] : '', x.tipo, sede(x)].filter(Boolean).map(esc).join(' · ')}</span></span><span class="n sub">${fmtY(x.inizio)}–${fmtY(x.fine)}</span></div>`).join('')
+    + (xs.length > n ? `<button data-ltutti style="margin-top:8px">Mostra tutti i ${xs.length}</button>` : '')
+    + (!xs.length ? '<p class="sub">Nessun pezzo con questi filtri.</p>' : '');
+}
+$('#ctx').addEventListener('input', e => {
+  if (e.target.matches('[data-lq]')) { LISTA.q = e.target.value; LISTA.tutti = false; renderLista(); }
+  if (e.target.matches('[data-lord]')) { LISTA.ord = e.target.value; renderLista(); }
+});
+$('#ctx').addEventListener('click', e => {
+  const t = e.target.closest('[data-ltipo]'); if (t) { LISTA.tipo = LISTA.tipo === t.dataset.ltipo ? null : t.dataset.ltipo; LISTA.tutti = false;
+    $('#ctx').querySelectorAll('[data-ltipo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ltipo === LISTA.tipo))); renderLista(); return; }
+  if (e.target.closest('[data-ltutti]')) { LISTA.tutti = true; renderLista(); }
+});
 function renderCtx() {
   const c = $('#ctx'), sel = O.find(x => x.id === S.sel);
   if (sel) { c.innerHTML = scheda(sel); return; }
@@ -672,8 +710,9 @@ function renderCtx() {
     c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>
     <div class="big" style="margin:14px 0 2px">${xs.length}</div><div class="sub">pezzi fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}${g && g.inc ? ` · ${g.inc} con attribuzione incerta` : ''}</div>
     ${(() => { const v = vagg.find(v => v.id === S.place); return v ? `<p class="sub" style="margin-top:8px">V&A, nella stessa finestra: ~${Math.round(v.n)} pezzi (solo conteggio, nessuna scheda: condizioni d'uso del V&A).</p>` : ''; })()}
-    <div style="margin-top:12px">${xs.slice(0, 200).map(x => `<div class="row" data-sel="${x.id}"><span>${x.fl ? `<span class="sub">${NOMI_FILO[x.fl]} · </span>` : ''}${esc(x.titolo)}</span><span class="n sub">${fmtY(x.inizio)}–${fmtY(x.fine)}</span></div>`).join('')}</div>
-    <div class="acts"><button data-back>Indietro</button></div>`; return; }
+    ${barraLista(xs)}<div id="lista-luogo"></div>`;
+    c.insertAdjacentHTML('afterbegin', '<nav class="briciole" aria-label="Dove sei"><a href="#" data-back>← Riepilogo della finestra</a></nav>');
+    LISTA.xs = xs; renderLista(); return; }
   if (!S.L.opere) { c.innerHTML = cercaInfo() + filtriAttivi() + soloContesti(); return; }
   if (CONFRONTO) { c.innerHTML = cercaInfo() + filtriAttivi() + pannelloConfronto(); return; }
   const mx = agg[0]?.n || 1, n = act.length;

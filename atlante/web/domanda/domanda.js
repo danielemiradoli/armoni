@@ -210,6 +210,24 @@ function tempo(serie, colori, alto = 150, largo = 420) {
   return el('div', {}, svg.node(), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${NUM(fuori)} ${fuori === 1 ? 'pezzo datato' : 'pezzi datati'} prima del ${lo} o dopo il ${hi + Q - 1}, fuori dal grafico.`));
 }
 
+function rigaPezzo(r) {
+  // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
+  const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
+  const id = 'tema:' + (url || `${CAT.fonti[r[F]]}:${r[TI]}`), data = r[D0] !== null ? `${r[D0]}–${r[D1]}` : '';
+  const gia = !!window.ArMoniTavolo?.ha(id);
+  const sulTavolo = el('button', {class: 'tav', title: 'Il Tavolo è uno per tutto ArMoni: si apre dalla barra in alto'}, gia ? 'Già sul tavolo' : 'Metti sul tavolo');
+  sulTavolo.disabled = gia;
+  sulTavolo.onclick = () => {
+    try { ArMoniTavolo.metti({id, strumento: 'temi', titolo: r[TI], data, ...(r[D0] !== null ? {inizio: r[D0], fine: r[D1]} : {}),
+      luogo: r[LU].map(nome).join(', ') || undefined, istituzione: r[CU] !== null ? CAT.custodi[r[CU]] : fonte(r[F]), url, vista: location.href}); }
+    catch (e) { sulTavolo.textContent = 'Memoria del browser non disponibile'; return; }
+    sulTavolo.textContent = 'Già sul tavolo'; sulTavolo.disabled = true; };
+  return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI], sulTavolo),
+    el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
+      ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ',
+      // l'istituzione e la fonte: è l'attribuzione che le licenze chiedono (KOGL, CC BY)
+      r[CU] !== null && CAT.custodi[r[CU]] !== fonte(r[F]) ? `${CAT.custodi[r[CU]]}, ${fonte(r[F])}` : fonte(r[F])]));
+}
 const LENTI = [['confronta', 'Confronta nel tempo'], ['fonti', 'Chi lo dichiara'], ['custodi', 'Dove si trova oggi'], ['silenzi', 'Dove tacciono le fonti'], ['pezzi', 'Vedi i pezzi']];
 /* Un tema nell'Atlante: l'Atlante mostra i pezzi dei suoi fili, non tutti quelli del tema, quindi qui si sceglie solo
    la vista: il confronto fra i due fili (quale filo corrisponda a un tema lo direbbero i dati, non il suo nome),
@@ -303,42 +321,51 @@ const LENTE = {
       el('p', {class: 'sub'}, `«Data troppo larga» vuol dire un'incertezza di oltre ${CAT.parametri.precisa} anni. Il mercato è quello per cui il pezzo è stato fatto, quando la fonte lo scrive.`));
   },
   async pezzi(i, S) {
-    // l'elenco del tema è fatto di intervalli di posizioni; i pezzi si scaricano a pagine, dai file che li contengono
-    const intervalli = (await pacchetto('elenchi', C[i].f))[i], PAGINA = 40, PPF = CAT.parametri.pezzi_per_file;
-    const posizioni = function* () { for (const [a, n] of intervalli) for (let k = 0; k < n; k++) yield a + k; }();
-    const lista = el('ul', {class: 'prove'});
-    let mostrati = 0;
-    const altri = async () => {
-      const pos = [];
-      for (let k = 0; k < PAGINA; k++) { const x = posizioni.next(); if (x.done) break; pos.push(x.value); }
-      const file = await Promise.all([...new Set(pos.map(p => Math.floor(p / PPF)))].map(f => pacchetto('pezzi', f).then(d => [f, d])));
-      const per = Object.fromEntries(file);
-      lista.append(...pos.map(p => {
-        const r = per[Math.floor(p / PPF)][p % PPF];
-        // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
-        const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
-        const id = 'tema:' + (url || `${CAT.fonti[r[F]]}:${r[TI]}`), data = r[D0] !== null ? `${r[D0]}–${r[D1]}` : '';
-        const sulTavolo = el('button', {class: 'tav', title: 'Il Tavolo è uno per tutto ArMoni: si apre dalla barra in alto'}, window.ArMoniTavolo?.ha(id) ? 'Già sul tavolo' : 'Metti sul tavolo');
-        if (window.ArMoniTavolo?.ha(id)) sulTavolo.disabled = true;
-        sulTavolo.onclick = () => {
-          try { ArMoniTavolo.metti({id, strumento: 'temi', titolo: r[TI], data, ...(r[D0] !== null ? {inizio: r[D0], fine: r[D1]} : {}),
-            luogo: r[LU].map(nome).join(', ') || undefined, istituzione: r[CU] !== null ? CAT.custodi[r[CU]] : fonte(r[F]), url, vista: location.href}); }
-          catch (e) { sulTavolo.textContent = 'Memoria del browser non disponibile'; return; }
-          sulTavolo.textContent = 'Già sul tavolo'; sulTavolo.disabled = true; };
-        return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI], sulTavolo),
-          el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
-            ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ',
-            // l'istituzione e la fonte: è l'attribuzione che le licenze chiedono (KOGL, CC BY)
-            r[CU] !== null && CAT.custodi[r[CU]] !== fonte(r[F]) ? `${CAT.custodi[r[CU]]}, ${fonte(r[F])}` : fonte(r[F])]));
-      }));
-      mostrati += pos.length;
-      bottone.hidden = mostrati >= S.n;
-      bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, S.n - mostrati))} (${NUM(mostrati)} su ${NUM(S.n)})`;
+    // l'elenco del tema è fatto di intervalli di posizioni; i pezzi stanno in file da PPF, ordinati per fonte e luogo
+    const intervalli = (await pacchetto('elenchi', C[i].f))[i], PPF = CAT.parametri.pezzi_per_file, PAGINA = 100;
+    const pos = []; for (const [a, n] of intervalli) for (let k = 0; k < n; k++) pos.push(a + k);
+    const file = [...new Set(pos.map(p => Math.floor(p / PPF)))];
+    const note = [el('p', {class: 'sub'}, `Titoli e dati delle schede sono delle fonti, con le loro licenze: ${CAT.fonti.map((f, k) => `${fonte(k)} ${(CAT.licenze[k] || []).join(' / ')}`).join('; ')}.`),
+      el('p', {class: 'sub'}, '«Allora» è lo stato a cui il luogo apparteneva negli anni del pezzo. Non lo scrive la fonte: viene da Wikidata o, dove Wikidata tace, da confini storici approssimati (historical-basemaps).')];
+    // un tema che sta in pochi file si scarica tutto: allora si può ordinare e filtrare sull'intero elenco, non su una pagina
+    const LIMITE = 12;
+    if (file.length > LIMITE) {
+      const lista = el('ul', {class: 'prove'}); let k = 0;
+      const bottone = el('button', {onclick: async () => {
+        const qui = pos.slice(k, k + PAGINA); k += qui.length;
+        const per = Object.fromEntries(await Promise.all([...new Set(qui.map(p => Math.floor(p / PPF)))].map(f => pacchetto('pezzi', f).then(d => [f, d]))));
+        lista.append(...qui.map(p => rigaPezzo(per[Math.floor(p / PPF)][p % PPF])));
+        bottone.hidden = k >= pos.length; bottone.textContent = `Mostra altri ${NUM(Math.min(PAGINA, pos.length - k))} (${NUM(k)} su ${NUM(pos.length)})`; }});
+      lente('pezzi', el('p', {class: 'sub'}, `Questo tema ha ${NUM(pos.length)} pezzi, troppi per ordinarli e filtrarli qui: compaiono nell'ordine delle fonti. Per lavorare sull'elenco intero scegli un tema più ristretto in «Dentro questo tema».`), lista, bottone, ...note);
+      await bottone.onclick(); return;
+    }
+    const per = Object.fromEntries(await Promise.all(file.map(f => pacchetto('pezzi', f).then(d => [f, d]))));
+    const R = pos.map(p => per[Math.floor(p / PPF)][p % PPF]);
+    const sede = r => r[CU] !== null ? CAT.custodi[r[CU]] : fonte(r[F]);
+    const ORD = {fonte: ['fonte e luogo', null], data: ['data', (a, b) => (a[D0] ?? 1e9) - (b[D0] ?? 1e9) || (a[D1] ?? 1e9) - (b[D1] ?? 1e9)],
+      titolo: ['titolo', (a, b) => a[TI].localeCompare(b[TI], 'it')], sede: ['istituzione', (a, b) => sede(a).localeCompare(sede(b), 'it')]};
+    const st = {ord: 'fonte', q: '', luogo: null, n: PAGINA};
+    const luoghi = new Map(); for (const r of R) for (const x of r[LU]) luoghi.set(x, (luoghi.get(x) || 0) + 1);
+    const conta = el('p', {class: 'sub', style: 'margin:8px 0 4px'}), lista = el('ul', {class: 'prove'}), altri = el('button', {onclick: () => { st.n += PAGINA; disegna(); }});
+    const disegna = () => {
+      const q = st.q.toLowerCase();
+      let xs = R.filter(r => (st.luogo === null || r[LU].includes(st.luogo)) && (!q || [r[TI], sede(r), r[LU].map(nome).join(' '), r[MA].map(nome).join(' ')].some(v => v.toLowerCase().includes(q))));
+      if (ORD[st.ord][1]) xs = [...xs].sort(ORD[st.ord][1]);
+      conta.textContent = `${NUM(xs.length)} ${xs.length === 1 ? 'pezzo' : 'pezzi'}${xs.length < R.length ? ` su ${NUM(R.length)}` : ''}, per ${ORD[st.ord][0]}`;
+      lista.replaceChildren(...xs.slice(0, st.n).map(rigaPezzo));
+      altri.hidden = xs.length <= st.n; altri.textContent = `Mostra altri ${NUM(Math.min(PAGINA, xs.length - st.n))}`;
     };
-    const bottone = el('button', {onclick: altri});
-    lente('pezzi', lista, bottone, el('p', {class: 'sub'}, `Titoli e dati delle schede sono delle fonti, con le loro licenze: ${CAT.fonti.map((f, i) => `${fonte(i)} ${(CAT.licenze[i] || []).join(' / ')}`).join('; ')}.`),
-      el('p', {class: 'sub'}, '«Allora» è lo stato a cui il luogo apparteneva negli anni del pezzo. Non lo scrive la fonte: viene da Wikidata o, dove Wikidata tace, da confini storici approssimati (historical-basemaps).'));
-    await altri();
+    const sel = el('select', {'aria-label': 'Ordina i pezzi', onchange: e => { st.ord = e.target.value; disegna(); }},
+      Object.entries(ORD).map(([k, [t]]) => el('option', {value: k}, t)));
+    const cerca = el('input', {type: 'search', placeholder: 'Filtra in questo elenco', 'aria-label': 'Filtra i pezzi del tema per parola', oninput: e => { st.q = e.target.value; st.n = PAGINA; disegna(); }});
+    const chips = [...luoghi].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([x, n]) => {
+      const b = el('button', {'aria-pressed': 'false', onclick: () => { st.luogo = st.luogo === x ? null : x; st.n = PAGINA;
+        chips.forEach(c => c.setAttribute('aria-pressed', String(c === b && st.luogo !== null))); disegna(); }}, nome(x), el('small', {}, NUM(n)));
+      return b; });
+    lente('pezzi', el('div', {class: 'lista-ctl'}, el('div', {class: 'lista-riga'}, el('label', {}, 'Ordina per ', sel), cerca),
+        luoghi.size > 1 ? el('div', {class: 'chips', role: 'group', 'aria-label': 'Luogo'}, chips) : null),
+      conta, lista, altri, ...note);
+    disegna();
   }};
 function destinazioni(n) {
   return n ? `${NUM(n)} di questi pezzi indicano il mercato per cui sono stati fatti.` : 'Nessuno di questi pezzi indica il mercato per cui è stato fatto: su questo le fonti tacciono.';

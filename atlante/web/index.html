@@ -376,6 +376,17 @@ details.riq[open] summary{color:var(--co)}
 .acts.in-testa{margin:10px 0 4px}
 a.pulsante{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none}
 a.pulsante:hover{border-color:var(--co)}
+/* l'elenco dei pezzi di un luogo (fase 5) */
+.lista-ctl{margin-top:14px;display:grid;gap:8px}
+.lista-riga{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lista-riga label{font-size:var(--c2);color:var(--mute);display:flex;gap:6px;align-items:center}
+.lista-riga select,.lista-riga input{font:inherit;font-size:var(--c2);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-height:34px}
+.lista-riga input{flex:1;min-width:140px}
+.lista-ctl .chips{display:flex;flex-wrap:wrap;gap:4px}
+.lista-ctl .chips button{min-height:30px;padding:3px 9px;font-size:var(--c1)}
+.lista-ctl .chips button small{color:var(--mute);margin-left:3px}
+.lista-ctl .chips button[aria-pressed=true] small{color:inherit}
+.row.voce>span:first-child{display:grid;gap:1px}.row.voce .t{line-height:1.3}.row.voce .sub{font-size:var(--c1)}
 </style>
 </head>
 <body>
