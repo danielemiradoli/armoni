@@ -1,4 +1,5 @@
 """Metropolitan Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/MetObjects.csv"""
+from .. import immagini as I
 from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese, metodo_datazione
 from .. import GREZZI
 import re
@@ -57,6 +58,8 @@ def schede(ctx):
                    ritrovamento_testo=cultura_inglese(trovato), ritrovamento_contesto=d['Excavation'],
                    metodo_datazione=metodo_datazione(d['Object Date']),
                    url=d['Link Resource'], sede=SEDE,
+                   # l'immagine: l'indirizzo lo dà solo l'API (armoni/immagini.py, passo 1); CC0 solo se pubblico dominio
+                   **I.da_api('met', d['Object ID'], d['Is Public Domain'] == 'True'),
                    licenza='CC0' if d['Is Public Domain'] == 'True' else 'metadati CC0; immagine non di pubblico dominio',
                    wikidata=d['Object Wikidata URL'].rsplit('/', 1)[-1] if d['Object Wikidata URL'] else '',
                    # dichiarati dal catalogo, per le asserzioni: periodo e artefice

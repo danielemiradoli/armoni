@@ -52,6 +52,14 @@ def vocabolario(tipo):
             v = voci[r['qid']]
             v.setdefault('nomi', {})['it'] = r['etichetta']
             v['etichette']['it'] = [r['etichetta']] + [e for e in v['etichette'].get('it', []) if e != r['etichetta']]
+    # il nome italiano di Getty AAT, dove Wikidata non ha l'etichetta italiana (scarica_vocabolari.py, aat_italiano)
+    ait = DATI / 'concetti_aat_it.json'
+    if tipo == 'concetto' and ait.exists():
+        for q, n in json.load(open(ait, encoding='utf-8'))['nomi'].items():
+            if q in voci and not voci[q].get('nomi', {}).get('it'):
+                voci[q].setdefault('nomi', {})['it'] = n
+                voci[q]['etichette'].setdefault('it', []).append(n)
+                voci[q]['nome_it_da'] = 'Getty AAT'
     agg = DATI / 'luoghi_riconciliati.json.gz'  # i luoghi nominati dalle fonti e riconciliati (riconcilia.py)
     if tipo == 'luogo' and agg.exists():
         for v in json.load(gzip.open(agg, 'rt', encoding='utf-8'))['luoghi']:
@@ -81,6 +89,13 @@ def etichetta(tipo, qid, lingue=('it', 'en', 'ja', 'zh', 'ko')):
     voci = vocabolario(tipo)[0]
     n, e = voci[qid].get('nomi', {}), voci[qid]['etichette']
     return next((n[l] for l in lingue if n.get(l)), None) or next((e[l][0] for l in lingue if e.get(l)), qid)
+
+
+def lingua_etichetta(tipo, qid, lingue=('it', 'en', 'ja', 'zh', 'ko')):
+    """La lingua del nome che etichetta() mostra: 'it', oppure la lingua straniera che la pagina scrive in corsivo."""
+    voci = vocabolario(tipo)[0]
+    n, e = voci[qid].get('nomi', {}), voci[qid]['etichette']
+    return next((l for l in lingue if n.get(l)), None) or next((l for l in lingue if e.get(l)), None)
 
 
 def scegli(tipo, cand, ambito=None, chiave=None):

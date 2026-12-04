@@ -1,4 +1,5 @@
 """Art Institute of Chicago, API pubblica (metadati CC0). File: atlante/data/raw/aic/lacca.jsonl (src/fetch_aic.py)"""
+from .. import immagini as I
 from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese
 import json
 
@@ -23,4 +24,5 @@ def schede(ctx):
                    centro=' | '.join([luogo, d['title'] or '', d['style_title'] or '']),
                    paese=' | '.join([luogo, d['style_title'] or '']),
                    url='https://www.artic.edu/artworks/%d' % d['id'], sede=SEDE, wikidata='',
+                   **I.da_api('aic', d['id'], bool(d['is_public_domain'])),
                    licenza='metadati CC0' + ('' if d['is_public_domain'] else '; immagine non di pubblico dominio'))

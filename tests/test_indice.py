@@ -217,3 +217,11 @@ def test_la_bussola_vuole_la_scala_dei_concetti():
     senza_scala = {'materiale:Q1': {'k': 'materiale', 'n': 7, 'e': ['prova'], 'q': 'Q1'}}
     with pytest.raises(ValueError, match='scala'):
         I.bussola({'pezzi': []}, senza_scala)
+
+def test_i_nomi_non_italiani_sono_segnati():
+    # «clear glaze»: né Wikidata né Getty AAT hanno un nome italiano; la pagina lo scrive in corsivo
+    from armoni.indice import lingua_nome
+    assert lingua_nome('materiale:Q106831406') == 'en'
+    assert lingua_nome('materiale:Q130693') is None          # porcellana
+    assert lingua_nome('materiale:Q65787050') is None        # «veneer»: Getty AAT dà «impiallacciatura»
+    assert lingua_nome('luogo:Q17') is None                  # i luoghi non si segnano

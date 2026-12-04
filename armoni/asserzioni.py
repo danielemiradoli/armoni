@@ -132,6 +132,11 @@ def asserzioni_pezzo(o, nome_filo):
         _, qm, _ = next(iter(V.trova(o['_metodo_datazione'], 'concetto')), (None, None, None))
         D('produzione.data.metodo', 'dichiarato', 'metodo di datazione scritto nel testo della data', oggetto='tipo:' + qm if qm else None,
           valore=o['_metodo_datazione'], prova=o['data_testo'] or None)
+    iurl, ilic, _ = o.get('_immagine') or ('', '', '')
+    if iurl and ilic:
+        D('immagine', 'dichiarato', 'indirizzo della fotografia nella fonte', valore=iurl, prova=iurl, licenza=ilic)
+        D('immagine.licenza', 'dichiarato', 'licenza della fotografia dichiarata dalla fonte, distinta da quella dei metadati',
+          valore=ilic, prova=ilic, licenza=ilic)
     custode, cq = o.get('_custode') or (None, None)
     if custode:  # la stessa istituzione nominata in lingue diverse è una sola, se la fonte ne dà il QID
         D('custode', 'dichiarato', 'istituzione che conserva il pezzo, come la nomina la fonte', oggetto='gruppo:' + (cq or custode),
@@ -289,7 +294,8 @@ def costruisci(fili):
             if c:
                 # il nome: quello italiano di Wikidata per i musei che i lettori conoscono, altrimenti quello della fonte
                 nome = L.scheda(cq)['nome'] if cq in L._sedi() else c
-                ent.setdefault('gruppo:' + (cq or c), ('gruppo', nome, cq, {'ruolo': 'istituzione custode'}))
+                ent.setdefault('gruppo:' + (cq or c), ('gruppo', nome, cq, {'ruolo': 'istituzione custode',
+                                                                       'sede': o.get('sede')}))  # il luogo della sede (QID)
             scrivi([dict(x, filo=n) for x in a])
         del r
     d = definizioni_periodo(ent)
@@ -332,6 +338,8 @@ def riepilogo(db, errori):
               ('; '.join(f'{k}: {v}' for k, v in sorted(ESCLUSI.items())) or 'nessuno') + '.']
     righe += ['', '| relazione | grado | asserzioni |', '| --- | --- | ---: |']
     righe += [f'| {r} | {g} | {n} |' for r, g, n in q('select relazione, grado, count(*) from asserzioni group by 1,2 order by 1, 3 desc')]
+    from . import immagini as I
+    righe += I.equilibrio(db)
     righe += ['', '## Che cosa i cataloghi dichiarano, e quanto la base collega', '',
               'I periodi scritti dai cataloghi si collegano ai concetti di periodo (riconosciuti in qualunque lingua fra le etichette di Wikidata); quelli non riconosciuti restano testo, con il motivo. Gli artefici sono ancora testo: il prossimo ponte, attraverso il motore delle identità.', '',
               '| relazione | collegate a un\'entità | solo testo | pezzi |', '| --- | ---: | ---: | ---: |']

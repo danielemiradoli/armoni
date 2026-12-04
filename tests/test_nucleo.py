@@ -113,3 +113,24 @@ def test_un_sito_archeologico_si_pubblica_come_cella_della_griglia():
     assert comune.cella_sito(41.71, 12.21)[0] == (la, lo)                  # due punti della stessa cella: stesso centro
     assert comune.cella_sito(-13.1631, -72.5450)[0] == (-13.15, -72.55)    # sud e ovest: la cella contiene il punto
     assert s <= 41.7556 < n and o <= 12.2917 < e
+
+
+def test_l_immagine_ha_la_sua_licenza_distinta_dai_metadati(monkeypatch):
+    from armoni import immagini as I
+    assert I.da_api('met', '1', False)['immagine'] == ''                       # non di pubblico dominio: niente immagine
+    monkeypatch.setitem(I._CACHE, 'met', {'2': {'id': '2', 'immagine': 'https://images.metmuseum.org/x.jpg', 'pubblico_dominio': True},
+                                          '3': {'id': '3', 'immagine': 'https://images.metmuseum.org/y.jpg', 'pubblico_dominio': False}})
+    d = I.da_api('met', '2', True)
+    assert d['immagine'].endswith('x.jpg') and d['immagine_licenza'].startswith('CC0')
+    assert I.da_api('met', '3', True)['immagine'] == ''                       # l'API dice che non è più di pubblico dominio
+    assert I.da_api('met', '4', True)['immagine_motivo'].startswith('indirizzo')  # non ancora chiesto: lo si dice
+
+
+def test_la_fotografia_in_linked_art_e_valida():
+    from armoni import linkedart as LA
+    e = {'oggetto:x': dict(nome='Coppa', qid=None, dati={})}
+    a = dict(grado='dichiarato', oggetto=None, fonte='met', metodo='m', licenza='CC0', prova='')
+    r = LA.oggetto('oggetto:x', [dict(a, relazione='immagine', valore='https://images.metmuseum.org/x.jpg'),
+                                 dict(a, relazione='immagine.licenza', valore='CC0')], e)
+    assert not LA.errori(r)
+    assert r['representation'][0]['digitally_shown_by'][0]['access_point'][0]['id'].endswith('x.jpg')

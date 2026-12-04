@@ -50,6 +50,9 @@ def schede(ctx):
                    data_testo=c.get('국적/시대', ''), inizio=ini, fine=fin,
                    tecnica=' · '.join(x for x in (c.get('재질'), c.get('분류')) if x), classe=c.get('분류', ''),
                    url='https://www.emuseum.go.kr/detail?relicId=' + d['id'],
+                   # l'immagine è KOGL tipo 1 come la scheda, ma il suo indirizzo nella pagina cambia a ogni richiesta e da
+                   # qui il server non la consegna (verificato il 4 dicembre 2026): per ora nessuna miniatura
+                   immagine='', immagine_licenza='', immagine_motivo='immagine KOGL tipo 1 non ancora scaricabile',
                    licenza=f'KOGL tipo 1 — fonte: {museo or "e뮤지엄"}, eMuseum (emuseum.go.kr)', wikidata='',
                    luogo_testo=' | '.join(x for x in (naz.strip(), epoca.strip()) if NAZIONI.get(x)), incerto=False,
                    # la sede: il Museo nazionale; per gli altri musei del portale, la Corea del Sud dove si trovano

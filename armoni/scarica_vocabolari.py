@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .scarica_periodi import LINGUE, UA
+from . import RADICE
 
 DATI = Path(__file__).resolve().parent / 'dati'
 CACHE = Path('/tmp/armoni_vocabolari')
@@ -445,7 +446,41 @@ def sedi():
     print(len(out), 'sedi', ('; senza coordinate: ' + ', '.join(sorted(mancano))) if mancano else '')
 
 
+def aat_italiano():
+    """Il nome italiano di Getty AAT per i concetti che su Wikidata non hanno l'etichetta italiana. Si leggono le
+    schede Linked Art di data.getty.edu (licenza ODC-By, come il resto di AAT), una per concetto, per i soli concetti
+    che la base usa (out/armoni.sqlite). Uscita: armoni/dati/concetti_aat_it.json, {qid: nome italiano}; i concetti
+    senza un nome italiano in AAT sono elencati a parte: la pagina li scrive come termini stranieri."""
+    import sqlite3
+    import urllib.request
+    from .vocabolari import vocabolario
+    voci = vocabolario('concetto')[0]
+    db = sqlite3.connect(RADICE / 'out/armoni.sqlite')
+    usati = {i.split(':', 1)[1] for (i,) in db.execute("select id from entita where tipo in ('tipo', 'materiale')")}
+    cerca = sorted(q for q in usati if q in voci and voci[q].get('aat') and not voci[q].get('nomi', {}).get('it'))
+
+    def uno(q):
+        try:
+            r = urllib.request.Request(f'https://data.getty.edu/vocab/aat/{voci[q]["aat"]}', headers={'Accept': 'application/ld+json'})
+            d = json.load(urllib.request.urlopen(r, timeout=60))
+        except Exception as e:  # noqa: BLE001
+            return q, None, str(e)[:80]
+        nomi = [n for n in d.get('identified_by', []) if n.get('type') == 'Name'
+                and any(l.get('_label') == 'it' for l in n.get('language', []))]
+        pref = [n for n in nomi if any(c.get('_label') in ('preferred term', 'Descriptor') for c in n.get('classified_as', []))]
+        return q, (pref or nomi or [{}])[0].get('content'), None
+    with ThreadPoolExecutor(4) as ex:
+        esiti = list(ex.map(uno, cerca))
+    out = {q: n for q, n, _ in esiti if n}
+    json.dump({'fonte': 'Getty AAT (ODC-By), schede Linked Art di data.getty.edu', 'nomi': out,
+               'senza_nome_italiano': sorted(q for q, n, e in esiti if not n and not e),
+               'senza_risposta': sorted(q for q, n, e in esiti if e)},
+              open(DATI / 'concetti_aat_it.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    print(f'{len(cerca)} concetti senza etichetta italiana su Wikidata; nome italiano in AAT: {len(out)}; '
+          f'senza risposta: {sum(1 for *_, e in esiti if e)}')
+
+
 if __name__ == '__main__':
     for cosa in sys.argv[1:] or ['concetti', 'luoghi', 'date_stati', 'gerarchia', 'ambigui', 'sedi', 'precisione', 'allora']:
         {'concetti': concetti, 'luoghi': luoghi, 'date_stati': date_stati, 'gerarchia': gerarchia, 'sedi': sedi,
-         'precisione': precisione, 'ambigui': ambigui, 'allora': allora}[cosa]()
+         'precisione': precisione, 'ambigui': ambigui, 'allora': allora, 'aat_italiano': aat_italiano}[cosa]()

@@ -94,7 +94,7 @@ def oggetto(sid, righe, entita):
     for a in righe:
         rel, dich = a['relazione'], a['grado'] in DICHIARATI
         r = M.RELAZIONI[rel]
-        if a['grado'] in DICHIARATI:  # la licenza della fonte; quelle di ciò che ricava ArMoni stanno nelle assegnazioni
+        if a['grado'] in DICHIARATI and not rel.startswith('immagine'):  # la licenza della fonte (non quella delle fotografie); quelle di ciò che ricava ArMoni stanno nelle assegnazioni
             fonti.setdefault(a['fonte'], set()).add(a['licenza'])
         val = rif(a['oggetto'], entita) if a['oggetto'] else None
         if rel == 'produzione.data':
@@ -103,6 +103,13 @@ def oggetto(sid, righe, entita):
                 prod['timespan'] = ts
             else:
                 prod.setdefault('attributed_by', []).append(assegnazione(a, 'timespan', ts))
+            continue
+        if rel in ('immagine', 'immagine.licenza'):  # la fotografia: VisualItem mostrato da un DigitalObject
+            do = rec.setdefault('representation', [{'type': 'VisualItem', 'digitally_shown_by': [{'type': 'DigitalObject'}]}])[0]['digitally_shown_by'][0]
+            if rel == 'immagine':
+                do['access_point'] = [{'id': a['valore'], 'type': 'DigitalObject'}]
+            else:
+                do['subject_to'] = [{'type': 'Right', 'referred_to_by': [dichiarazione(a['valore'], AAT + '300435434', 'Rights Statement')]}]
             continue
         if rel.startswith('ritrovamento.'):  # il ritrovamento è un Encounter, distinto dalla produzione
             inc = rec.setdefault('encountered_by', [{'type': 'Encounter'}])[0]

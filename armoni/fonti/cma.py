@@ -1,4 +1,5 @@
 """Cleveland Museum of Art, Open Access CSV (CC0). File: atlante/data/raw/cma_data.csv"""
+from .. import immagini as I
 from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese, metodo_datazione
 from .. import GREZZI
 from ..testo import anno
@@ -30,4 +31,8 @@ def schede(ctx):
                    # ClevelandMuseumArt/openaccess, verificato il 4 dicembre 2026); share_license_status è l'immagine
                    licenza='CC0' if d['share_license_status'] == 'CC0' else
                    'metadati CC0; immagine: ' + (d['share_license_status'] or 'diritti non dichiarati'),
-                   artefice=d.get('creators', ''))
+                   artefice=d.get('creators', ''),
+                   immagine=d['image_web'] if d['share_license_status'] == 'CC0' and d['image_web'] else '',
+                   immagine_licenza=I.LICENZE['cma'] if d['share_license_status'] == 'CC0' and d['image_web'] else '',
+                   immagine_motivo='' if d['image_web'] else 'la fonte non ha una fotografia' if d['share_license_status'] == 'CC0'
+                   else 'immagine protetta (' + (d['share_license_status'] or 'diritti non dichiarati') + ')')

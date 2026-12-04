@@ -16,6 +16,7 @@ Alla fine la base locale torna quella dei soli fili, come la vuole il ramo main.
 Uso: python3 -m armoni.pubblica            (costruisce e mostra che cosa cambierebbe, senza pubblicare)
      python3 -m armoni.pubblica --pubblica (pubblica)
 """
+import sqlite3
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -61,6 +62,9 @@ def main(pubblica=False):
             shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
             q = tmp / 'domanda' / g
             shutil.copytree(q, p) if q.is_dir() else shutil.copy(q, p)
+        # le miniature dei pezzi dei fili: scaricate e ridotte qui, mai nel ramo main (armoni/immagini.py)
+        from . import immagini as I
+        I.pubblica_miniature(sqlite3.connect(RADICE / 'out/armoni.sqlite'), sito / 'immagini')
         shutil.copy(tmp / 'ambiti.json', sito / 'ambiti.json')
         shutil.copy(tmp / 'universi.json', sito / 'lib' / 'universi.json')
         esegui('git', 'add', '-A', '.', cwd=sito)

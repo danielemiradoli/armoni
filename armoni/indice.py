@@ -43,6 +43,27 @@ def etichette(tipo, q, nome_base=None):
         return [nome_base or q]
 
 
+def lingua_nome(c):
+    """None se il nome che la pagina mostra è italiano; altrimenti la lingua del nome (per esempio 'en'): è il termine
+    come lo scrivono le fonti e Wikidata, che la pagina mette in corsivo. I nomi dei luoghi non si segnano."""
+    tipo, q = c.split(':', 1)
+    try:
+        if tipo == 'periodo':
+            e, nome = PER.vocabolario()[0][q]['etichette'], PER.etichetta(q)
+        elif tipo in ('materiale', 'tipo'):
+            v = V.vocabolario('concetto')[0][q]
+            if v.get('nomi', {}).get('it'):
+                return None
+            e, nome = v['etichette'], V.etichetta('concetto', q, ('it', 'en'))
+        else:
+            return None
+    except KeyError:
+        return None
+    if nome in e.get('it', []):
+        return None
+    return next((l for l in ('en', 'ja', 'zh', 'ko', 'fr', 'de') if nome in e.get(l, [])), 'en')
+
+
 def _etichette(tipo, q):
     if tipo == 'luogo':
         base = q.split(':')[-1]
@@ -117,7 +138,7 @@ def costruisci():
     # pagina dà pezzo per pezzo con il nome dell'istituzione)
     licenze = defaultdict(Counter)
     for f, l, n in db.execute("select fonte, licenza, count(*) from asserzioni where grado = 'dichiarato' "
-                              "and soggetto like 'oggetto:%' group by 1, 2"):
+                              "and soggetto like 'oggetto:%' and relazione not like 'immagine%' group by 1, 2"):
         if f in fonti:
             # la licenza dei dati che la pagina mostra: i metadati («metadati CC0; immagine …» → CC0)
             licenze[f][l.split(' — ')[0].split(';')[0].replace('metadati ', '').split(' (')[0]] += n
@@ -588,6 +609,9 @@ def scrivi():
         for kk in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
             if kk in v:
                 voce[kk] = v[kk]
+        ln = lingua_nome(c)
+        if ln:  # il nome non è italiano: né Wikidata né Getty AAT hanno un nome italiano; la pagina lo scrive in corsivo
+            voce['lingua'] = ln
         catalogo.append(voce)
     # tutti i nomi di ogni tema, in tutte le lingue, per la ricerca: la pagina li scarica quando si comincia a scrivere
     json.dump(etichette_tutte, open(CARTELLA / 'etichette.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

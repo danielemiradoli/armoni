@@ -52,6 +52,14 @@ RELAZIONI = {
         la='attributed_by (assigned_property: timespan; technique)', soggetto='oggetto', oggetto=('tipo',), valore=True,
         estensione=True, descrizione='il metodo con cui la data è stata stabilita (radiocarbonio, dendrocronologia…), '
         'quando la fonte lo scrive'),
+    'immagine': dict(
+        crm='P138i has representation → E36 Visual Item, P65i shown by → D1 Digital Object (l\'indirizzo nella fonte)',
+        la='representation.digitally_shown_by.access_point', soggetto='oggetto', oggetto=(), valore=True,
+        descrizione='dove sta la fotografia del pezzo nella fonte'),
+    'immagine.licenza': dict(
+        crm='E36 Visual Item → P104 is subject to → E30 Right', la='representation.digitally_shown_by.subject_to',
+        soggetto='oggetto', oggetto=(), valore=True,
+        descrizione='con quale licenza si può usare la fotografia: distinta da quella dei metadati'),
     'ritrovamento.luogo': dict(
         crm='S19 Encounter Event (CRMsci) o A9 Archaeological Excavation (CRMarchaeo) → P7 took place at → E53',
         la='encountered_by.took_place_at', soggetto='oggetto', oggetto=('luogo',), valore=True,

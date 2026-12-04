@@ -174,6 +174,12 @@ def costruisci(nome):
             rec['_luogo_testo'] = s.get('luogo_testo', s['cultura']) or ''
             rec['_ritrovamento'] = (s.get('ritrovamento_testo') or '', s.get('ritrovamento_contesto') or '')
             rec['_metodo_datazione'] = s.get('metodo_datazione') or ''
+            # l'immagine nella fonte e la sua licenza, distinta da quella dei metadati (armoni/immagini.py)
+            rec['_immagine'] = (s.get('immagine') or '', s.get('immagine_licenza') or '',
+                                s.get('immagine_motivo') or ('' if s.get('immagine') else 'la fonte non dà immagini'))
+            # per le viste: la licenza della fotografia, o perché non c'è (la miniatura sta in immagini/indice.json)
+            rec['immagine_licenza'] = rec['_immagine'][1] if rec['_immagine'][0] else None
+            rec['immagine_motivo'] = None if rec['_immagine'][0] else rec['_immagine'][2]
             rec['_tipo_dichiarato'] = s.get('tipo_dichiarato') or ''
             rec['_nazionalita'] = s.get('nazionalita') or ''
             rec['_lingua'] = s.get('lingua')

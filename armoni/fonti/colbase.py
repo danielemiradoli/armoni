@@ -3,6 +3,7 @@
 Forno e paese stanno nei contributori; epoca e secolo nel campo temporale. Le date si leggono così:
 anni espliciti > un solo anno dichiarato > secolo (con metà) > epoca; secolo ed epoca si intersecano se si sovrappongono.
 """
+from .. import immagini as I
 from .corrispondenze import concetti
 import csv, json, re
 
@@ -84,6 +85,13 @@ def schede(ctx):
                    data_testo=' / '.join(x for x in c.get('temporal', []) if x) + (f' ({prec})' if prec else ''),
                    materia=it.get('cobas-12-s') or None, materiali=concetti('colbase_materiali', it.get('cobas-12-s')),
                    inizio=ini, fine=fin, tecnica=(c.get('title', '') + ' · ' + it.get('cobas-12-s', '')).strip(' ·'),
+                   # l'indirizzo di Japan Search, o quello letto sulla pagina della scheda quando il primo non risponde
+                   # (armoni/immagini.py, colbase)
+                   immagine=(I.dalla_cache('colbase', c['id']) or {'immagine': (c.get('contentsUrl') or [''])[0]})['immagine']
+                   if c.get('contentsRightsType') == 'ccby' else '',
+                   immagine_licenza=I.LICENZE['colbase'] if c.get('contentsUrl') and c.get('contentsRightsType') == 'ccby' and (I.dalla_cache('colbase', c['id']) or {'immagine': 1})['immagine'] else '',
+                   immagine_motivo='' if c.get('contentsUrl') and c.get('contentsRightsType') == 'ccby' else
+                   'la fonte non ha una fotografia' if not c.get('contentsUrl') else 'licenza dell\'immagine diversa da CC BY',
                    url=c.get('linkUrl', ''), licenza='CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)', wikidata='',
                    centro=contrib + ' | ' + titolo, paese=contrib,
                    incerto=bool(re.search(r'伝|推定|attributed|\?', contrib)), sede=s, mercato=None, export_senza_meta=False,
