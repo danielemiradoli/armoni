@@ -61,7 +61,6 @@ const TAPPE = [
 const j = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 /* Filo tematico: ?filo=lacca carica i dati in fili/lacca/. Il primo filo (blu e bianco) resta alla radice
    e ha strati suoi (V&A, letteratura, percorso, riepilogo di affidabilità) che gli altri fili non hanno ancora. */
-const TAVK = 'armoni-tavolo' + (FILO === 'blu' ? '' : '-' + FILO);
 const BASE = FILO === 'blu' ? '' : `fili/${FILO}/`, PRIMO = FILO === 'blu';
 /* Confronto: due fili sullo stesso globo. Ogni pezzo porta il suo filo (fl); i luoghi si sommano. */
 const CONFRONTO = FILO === 'confronto', FILI = CONFRONTO ? ['blu', 'lacca'] : [FILO], NOMI_FILO = {blu: 'blu e bianco', lacca: 'lacca'};
@@ -553,25 +552,27 @@ function scheda(x) {
   const daEpoca = /\((?:epoca \(Wikidata\)|secolo|secolo ∩ epoca)\)$/.test(x.data_testo || '');
   const uguale = `${fmtY(x.inizio)}–${fmtY(x.fine)}` === (x.data_testo || '').trim();  // se coincide con la data del catalogo, non ripeterlo
   const convenz = daEpoca || /convenzional/.test(x.criterio) || (x.fonte === 'emuseum' && !/dichiarat[oa] nella descrizione/.test(x.criterio));
-  return `<h2>${esc(x.titolo)}</h2>
+  const lp = LU[luogo(x)];
+  return `<nav class="briciole" aria-label="Dove sei"><a href="#" data-back>← ${S.place && LU[S.place] ? esc(LU[S.place].nome) : 'Riepilogo della finestra'}</a></nav>
+  <h2>${esc(x.titolo)}</h2>
+  <div class="acts in-testa"><button data-tav="${x.id}" ${inT ? 'disabled' : ''}>${inT ? 'Già sul tavolo' : 'Metti sul tavolo'}</button>${lp ? `<button data-centra="${x.id}">Centra su ${esc(lp.nome)}</button>` : ''}<a class="pulsante" href="${esc(x.url)}" target="_blank" rel="noopener">Scheda della fonte ↗</a></div>
   <div style="margin-top:8px"><span class="tag ${x.grado === 'documentato' ? 'doc' : 'ipo'}">${x.grado}</span>${x.origine_incerta ? '<span class="tag ipo">attribuzione incerta</span>' : ''}${!x.origine && x.origine_dedotta ? `<span class="tag ipo" title="${esc(x.criterio_luogo)}">luogo dedotto</span>` : ''}${x.fl ? `<span class="tag">${NOMI_FILO[x.fl]}</span>` : ''}</div>
   <p class="chi">Chi dice ogni dato: ${src(cat)} il catalogo del museo · ${src('ArMoni')} una nostra lettura, con la regola</p>
   <h3 class="sez">Il pezzo</h3>
   <div class="k">Cultura, come la scrive il catalogo ${src(cat)}</div><div class="v">${esc(x.cultura) || '—'}</div>
   <div class="k">Data ${src(cat)}</div><div class="v">${esc(x.data_testo) || '—'}</div>
   <div class="k"${uguale ? ' hidden' : ''}>Intervallo usato sulla barra del tempo ${convenz ? src('ArMoni', 'anni convenzionali dell\'epoca nominata dalla scheda') : src(cat)}</div><div class="v"${uguale ? ' hidden' : ''}>${fmtY(x.inizio)}–${fmtY(x.fine)}${convenz ? ` <span class="sub">· la scheda nomina solo ${daEpoca ? 'l\'epoca o il secolo: anni da Wikidata o dal secolo' : 'l\'epoca: anni convenzionali dei manuali'}</span>` : ''}</div>
-  ${(x.periodi || []).length ? `<div class="k">Periodo, come lo scrive il catalogo ${src(cat)} ${src('ArMoni', 'riconosciuto fra le etichette di Wikidata in 17 lingue, compatibile con le date del pezzo')}</div><div class="v">${x.periodi.map(q => `${esc(PB[q]?.n || q)} <span class="sub">· ${PB[q] ? fmtY(PB[q].a) + '–' + fmtY(PB[q].b) + ' · ' : ''}<a href="https://www.wikidata.org/wiki/${q}">${q}</a>${CX.some(e => e.id === q) ? ` · <a href="#" data-place="mov:${q}">il contesto</a>` : ''}</span>`).join('<br>')}</div>` : ''}
+  ${(x.periodi || []).length ? `<div class="k">Periodo, come lo scrive il catalogo ${src(cat)} ${src('ArMoni', 'riconosciuto fra le etichette di Wikidata in 17 lingue, compatibile con le date del pezzo')}</div><div class="v">${x.periodi.map(q => `<a href="https://www.wikidata.org/wiki/${q}" title="${q} su Wikidata">${esc(PB[q]?.n || q)}</a> <span class="sub">· ${PB[q] ? fmtY(PB[q].a) + '–' + fmtY(PB[q].b) : ''}${CX.some(e => e.id === q) ? ` · <a href="#" data-place="mov:${q}">il contesto</a>` : ''}</span>`).join('<br>')}</div>` : ''}
   <div class="k">Tecnica ${src(cat)}</div><div class="v">${esc(x.tecnica) || '—'}</div>
   <div class="k">Tipo di oggetto ${src('ArMoni', 'letto per parole chiave dal nome')}</div><div class="v">${x.tipo ? `${esc(x.tipo)} <span class="sub">· dalla parola «${esc(x.tipo_parola)}» nel nome</span>` : '<span class="sub">non riconosciuto dal nome</span>'}</div>
   <h3 class="sez">Luoghi</h3>
-  <div class="k">Luogo d'origine ${src('ArMoni', 'il nome di luogo letto nel testo del catalogo')} ${o ? src('Wikidata', 'identità e coordinate del luogo') : ''}</div><div class="v">${o ? `${esc(o.nome)} <span class="sub">· ${PREC[o.precisione]} · letto in «${esc(x.cultura || x.titolo)}» · <a href="https://www.wikidata.org/wiki/${o.qid}">${o.qid}</a></span>` : 'non determinabile dal record'}</div>
+  <div class="k">Luogo d'origine ${src('ArMoni', 'il nome di luogo letto nel testo del catalogo')} ${o ? src('Wikidata', 'identità e coordinate del luogo') : ''}</div><div class="v">${o ? `${esc(o.nome)} <span class="sub">· ${PREC[o.precisione]} · letto in «${esc(x.cultura || x.titolo)}» · <a href="https://www.wikidata.org/wiki/${o.qid}" title="${o.qid} su Wikidata">Wikidata</a></span>` : 'non determinabile dal record'}</div>
   ${x.m ? `<div class="k">Mercato di destinazione ${src(cat)}</div><div class="v">${esc(x.m.nome)} <span class="sub">· dichiarato dal catalogo</span></div>` : ''}
   <div class="k">Dove si trova oggi ${src(cat)}</div><div class="v">${x.s ? esc(x.s.nome) : 'sede senza coordinate'}</div>
   <h3 class="sez">Perché è qui, e la fonte</h3>
   <div class="k">Perché è nell'atlante ${src('ArMoni', 'regola di inclusione del filo')}</div><div class="v">${esc(x.criterio)}</div>
-  <div class="k">Fonte e licenza</div><div class="v"><a href="${esc(x.url)}">scheda del museo</a>${x.wikidata ? ` · <a href="https://www.wikidata.org/wiki/${esc(x.wikidata)}">${esc(x.wikidata)}</a>` : ''} · ${esc(x.licenza)}</div>
-  ${intornoPezzo(x)}
-  <div class="acts"><button data-tav="${x.id}" ${inT ? 'disabled' : ''}>${inT ? 'Già sul tavolo' : 'Metti sul tavolo'}</button><button data-centra="${x.id}">Centra sul luogo</button><button data-back>Indietro</button></div>`;
+  <div class="k">Fonte e licenza</div><div class="v"><a href="${esc(x.url)}">scheda del museo</a>${x.wikidata ? ` · <a href="https://www.wikidata.org/wiki/${esc(x.wikidata)}" title="${esc(x.wikidata)} su Wikidata">Wikidata</a>` : ''} · ${esc(x.licenza)}</div>
+  ${intornoPezzo(x)}`;
 }
 /* Cerca intorno: strade di esplorazione a partire da un pezzo o da un contesto. Accostamenti nello spazio e nel
    tempo, mai relazioni: le liste dicono con quale regola sono state fatte. */
@@ -627,7 +628,7 @@ const INVERSA = {'influenzato da': 'ha influenzato', 'parte di': 'comprende', 'c
 const VIA = {territorio: 'nel paese', partecipante: 'il paese vi partecipa, combattuta altrove'};
 function schedaMov(e) {
   const q = e.quando, fine = q.a != null ? fmtY(q.a) : 'fine non dichiarata';
-  return `<h2>${esc(e.nome)}</h2><div class="sub" style="margin-top:4px">${e.tipo}${e.sottotipo ? ' (' + e.sottotipo + ')' : ''}${!['it', 'en'].includes(e.nome_lingua) ? ' · nome in ' + esc(e.nome_lingua) + ', l\'unico su Wikidata' : ''}${e.nome_en && e.nome_en !== e.nome ? ' · ' + esc(e.nome_en) : ''} · <a href="https://www.wikidata.org/wiki/${e.id}">${e.id}</a></div>
+  return `<h2>${esc(e.nome)}</h2><div class="sub" style="margin-top:4px">${e.tipo}${e.sottotipo ? ' (' + e.sottotipo + ')' : ''}${!['it', 'en'].includes(e.nome_lingua) ? ' · nome in ' + esc(e.nome_lingua) + ', l\'unico su Wikidata' : ''}${e.nome_en && e.nome_en !== e.nome ? ' · ' + esc(e.nome_en) : ''} · <a href="https://www.wikidata.org/wiki/${e.id}" title="${e.id} su Wikidata">Wikidata</a></div>
   ${e.descr ? `<p style="margin-top:10px">${esc(e.descr)}${e.descr_lingua === 'en' ? ' <span class="sub">(descrizione di Wikidata in inglese)</span>' : ''}</p>` : ''}
   <h3>Quando</h3><p><b>${fmtY(q.da)}–${fine}</b><br><span class="sub">${esc(q.metodo)}${q.a == null ? ` · sulla mappa resta visibile ${APERTO} anni` : ''}</span></p>
   <h3>Dove: oggi e allora</h3>${e.luoghi.map(l => `<div class="row" style="cursor:default;display:block"><span class="sub">${l.via}:</span> <b>${esc(l.oggi)}</b>${l.paese_oggi && l.paese_oggi !== l.oggi ? ' · ' + esc(l.paese_oggi) : ''} <span class="sub">(${PRECM[l.precisione]}${l.macroregione ? ' · ' + l.macroregione : ''})</span>
@@ -657,16 +658,18 @@ function renderCtx() {
   const c = $('#ctx'), sel = O.find(x => x.id === S.sel);
   if (sel) { c.innerHTML = scheda(sel); return; }
   if (S.intorno) { c.innerHTML = listaIntorno(); return; }
+  // un luogo che il filo non conosce (arriva da un link dei Temi o degli Ambiti) non si apre: resta il riepilogo
+  if (S.place && !S.place.startsWith('mov:') && !LU[S.place]) S.place = null;
   if (S.place && S.place.startsWith('mov:')) { const e = CX.find(e => e.id === S.place.slice(4)); if (e) { c.innerHTML = schedaMov(e); return; } }
   if (S.place && S.place.startsWith('sito:')) { const g = lagg.find(g => g.id === S.place), l = LU[S.place];
-    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">sito archeologico · <a href="https://www.wikidata.org/wiki/${l.qid}">${l.qid}</a></div>
+    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">sito archeologico · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a></div>
     <p class="sub" style="margin-top:10px">Qui la porcellana è stata usata, raccolta o conservata, non fatta. Numeri ricavati da pubblicazioni: ognuno con la sua pagina o il suo paragrafo.</p>
     ${(g ? g.as : []).map(a => { const f = LET.fonti[a.fonte_id] || {};
       return `<div class="row" style="cursor:default;display:block"><b>${esc(a.tipo)}</b> · ${a.inizio}–${a.fine}<br>${a.misura === 'presenza' ? 'presenza attestata' : ''}${a.frammenti ? esc(a.frammenti) + ' ' + esc(a.unita || 'frammenti') : ''}${a.percentuale ? ' · ' + esc(a.percentuale) + '%' : ''}${a.base ? ' <span class="sub">su ' + esc(a.base) + '</span>' : ''}
       <div class="sub">${esc(f.autori)} ${esc(f.anno)}, ${esc(a.pagina)}${a.nota ? ' — ' + esc(a.nota) : ''} · <a href="${esc(f.url)}">fonte</a></div></div>`; }).join('') || '<p class="sub">Nessun dato in questa finestra.</p>'}
     <div class="acts"><button data-back>Indietro</button></div>`; return; }
   if (S.place) { const g = agg.find(g => g.id === S.place), l = LU[S.place], xs = act.filter(x => luogo(x) === S.place).sort((a, b) => a.inizio - b.inizio);
-    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}">${l.qid}</a> · ${esc(l.metodo)}</div>
+    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>
     <div class="big" style="margin:14px 0 2px">${xs.length}</div><div class="sub">pezzi fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}${g && g.inc ? ` · ${g.inc} con attribuzione incerta` : ''}</div>
     ${(() => { const v = vagg.find(v => v.id === S.place); return v ? `<p class="sub" style="margin-top:8px">V&A, nella stessa finestra: ~${Math.round(v.n)} pezzi (solo conteggio, nessuna scheda: condizioni d'uso del V&A).</p>` : ''; })()}
     <div style="margin-top:12px">${xs.slice(0, 200).map(x => `<div class="row" data-sel="${x.id}"><span>${x.fl ? `<span class="sub">${NOMI_FILO[x.fl]} · </span>` : ''}${esc(x.titolo)}</span><span class="n sub">${fmtY(x.inizio)}–${fmtY(x.fine)}</span></div>`).join('')}</div>
@@ -813,18 +816,18 @@ function segnaposto() {
 }
 
 /* ---------- tavolo ---------- */
-/* Tavoli: più tavoli con un nome, per filo, nella memoria del browser; si salvano su file, si riaprono da file
-   e viaggiano in un link. Le schede di pezzi che il filo non ha (più) restano, segnate, e non si perdono. */
-const TK = f => 'armoni-tavoli-' + f;
+/* Tavoli: più tavoli con un nome, nella memoria del browser, comuni a tutti gli strumenti di ArMoni (lib/tavolo.js);
+   si salvano su file, si riaprono da file e viaggiano in un link. Una scheda di un pezzo che il filo non ha
+   (un altro filo, un tema) si mostra con i dati che porta con sé. */
 let TAV = {attivo: 'Tavolo 1', tavoli: {'Tavolo 1': []}};
-const leggiStore = f => { try { const v = JSON.parse(localStorage.getItem(TK(f)) || 'null'); if (v && v.tavoli) return v; } catch (e) { } return null; };
 function caricaTavoli() {
-  TAV = leggiStore(FILO) || (() => { let vecchio = []; try { vecchio = JSON.parse(localStorage.getItem(TAVK) || '[]'); } catch (e) { } return {attivo: 'Tavolo 1', tavoli: {'Tavolo 1': vecchio}}; })();
-  if (!TAV.tavoli[TAV.attivo]) TAV.attivo = Object.keys(TAV.tavoli)[0] || (TAV.tavoli['Tavolo 1'] = [], 'Tavolo 1');
-  S.tav = TAV.tavoli[TAV.attivo]; salva(true);
+  try { TAV = ArMoniTavolo.leggi(); } catch (e) { TAV = {attivo: 'Tavolo 1', tavoli: {'Tavolo 1': []}}; }
+  S.tav = TAV.tavoli[TAV.attivo];
 }
 let ultimoSalvataggio = null;
-const salva = (zitto) => { TAV.tavoli[TAV.attivo] = S.tav; try { localStorage.setItem(TK(FILO), JSON.stringify(TAV)); ultimoSalvataggio = new Date(); } catch (e) { statoTav('Non riesco a salvare in questo browser (memoria piena o navigazione privata): usa «Salva su file».'); return; } if (!zitto) statoTav(); };
+// «zitto» per la stessa pagina: l'evento serve alle altre pagine e alle altre schede del browser, che lo ricevono da «storage»
+const salva = (zitto) => { TAV.tavoli[TAV.attivo] = S.tav; try { ArMoniTavolo.scrivi(TAV, true); ultimoSalvataggio = new Date(); } catch (e) { statoTav('Non riesco a salvare in questo browser (memoria piena o navigazione privata): usa «Salva su file».'); return; } if (!zitto) statoTav(); };
+addEventListener('armoni-tavolo', () => { caricaTavoli(); renderTavCount(); if ($('#tavolo').classList.contains('open')) renderTav(); });
 function statoTav(msg) {
   const el = $('#tavstato'); if (!el) return;
   el.textContent = msg || (ultimoSalvataggio ? `Salvato in questo browser alle ${ultimoSalvataggio.toLocaleTimeString('it', {hour: '2-digit', minute: '2-digit'})} · per non perderlo altrove: «Salva su file» o «Link del tavolo»` : '');
@@ -845,7 +848,7 @@ $('#tavdel').onclick = () => { if (!confirm(`Eliminare il tavolo «${TAV.attivo}
 /* su file: le schede con titolo e link al museo, così il file si legge anche senza ArMoni */
 function fileTavolo() {
   return {armoni: 'tavolo', versione: 1, filo: FILO, nome: TAV.attivo, salvato: new Date().toISOString(), origine: location.origin + location.pathname,
-    schede: S.tav.map(c => { const x = O.find(o => o.id === c.id); return {...c, titolo: x?.titolo, museo: x?.url}; })};
+    schede: S.tav.map(c => { const x = O.find(o => o.id === c.id); return {...c, titolo: x?.titolo || c.titolo, url: x?.url || c.url || c.museo}; })};
 }
 $('#tavsave').onclick = () => { const a = document.createElement('a'), d = new Date().toISOString().slice(0, 10);
   a.href = URL.createObjectURL(new Blob([JSON.stringify(fileTavolo(), null, 1)], {type: 'application/json'}));
@@ -856,11 +859,11 @@ $('#tavfile').onchange = async e => { const f = e.target.files[0]; e.target.valu
   try { riceviTavolo(JSON.parse(await f.text()), 'dal file ' + f.name); } catch (err) { statoTav('Il file non è un tavolo di ArMoni leggibile.'); } };
 function riceviTavolo(d, da) {
   if (!d || d.armoni !== 'tavolo' || !Array.isArray(d.schede)) { statoTav('Il file non è un tavolo di ArMoni.'); return; }
-  const schede = d.schede.filter(c => c && typeof c.id === 'string').map(c => ({id: c.id, x: +c.x || 0, y: +c.y || 0, nota: String(c.nota || ''), vista: c.vista, quando: c.quando, ...(c.titolo ? {titolo: String(c.titolo)} : {}), ...(c.museo ? {museo: String(c.museo)} : {})}));
-  const f = d.filo && /^[a-z]+$/.test(d.filo) ? d.filo : FILO;
-  if (f !== FILO) { const st = leggiStore(f) || {attivo: 'Tavolo 1', tavoli: {}}; let k = d.nome || 'Tavolo ricevuto', i = 2; while (st.tavoli[k]) k = `${d.nome} (${i++})`;
-    st.tavoli[k] = schede; st.attivo = k; try { localStorage.setItem(TK(f), JSON.stringify(st)); } catch (e) { }
-    statoTav(`Il tavolo «${k}» è del filo ${NOMI_FILO[f] || f}: l'ho messo fra i suoi tavoli. Cambia filo dal menu per aprirlo.`); return; }
+  const f = d.filo && /^[a-z]+$/.test(d.filo) ? d.filo : FILO, testo = v => typeof v === 'string' ? v : undefined;
+  const schede = d.schede.filter(c => c && typeof c.id === 'string').map(c => ({id: c.id, x: +c.x || 0, y: +c.y || 0, nota: String(c.nota || ''), vista: testo(c.vista), quando: testo(c.quando),
+    filo: testo(c.filo) || f, strumento: testo(c.strumento) || 'atlante',
+    ...Object.fromEntries(['titolo', 'data', 'luogo', 'istituzione', 'url', 'museo'].filter(k => typeof c[k] === 'string').map(k => [k, c[k]])),
+    ...Object.fromEntries(['inizio', 'fine'].filter(k => Number.isFinite(c[k])).map(k => [k, c[k]]))}));
   const n0 = d.nome || 'Tavolo ricevuto', k = TAV.tavoli[n0] && !TAV.tavoli[n0].length ? n0 : nomeLibero(n0); TAV.tavoli[k] = schede; usaTavolo(k);  // un tavolo vuoto con lo stesso nome si riusa
   const mancano = schede.filter(c => !O.some(o => o.id === c.id)).length;
   statoTav(`Aperto «${k}» ${da}: ${schede.length} schede${mancano ? `, ${mancano} di pezzi che qui non ci sono (restano segnate)` : ''}.`);
@@ -872,7 +875,9 @@ const ub64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')),
 async function comprimi(t) { const s = new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64u(await new Response(s).arrayBuffer()); }
 async function decomprimi(z) { const s = new Blob([ub64(z)]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return new Response(s).text(); }
 $('#tavlink').onclick = async () => {
-  const d = {armoni: 'tavolo', versione: 1, filo: FILO, nome: TAV.attivo, schede: S.tav.map(c => ({id: c.id, x: Math.round(c.x), y: Math.round(c.y), nota: c.nota}))};
+  // le schede che non vengono dai fili dell'Atlante portano con sé titolo e indirizzo, perché chi apre il link non ha i loro dati
+  const d = {armoni: 'tavolo', versione: 1, filo: FILO, nome: TAV.attivo, schede: S.tav.map(c => ({id: c.id, x: Math.round(c.x), y: Math.round(c.y), nota: c.nota,
+    ...(c.strumento && c.strumento !== 'atlante' ? {strumento: c.strumento, titolo: c.titolo, data: c.data, luogo: c.luogo, istituzione: c.istituzione, url: c.url} : {filo: c.filo})}))};
   const u = new URL(location.pathname, location.origin); if (!PRIMO) u.searchParams.set('filo', FILO); u.searchParams.set('tavolo', await comprimi(JSON.stringify(d))); u.hash = 'ricerca';
   try { await navigator.clipboard.writeText(u.href); statoTav(`Link del tavolo copiato (${u.href.length} caratteri): chi lo apre trova «${TAV.attivo}» fra i suoi tavoli, con le note.`); }
   catch (e) { prompt('Copia il link del tavolo', u.href); }
@@ -884,8 +889,11 @@ async function tavoloDaLink() {
 }
 /* Ogni scheda del tavolo ricorda da dove viene: il pezzo (si riapre nella sua scheda, sul suo luogo e nel suo
    tempo), la vista in cui l'hai trovato, e la scheda del museo. Così navigando non si perde nulla. */
-function addTav(id) { if (S.tav.some(c => c.id === id)) return; const i = S.tav.length;
-  S.tav.push({id, x: 16 + (i % 5) * 276, y: 14 + Math.floor(i / 5) * 290, nota: '', vista: vistaURL(), quando: new Date().toISOString().slice(0, 10)}); salva(); renderTav(); renderTavCount(); }
+function addTav(id) { if (S.tav.some(c => c.id === id)) return; const i = S.tav.length, x = O.find(o => o.id === id);
+  // la scheda porta i dati essenziali: così si legge anche dalle altre pagine di ArMoni e dagli altri fili
+  const istantanea = x ? {titolo: x.titolo, data: x.data_testo || `${fmtY(x.inizio)}–${fmtY(x.fine)}`, inizio: x.inizio, fine: x.fine,
+    luogo: LU[luogo(x)]?.nome, istituzione: x.museo || x.s?.nome, url: x.url, filo: x.fl || FILO} : {filo: FILO};
+  S.tav.push({id, x: 16 + (i % 5) * 276, y: 14 + Math.floor(i / 5) * 290, nota: '', vista: vistaURL(), quando: new Date().toISOString().slice(0, 10), strumento: 'atlante', ...istantanea}); salva(); renderTav(); renderTavCount(); }
 function apriPezzo(id) {
   const x = O.find(o => o.id === id); if (!x) return;
   S.mode = 'ricerca'; S.intorno = null; S.sel = id; S.place = luogo(x);
@@ -899,7 +907,14 @@ function renderTav() {
   const b = $('#board');
   menuTavoli(); statoTav();
   b.innerHTML = S.tav.length ? S.tav.map((c, i) => { const x = O.find(o => o.id === c.id);
-    if (!x) return `<article class="card manca" data-i="${i}" style="left:${c.x}px;top:${c.y}px"><div class="ch"><span class="num">${i + 1}</span><b class="tt">${esc(c.titolo || c.id)}</b><button class="x" data-rm="${i}" aria-label="Togli dal tavolo">×</button></div><div class="cb"><p class="sub">Questo pezzo non è nel filo che stai guardando (o non è più nei dati). La scheda resta sul tavolo.</p>${c.nota ? `<p>${esc(c.nota)}</p>` : ''}${c.museo ? `<a href="${esc(c.museo)}" target="_blank" rel="noopener">Museo ↗</a>` : ''}</div></article>`;
+    if (!x) { const da = c.strumento === 'temi' ? 'dai Temi' : c.filo && c.filo !== FILO ? `dal filo ${NOMI_FILO[c.filo] || c.filo}` : '', url = c.url || c.museo;
+      return `<article class="card manca" data-i="${i}" style="left:${c.x}px;top:${c.y}px" aria-label="Scheda ${i + 1} del tavolo: ${esc(c.titolo || c.id)}"><div class="ch"><span class="num">${i + 1}</span><b class="tt" title="${esc(c.titolo || c.id)}">${esc(c.titolo || c.id)}</b><button class="x" data-rm="${i}" aria-label="Togli dal tavolo">×</button></div>
+      <div class="cb">${da ? `<div class="tags"><span class="tag">${da}</span></div>` : ''}
+       <dl>${c.luogo ? `<dt>Da dove</dt><dd>${esc(c.luogo)}</dd>` : ''}${c.data ? `<dt>Quando</dt><dd>${esc(c.data)}</dd>` : ''}${c.istituzione ? `<dt>Oggi</dt><dd>${esc(c.istituzione)}</dd>` : ''}</dl>
+       ${c.titolo ? '' : '<p class="sub">Di questo pezzo il tavolo conosce solo il codice: non è nel filo che stai guardando.</p>'}
+       <textarea data-nota="${i}" placeholder="Nota" aria-label="Nota sulla scheda ${i + 1}">${esc(c.nota)}</textarea>
+       <div class="cacts">${c.strumento === 'atlante' && c.filo && c.filo !== FILO ? `<a href="${location.pathname}${c.filo === 'blu' ? '' : '?filo=' + c.filo}#ricerca&y=${S.year}&s=${encodeURIComponent(c.id)}">Apri nel filo ${NOMI_FILO[c.filo] || c.filo}</a>` : ''}${c.vista ? `<a href="${esc(c.vista)}" data-vista="${i}" title="La vista in cui l'hai messa sul tavolo${c.quando ? ', il ' + c.quando : ''}">Vista d'origine</a>` : ''}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Fonte ↗</a>` : ''}</div>
+      </div></article>`; }
     const l = LU[luogo(x)], cat = FONTE_LUNGA[x.fonte] || x.fonte;
     return `<article class="card" data-i="${i}" style="left:${c.x}px;top:${c.y}px" aria-label="Scheda ${i + 1} del tavolo: ${esc(x.titolo)}">
     <div class="ch"><span class="num">${i + 1}</span><b class="tt" title="${esc(x.titolo)}">${esc(x.titolo)}</b><button class="x" data-rm="${i}" aria-label="Togli dal tavolo">×</button></div>
@@ -913,11 +928,12 @@ function renderTav() {
       <dt>Oggi</dt><dd>${esc(x.museo || (x.s ? x.s.nome : '—'))} <span class="sub">· ${esc(cat)}</span></dd>
      </dl>
      <textarea data-nota="${i}" placeholder="Nota" aria-label="Nota sulla scheda ${i + 1}">${esc(c.nota)}</textarea>
-     <div class="cacts"><button data-apri="${x.id}">Apri la scheda</button>${c.vista ? `<a href="${esc(c.vista)}" data-vista="${i}" title="La vista dell'atlante in cui l'hai messa sul tavolo${c.quando ? ', il ' + c.quando : ''}">Vista d'origine</a>` : ''}<a href="${esc(x.url)}" target="_blank" rel="noopener">Museo ↗</a></div>
+     <div class="cacts"><button data-apri="${x.id}">Apri la scheda</button>${c.vista ? `<a href="${esc(c.vista)}" data-vista="${i}" title="La vista dell'atlante in cui l'hai messa sul tavolo${c.quando ? ', il ' + c.quando : ''}">Vista d'origine</a>` : ''}<a href="${esc(x.url)}" target="_blank" rel="noopener">Fonte ↗</a></div>
     </div></article>`; }).join('')
     : '<p class="empty">Il tavolo è vuoto. Apri la scheda di un pezzo e scegli «Metti sul tavolo»: qui potrai accostare opere di luoghi ed epoche diverse, spostarle e annotarle. Ogni scheda riporta al pezzo, alla vista in cui l\'hai trovato e al museo. Il tavolo resta solo in questo browser.</p>';
   requestAnimationFrame(() => { b.style.height = Math.max(340, ...[...b.querySelectorAll('.card')].map(c => c.offsetTop + c.offsetHeight + 24)) + 'px'; });  // la lavagna cresce con le schede
-  const ax = $('#tavax'), w = ax.clientWidth || 600, xs = S.tav.map(c => O.find(o => o.id === c.id)).filter(Boolean);
+  const ax = $('#tavax'), w = ax.clientWidth || 600;
+  const xs = S.tav.map(c => O.find(o => o.id === c.id) || (Number.isFinite(c.inizio) && Number.isFinite(c.fine) ? {id: c.id, titolo: c.titolo || c.id, inizio: c.inizio, fine: c.fine} : null)).filter(Boolean);
   if (!xs.length) { ax.innerHTML = ''; return; }
   const lo = Math.min(...xs.map(x => x.inizio)) - 20, hi = Math.max(...xs.map(x => x.fine)) + 20, sc = d3.scaleLinear([lo, hi], [24, w - 24]);
   ax.innerHTML = xs.map((x, i) => `<g data-apri="${x.id}" style="cursor:pointer"><title>${esc(x.titolo)} — apri la scheda</title><line x1="${sc(x.inizio)}" x2="${Math.max(sc(x.fine), sc(x.inizio) + 2)}" y1="${10 + (i % 4) * 8}" y2="${10 + (i % 4) * 8}" stroke="var(--co)" stroke-width="4" stroke-linecap="round"/><text x="${sc(x.inizio) - 4}" y="${14 + (i % 4) * 8}" font-size="10" fill="var(--fe)" text-anchor="end">${i + 1}</text></g>`).join('')
@@ -938,7 +954,9 @@ $('#tavbtn').onclick = () => { if (S.mode !== 'ricerca') { location.hash = 'rice
 $('#tavclose').onclick = () => window.scrollTo({top: 0, behavior: RIDOTTO.matches ? 'auto' : 'smooth'});
 function mostraTavolo() { $('#tavolo').classList.add('open'); $('#tavolo').scrollIntoView({behavior: RIDOTTO.matches ? 'auto' : 'smooth', block: 'start'}); }
 $('#tavclear').onclick = () => { if (S.tav.length && !confirm(`Togliere tutte le ${S.tav.length} schede dal tavolo «${TAV.attivo}»?`)) return; S.tav.length = 0; salva(); renderTav(); renderCtx(); };
-$('#tavcopy').onclick = async () => { const t = S.tav.map((c, i) => { const x = O.find(o => o.id === c.id); return `${i + 1}. ${x.titolo} — ${x.cultura}, ${x.data_testo} [${x.grado}]\n   museo: ${x.url}${c.vista ? '\n   in ArMoni: ' + c.vista : ''}${c.nota ? '\n   nota: ' + c.nota : ''}`; }).join('\n');
+$('#tavcopy').onclick = async () => { const t = S.tav.map((c, i) => { const x = O.find(o => o.id === c.id);
+  const testa = x ? `${x.titolo} — ${x.cultura}, ${x.data_testo} [${x.grado}]` : `${c.titolo || c.id}${c.luogo || c.data ? ' — ' + [c.luogo, c.data].filter(Boolean).join(', ') : ''}`;
+  return `${i + 1}. ${testa}\n   fonte: ${x ? x.url : c.url || c.museo || '—'}${c.vista ? '\n   in ArMoni: ' + c.vista : ''}${c.nota ? '\n   nota: ' + c.nota : ''}`; }).join('\n');
   const b = $('#tavcopy'); try { await navigator.clipboard.writeText(t); b.textContent = 'Copiato'; } catch (e) { b.textContent = 'Copia non consentita qui'; } setTimeout(() => { b.textContent = 'Copia elenco'; }, 1800); };
 
 /* ---------- percorso ---------- */
@@ -990,6 +1008,7 @@ function renderQual() {
 function route() {
   const m = location.hash.slice(1).split('&')[0];  // dopo il modo possono seguire i parametri di una vista condivisa
   S.mode = m === 'percorso' && PRIMO ? 'percorso' : m === 'qualita' ? 'qualita' : 'ricerca';
+  if (m === 'tavolo') { history.replaceState(null, '', location.pathname + location.search + '#ricerca'); setTimeout(() => { renderTav(); mostraTavolo(); }, 300); }  // dalle altre pagine: «Tavolo» nella barra
   document.body.classList.toggle('percorso', S.mode === 'percorso');
   document.body.classList.toggle('qualita', S.mode === 'qualita');
   document.body.classList.toggle('ricerca', S.mode === 'ricerca');

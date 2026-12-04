@@ -30,6 +30,18 @@ const S = {acc: [], letto: null, giu: [], rot: [-40, -22], k: 1, manuale: false}
 // scende nell'albero: la porcellana tenera sta in Europa, e restando sull'Asia si
 // vedeva un globo quasi vuoto. Appena qualcuno gira il globo da se', il globo resta
 // dove l'ha messo: la sua scelta vale piu' della nostra.
+/* Un livello nell'Atlante: si sceglie solo la vista (l'epoca con più pezzi datati, il luogo principale), perché
+   l'Atlante mostra i pezzi dei suoi fili e non tutti quelli dell'ambito. Si apre sul confronto fra i due fili: quale
+   filo corrisponda a un ambito lo direbbero i dati, non il suo nome, e la pagina non nomina gli ambiti. */
+function nellAtlante(d) {
+  const q = d.quarti || [], tot = q.reduce((t, [, n]) => t + n, 0);
+  let anno = 1640, w = 50;
+  if (tot) { const quantile = f => { let c = 0; for (const [a, n] of q) { c += n; if (c >= f * tot) return a; } return q.at(-1)[0]; };
+    const passo = AMB.quarto || 25, a25 = quantile(.25), a50 = quantile(.5), a75 = quantile(.75);
+    anno = a50 + passo / 2; w = [10, 25, 50, 100].find(x => x >= (a75 - a25 + passo) / 2) || 100; }
+  const l = (d.luoghi || []).find(l => l.lat != null);
+  return `index.html?filo=confronto#ricerca&y=${Math.round(anno)}&w=${w}${l ? `&r=${Math.round(-l.lon)},${Math.round(-l.lat)}` : ''}`;
+}
 function inquadra(d) {
   if (S.manuale || !d || !d.luoghi.length) return;
   let x = 0, y = 0, z = 0, n = 0;
@@ -234,11 +246,10 @@ function renderLettura() {
     el('p', {class: 'sub'}, 'L\'ambito e le sue radici stanno in ', el('code', {}, 'atlante/data/ambiti.json'),
       '. I pezzi sono quelli dei cataloghi letti dalla base: i numeri dicono che cosa queste collezioni conservano e descrivono, non quanto si produceva. L\'appartenenza a un ambito è dichiarata dalla fonte, che scrive il materiale o la tecnica; la discesa nell\'albero viene da ', AMB.fonte, '.'));
 
+  const atl = el('a', {class: 'sec', href: nellAtlante(d), title: 'L\'Atlante mostra solo i pezzi dei suoi fili: si apre sul confronto fra i due, nell\'epoca e nel luogo in cui questo livello ha più pezzi'}, 'Apri nell\'Atlante');
   if (d.i !== null && d.i !== undefined) fuori.push(el('p', {class: 'azioni'},
-    el('a', {href: `domanda/#t=${d.i}`}, 'Vedi i pezzi'),
-    el('a', {class: 'sec', href: 'index.html'}, 'Apri l\'Atlante')));
-  else fuori.push(el('p', {class: 'azioni'},
-    el('a', {class: 'sec', href: 'index.html'}, 'Apri l\'Atlante')),
+    el('a', {href: `domanda/#t=${d.i}`}, 'Vedi i pezzi nei Temi'), atl));
+  else fuori.push(el('p', {class: 'azioni'}, atl),
     el('p', {class: 'sub'}, 'Questo ambito mette insieme più radici: per vedere i pezzi, scendi su una di esse.'));
 
   $('#let').replaceChildren(...fuori.filter(Boolean));

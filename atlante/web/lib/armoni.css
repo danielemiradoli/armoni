@@ -80,3 +80,7 @@ html header{padding:8px 16px;min-height:58px;align-items:center;gap:12px}
 @media(max-width:900px){.am-pop{position:fixed;left:16px;top:auto;margin-top:8px}}
 .am-strumenti li{flex:none}
 @media(max-width:900px){.am-barra{flex-wrap:wrap;row-gap:6px}.am-marchio{flex:1}.am-universo{order:2}.am-strumenti{order:3;flex:1 1 100%}}
+/* il Tavolo nella barra delle pagine che non sono l'Atlante */
+.am-tavolo{font-size:var(--c2);color:var(--mute);text-decoration:none;white-space:nowrap}
+.am-tavolo:hover{color:var(--ink)}
+.am-tavolo .n{display:inline-block;min-width:1.6em;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--co2);color:var(--ink);font-size:var(--c1);text-align:center;font-variant-numeric:tabular-nums}

@@ -41,6 +41,14 @@
   document.addEventListener('click', e => { if (det.open && !det.contains(e.target)) det.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && det.open) { det.open = false; det.querySelector('summary')?.focus(); } });
   const header = nav.closest('header');
+  // il Tavolo è uno per tutto ArMoni: dalle altre pagine si vede quante schede ha e ci si arriva (si apre nell'Atlante)
+  if (header && qui !== 'atlante' && window.ArMoniTavolo) {
+    const t = document.createElement('a');
+    t.className = 'am-tavolo'; t.href = radice + 'index.html#tavolo'; t.title = 'Il Tavolo si apre nell\'Atlante, con le schede messe da ogni strumento';
+    const conta = () => { let n = 0; try { n = ArMoniTavolo.conta(); } catch (e) { } t.innerHTML = `Tavolo <span class="n">${n}</span>`; };
+    conta(); addEventListener('armoni-tavolo', conta);
+    header.appendChild(t);
+  }
   if (header && !header.querySelector('.am-fonti') && qui !== 'fonti') {
     const a = document.createElement('a');
     a.className = 'am-fonti'; a.href = radice + 'fonti.html'; a.textContent = 'Fonti e licenze';

@@ -6,6 +6,7 @@
 <title>ArMoni · Cerca un tema (prototipo)</title>
 <link href="../lib/fonts.css" rel="stylesheet">
 <link href="../lib/armoni.css" rel="stylesheet">
+<script src="../lib/tavolo.js" defer></script>
 <script src="../lib/barra.js" defer></script>
 <style>
 /* Lo stesso piatto dell'atlante: bianco porcellana, blu cobalto, rosso di ferro solo per ciò che è scelto. */
@@ -70,6 +71,11 @@ details.metodo{margin-top:26px;color:var(--mute);font-size:16px;max-width:70ch}
 details.metodo summary{cursor:pointer;color:var(--ink)}
 .avviso{border-left:3px solid var(--fe);background:var(--fe2);padding:9px 13px;margin:10px 0;border-radius:0 6px 6px 0;max-width:70ch}
 .indietro{border:0;background:none;padding:0;min-height:0;color:var(--co);font-size:16px}
+.testa-tema{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a.pulsante{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none}
+a.pulsante:hover{border-color:var(--strumento)}
+.prove .tt{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.prove button.tav{flex:none;min-height:30px;padding:3px 10px;font-size:var(--c1);color:var(--mute)}
 </style>
 </head>
 <body>

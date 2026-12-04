@@ -12,7 +12,7 @@ const el = (tag, attr = {}, ...figli) => {
   for (const f of figli.flat(Infinity)) if (f !== null && f !== undefined && f !== false) e.append(f.nodeType ? f : document.createTextNode(f));
   return e;
 };
-const NUM = n => Math.round(n).toLocaleString('it-IT');
+const NUM = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');  // 8.001 come 36.348: il punto anche nelle migliaia a quattro cifre
 const FONTI = {met: 'The Met, New York', cma: 'Cleveland Museum of Art', aic: 'Art Institute of Chicago',
   colbase: 'ColBase, musei nazionali del Giappone', emuseum: 'e뮤지엄, musei della Corea', wd: 'Wikidata'};
 // colonne di un pezzo in pezzi/*.json
@@ -211,13 +211,28 @@ function tempo(serie, colori, alto = 150, largo = 420) {
 }
 
 const LENTI = [['confronta', 'Confronta nel tempo'], ['fonti', 'Chi lo dichiara'], ['custodi', 'Dove si trova oggi'], ['silenzi', 'Dove tacciono le fonti'], ['pezzi', 'Vedi i pezzi']];
+/* Un tema nell'Atlante: l'Atlante mostra i pezzi dei suoi fili, non tutti quelli del tema, quindi qui si sceglie solo
+   la vista: il confronto fra i due fili (quale filo corrisponda a un tema lo direbbero i dati, non il suo nome),
+   l'epoca in cui il tema ha più pezzi datati, e il globo girato sul suo luogo principale. Se il tema è un luogo che l'Atlante conosce, si apre la sua scheda. */
+function nellAtlante(i, S) {
+  const q = Object.entries(S.q).map(([a, n]) => [+a, n]).sort((a, b) => a[0] - b[0]), tot = q.reduce((t, [, n]) => t + n, 0);
+  let anno = 1640, w = 50;
+  if (tot) { let c = 0; const quantile = f => { c = 0; for (const [a, n] of q) { c += n; if (c >= f * tot) return a; } return q.at(-1)[0]; };
+    const a25 = quantile(.25), a50 = quantile(.5), a75 = quantile(.75), Q = CAT.parametri.quarto;
+    anno = a50 + Q / 2; const mezza = (a75 - a25 + Q) / 2; w = [10, 25, 50, 100].find(x => x >= mezza) || 100; }
+  const dove = C[i].k === 'luogo' ? i : (S.lu.find(([x]) => C[x].lat != null) || [])[0];
+  const r = dove != null && C[dove].lat != null ? `&r=${Math.round(-C[dove].lon)},${Math.round(-C[dove].lat)}` : '';
+  const p = C[i].k === 'luogo' && C[i].q ? `&p=${C[i].q}` : '';
+  return `../index.html?filo=confronto#ricerca&y=${Math.round(anno)}&w=${w}${r}${p}`;
+}
 async function vistaTema(s) {
   const i = +s.t, S = await tema(i), v = C[i];
   const rif = v.aat ? `Getty AAT ${v.aat}` : v.q ? `Wikidata ${v.q}` : '';
   const dentro = v.giu.slice(0, 12);
   const vicini = (CAT.vicini[i] || []).filter(([b]) => !v.giu.includes(b) && !v.su.includes(b)).slice(0, 8);
   $('#vista').replaceChildren(
-    el('p', {style: 'margin:22px 0 0'}, el('button', {class: 'indietro', onclick: () => vai({})}, '← Tutti i temi')),
+    el('p', {style: 'margin:22px 0 0', class: 'testa-tema'}, el('button', {class: 'indietro', onclick: () => vai({})}, '← Tutti i temi'),
+      el('a', {class: 'pulsante', href: nellAtlante(i, S), title: "L'Atlante mostra solo i pezzi dei suoi fili: si apre sul confronto fra i due, nell'epoca e nel luogo in cui questo tema ha più pezzi"}, "Apri nell'Atlante")),
     el('section', {class: 'blocco', style: 'margin-top:14px'},
       scala(i), el('h2', {}, cap(nome(i))), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${GENERE[v.k]}${rif ? ' · ' + rif : ''}`),
       el('div', {class: 'frasi'}, frasi(i, S).map(f => el('p', {}, f))),
@@ -302,7 +317,15 @@ const LENTE = {
         const r = per[Math.floor(p / PPF)][p % PPF];
         // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
         const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
-        return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI]),
+        const id = 'tema:' + (url || `${CAT.fonti[r[F]]}:${r[TI]}`), data = r[D0] !== null ? `${r[D0]}–${r[D1]}` : '';
+        const sulTavolo = el('button', {class: 'tav', title: 'Il Tavolo è uno per tutto ArMoni: si apre dalla barra in alto'}, window.ArMoniTavolo?.ha(id) ? 'Già sul tavolo' : 'Metti sul tavolo');
+        if (window.ArMoniTavolo?.ha(id)) sulTavolo.disabled = true;
+        sulTavolo.onclick = () => {
+          try { ArMoniTavolo.metti({id, strumento: 'temi', titolo: r[TI], data, ...(r[D0] !== null ? {inizio: r[D0], fine: r[D1]} : {}),
+            luogo: r[LU].map(nome).join(', ') || undefined, istituzione: r[CU] !== null ? CAT.custodi[r[CU]] : fonte(r[F]), url, vista: location.href}); }
+          catch (e) { sulTavolo.textContent = 'Memoria del browser non disponibile'; return; }
+          sulTavolo.textContent = 'Già sul tavolo'; sulTavolo.disabled = true; };
+        return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI], sulTavolo),
           el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
             ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ',
             // l'istituzione e la fonte: è l'attribuzione che le licenze chiedono (KOGL, CC BY)

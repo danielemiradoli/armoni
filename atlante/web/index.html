@@ -371,6 +371,11 @@ details.riq[open] summary{color:var(--co)}
 .nasc{min-height:28px;padding:2px 9px;font-size:12px;color:var(--mute)}
 .sezh{display:flex;align-items:baseline;gap:10px}.sezh h3{flex:1}
 .intorno button.dich{border-color:var(--co);box-shadow:inset 3px 0 0 var(--co)}
+/* scheda: dove sei e che cosa puoi fare, in testa (fase 4 dell'interfaccia) */
+.briciole{font-size:var(--c2);margin:0 0 8px}.briciole a{color:var(--mute);text-decoration:none}.briciole a:hover{color:var(--co)}
+.acts.in-testa{margin:10px 0 4px}
+a.pulsante{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none}
+a.pulsante:hover{border-color:var(--co)}
 </style>
 </head>
 <body>
@@ -504,6 +509,7 @@ details.riq[open] summary{color:var(--co)}
 </dialog>
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
+<script src="lib/tavolo.js"></script>
 <script src="atlante.js"></script>
 </body>
 </html>
