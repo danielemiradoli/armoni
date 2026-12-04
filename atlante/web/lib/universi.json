@@ -23,13 +23,13 @@
   "regola": "ogni pezzo entra in un filo con una regola dichiarata (per il blu e bianco: il catalogo nomina il blu, o la manifattura è nota per il blu)"
  },
  "temi": {
-  "pezzi": 14191,
+  "pezzi": 14200,
   "fonti": 6,
   "istituzioni": 58,
   "regola": "tutti i pezzi letti dalla base, con il materiale, il luogo, il periodo e il tipo che la fonte dichiara"
  },
  "ambiti": {
-  "pezzi": 14191,
+  "pezzi": 14200,
   "regola": "gli stessi pezzi dei Temi, raccolti nelle grandi famiglie di materia che la fonte dichiara"
  },
  "relazioni": {

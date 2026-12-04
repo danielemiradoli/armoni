@@ -181,20 +181,28 @@ def test_qualita_conta_tutti_i_pezzi():
 
 def test_nessuna_cella_tiene_una_datazione_larga():
     """Una cella e' un secolo, e un pezzo ci entra solo se la sua datazione lo colloca
-    in quel secolo. La soglia e' quella della base («precisa»), non una scritta qui.
+    in quel secolo. La regola e' quella di `comune.data_precisa`, non una scritta qui:
+    sessant'anni per un pezzo recente, un decimo della distanza dal 2000 per uno antico.
 
     L'errore che chiude: 4.013 pezzi datati 1392-1897, cioe' la dinastia Joseon per
     intero, finivano nel Seicento perche' il punto medio cade li'. La cella diceva
     «Corea, 1600: 3.859» e sembrava una misura.
     """
+    import sys
+    sys.path.insert(0, str(ROOT.parent))
+    import comune
     q = json.load(open(ROOT / 'web/qualita.json', encoding='utf-8'))
-    soglia = q['soglia_larga']
-    catalogo = json.load(open(ROOT / 'web/domanda/catalogo.json', encoding='utf-8'))
-    assert soglia == catalogo['parametri']['precisa'], 'la soglia non e\' piu\' quella della base'
+    regola = q['regola_date']
+    catalogo = json.load(open(ROOT / 'web/domanda/catalogo.json', encoding='utf-8'))['parametri']
+    assert (regola['minimo'], regola['quota'], regola['riferimento']) == (
+        catalogo['precisa'], catalogo['precisa_quota'], catalogo['precisa_riferimento']), (
+        'la regola delle date non e\' piu\' quella della base')
+    assert (regola['minimo'], regola['quota'], regola['riferimento']) == (
+        comune.DATA_PRECISA_MIN, comune.DATA_PRECISA_QUOTA, comune.DATA_PRECISA_RIFERIMENTO)
     luoghi = {l['id']: l for l in json.load(open(ROOT / 'web/luoghi.json', encoding='utf-8'))}
     dentro = sum(c['n'] for c in q['celle'])
-    stretti = sum(1 for o in OPERE if o['inizio'] is not None and o['origine'] in luoghi
-                  and o['fine'] - o['inizio'] <= soglia)
+    stretti = sum(1 for o in OPERE if o['origine'] in luoghi
+                  and comune.data_precisa(o['inizio'], o['fine']))
     assert dentro <= stretti, f'nelle celle {dentro} pezzi, ma con datazione stretta sono {stretti}'
     assert sum(q['larghe'].values()) > 0, 'nessun pezzo con datazione larga: il conto non si fa'
 
@@ -447,6 +455,48 @@ def test_ogni_dato_pubblicato_sta_nella_pagina_delle_fonti():
     pagina = (ROOT / 'web/fonti.html').read_text(encoding='utf-8')
     mancanti = [f.name for f in sorted((ROOT / 'web').glob('*.json')) if f.name not in pagina]
     assert not mancanti, f"pubblicati ma non nella pagina delle fonti: {mancanti}"
+
+
+def test_un_sito_archeologico_non_si_disegna_come_un_punto():
+    """Decisione di Daniele, 4 dicembre 2026: i siti archeologici si mostrano come
+    aree, mai come punti esatti. Un punto pieno dice «lo scavo e' qui», ed e' una cosa
+    che non si pubblica.
+
+    La pagina non si puo' interrogare da qui, quindi si controlla che la regola stia
+    scritta nei due posti dove decide: il disegno del segno (dove un luogo di
+    precisione «citta» diventa un cerchio pieno) e l'alone (dove un sito prende
+    un'area anche se nessuno ne ha dichiarato l'estensione).
+    """
+    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
+    assert "g.l.precisione === 'citta' && !g.l.sito_archeologico" in js, \
+        'un sito archeologico puo\' ancora diventare un cerchio pieno'
+    assert 'if (g.l.sito_archeologico) sito(' in js, \
+        'un sito archeologico resta senza area quando la sua estensione non e\' dichiarata'
+    assert re.search(r'const RAGGIO_SITO_KM = \d+', js), 'il raggio di convenzione non e\' dichiarato'
+
+
+def test_la_linea_del_tempo_prende_l_arco_dai_pezzi():
+    """L'arco del tempo non e' piu' scritto a mano (era 700 per il blu, -500 per la
+    lacca): con l'archeologia un filo puo' partire dal III millennio a.C.
+
+    Il controllo e' sui dati pubblicati: se l'inizio fosse ancora fisso, i pezzi piu'
+    antichi del filo finirebbero fuori scala senza che nessuno se ne accorga. Qui si
+    verifica che la pagina ricavi l'arco dai pezzi e che i passi dichiarati arrivino
+    davvero dal decennio al millennio."""
+    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
+    assert 'function arcoDaiPezzi' in js and 'arcoDaiPezzi(O)' in js, \
+        'la pagina non ricava l\'arco del tempo dai pezzi'
+    m = re.search(r'const PASSI = \[([^\]]*)\]', js)
+    assert m, 'i passi della scala non sono dichiarati'
+    passi = [int(x) for x in m.group(1).split(',')]
+    assert passi == sorted(passi) and passi[0] <= 10 and passi[-1] >= 1000, \
+        f'i passi devono andare dal decennio al millennio, sono {passi}'
+    # il filo della lacca ha i pezzi piu' antichi (scavi di Lelang, Bagan)
+    lacca = json.load(open(ROOT / 'web/fili/lacca/opere.json', encoding='utf-8'))
+    piu_antico = min(o['inizio'] for o in lacca + OPERE if o['inizio'] is not None)
+    assert piu_antico < 0, (
+        f'il pezzo piu\' antico e\' del {piu_antico}: se nessun filo arriva prima di Cristo '
+        'questo test non prova piu\' niente')
 
 
 if __name__ == "__main__":

@@ -6,11 +6,13 @@ aggregati del V&A e le asserzioni bibliografiche. A parte: pezzi senza luogo e s
 Il secolo e' quello del punto medio dell'intervallo di datazione.
 Regione: dal paese (P17 su Wikidata, data/paesi_luoghi.csv); i tre luoghi senza P17 sono assegnati qui.
 Uscite: out/qualita.md, web/qualita.json."""
-import csv, json
+import csv, json, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT.parent))
+import comune  # noqa: E402
 REGIONE_PAESE = {
     "People's Republic of China": 'Cina', 'Taiwan': 'Cina', 'Japan': 'Giappone', 'Empire of Japan': 'Giappone',
     'Joseon': 'Corea', 'Goryeo': 'Corea', 'Korean Empire': 'Corea', 'Later Silla': 'Corea',
@@ -42,12 +44,19 @@ def regioni_per_qid():
     return out
 
 
-def precisa():
-    """Quanti anni puo' essere larga una datazione perche' collochi un pezzo nel
-    tempo. Il numero e' della base, che lo pubblica fra i parametri del catalogo: qui
-    non si riscrive, cosi' le due parti dicono la stessa cosa."""
-    f = ROOT / 'web/domanda/catalogo.json'
-    return json.load(open(f, encoding='utf-8'))['parametri']['precisa']
+def regola_date():
+    """La regola che dice se una datazione colloca un pezzo nel tempo, con i suoi
+    numeri. Sta in `comune.py`, non qui: la usano anche la base e le altre pagine.
+
+    CAMBIATA IL 4/12/2026 (decisione di Daniele). Prima era una soglia fissa di
+    sessant'anni per tutti. Ma sessant'anni su un pezzo del 1750 sono una datazione
+    stretta, e su uno del 3000 a.C. sono una precisione che nessuno ha: con
+    l'archeologia nella base, una soglia sola scartava quasi tutto l'antico e teneva
+    quasi tutto il moderno. Ora l'incertezza ammessa e' il piu' grande fra sessant'anni
+    e un decimo della distanza fra il pezzo e il 2000.
+    """
+    return {'minimo': comune.DATA_PRECISA_MIN, 'quota': comune.DATA_PRECISA_QUOTA,
+            'riferimento': comune.DATA_PRECISA_RIFERIMENTO}
 
 
 def main():
@@ -74,10 +83,9 @@ def main():
     #
     # Ora un pezzo entra in un secolo solo se la sua datazione e' abbastanza stretta
     # da collocarlo; gli altri si contano in una colonna loro, regione per regione.
-    # La soglia e' quella che la base pubblica fra i suoi parametri («precisa»), la
-    # stessa che usa la pagina dei livelli degli ambiti: una regola sola, tre
-    # strumenti che dicono la stessa cosa.
-    largo = precisa()
+    # La regola e' quella di `comune.py` (data_precisa), la stessa che usano la base e
+    # le altre pagine: una regola sola, scritta in un posto solo.
+    regola = regola_date()
     for o in opere:
         if o['inizio'] is None:
             fuori['senza data'] += 1
@@ -101,7 +109,7 @@ def main():
         if not reg:
             fuori['regione non determinata'] += 1
             continue
-        if o['fine'] - o['inizio'] > largo:
+        if not comune.data_precisa(o['inizio'], o['fine']):
             larghe[reg] += 1
             noti = [q for q in (o.get('periodi') or []) if q in descrizioni]
             if noti:
@@ -137,15 +145,17 @@ def main():
                        'regioni': dict(v['regioni'])} for q, v in per_periodo.items()),
                      key=lambda x: -x['pezzi'])
     json.dump({'celle': tab, 'fuori': fuori, 'letteratura': n_let, 'regioni': REGIONI, 'secoli': SECOLI,
-               'larghe': dict(larghe), 'soglia_larga': largo, 'periodi_larghe': periodi,
+               'larghe': dict(larghe), 'regola_date': regola, 'periodi_larghe': periodi,
                'senza_periodo': dict(senza_periodo), 'mancanti': mancanti},
               open(ROOT / 'web/qualita.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
     righe = ['# Affidabilità dell\'atlante per regione e secolo', '',
              'Rigenerato da `src/qualita.py`. Cella: pezzi · % documentati (blu nel record) · % localizzati per città. '
              f'Secolo del punto medio della datazione; regione dal paese su Wikidata (P17). '
-             f'Un pezzo entra in un secolo solo se la sua datazione copre al massimo {largo} anni: '
-             f'gli altri stanno nell\'ultima colonna.', '',
+             f'Un pezzo entra in un secolo solo se la sua datazione lo colloca: l\'incertezza ammessa e\' '
+             f'il piu\' grande fra {regola["minimo"]} anni e un decimo della distanza dal {regola["riferimento"]} '
+             f'(per il 1750 bastano {regola["minimo"]} anni, per il 3000 a.C. ne servono 500). '
+             f'Gli altri stanno nell\'ultima colonna.', '',
              '| regione | ' + ' | '.join(f'{s}' for s in SECOLI) + ' | datazione larga |',
              '| --- |' + ' ---: |' * (len(SECOLI) + 1)]
     for r in REGIONI:
@@ -156,7 +166,7 @@ def main():
         righe.append(f'| {r} | ' + ' | '.join(cel) + f' | {larghe.get(r, 0) or "—"} |')
     dentro = sum(c['n'] for c in celle.values())
     tot_l = sum(larghe.values())
-    righe += ['', f'Collocati in un secolo: {dentro} pezzi. Con una datazione piu\' larga di {largo} anni: '
+    righe += ['', f'Collocati in un secolo: {dentro} pezzi. Con una datazione che non li colloca: '
               f'{tot_l}, nell\'ultima colonna. Non sono pezzi senza data: la fonte spesso da\' il nome di un '
               f'periodo — 4.013 pezzi coreani sono datati 1392-1897, cioe\' la dinastia Joseon per intero — '
               f'e un periodo non si schiaccia su un secolo.',

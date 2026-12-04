@@ -15,10 +15,10 @@ Pezzi: **8977** — Met 1649, Cleveland 381, Wikidata fuori dagli Stati Uniti 10
 
 | precisione | pezzi |
 | --- | ---: |
-| paese | 5558 (61.9%) |
+| zona | 5747 (64.0%) |
 | nessun luogo | 1329 (14.8%) |
-| zona | 1078 (12.0%) |
-| citta | 1009 (11.2%) |
+| citta | 1007 (11.2%) |
+| paese | 891 (9.9%) |
 | non dichiarata | 2 (0.0%) |
 | regione | 1 (0.0%) |
 
@@ -71,7 +71,7 @@ Con mercato riconosciuto: 9. «Export» senza destinazione: 3.
 
 ## Date
 
-Senza intervallo utilizzabile: 1513.
+Senza intervallo utilizzabile: 1514.
 
 ## Licenze
 
@@ -100,7 +100,7 @@ Senza intervallo utilizzabile: 1513.
 | KOGL tipo 1 — fonte: 국립진주박물관, eMuseum (emuseum.go.kr) | 22 |
 | KOGL tipo 1 — fonte: 강화역사박물관, eMuseum (emuseum.go.kr) | 18 |
 | KOGL tipo 1 — fonte: 청도박물관, eMuseum (emuseum.go.kr) | 13 |
-| diritti: Copyrighted | 9 |
+| metadati CC0; immagine: Copyrighted | 9 |
 | KOGL tipo 1 — fonte: 김천시립박물관, eMuseum (emuseum.go.kr) | 9 |
 | KOGL tipo 1 — fonte: 국립익산박물관, eMuseum (emuseum.go.kr) | 8 |
 | KOGL tipo 1 — fonte: 국립한글박물관, eMuseum (emuseum.go.kr) | 8 |

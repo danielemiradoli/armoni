@@ -15,9 +15,45 @@ const PREC = new Proxy(PRECISIONI, {get: (o, k) => o[k] || 'precisione non dichi
 // un elenco per i fili e un «diverso da luogo» per i contesti — ed è da lì che
 // veniva il fatto che una zona dei contesti non avesse mai un alone.
 const CON_ESTENSIONE = ['paese', 'regione', 'zona'];
+// I SITI ARCHEOLOGICI SI MOSTRANO COME AREE, MAI COME PUNTI (decisione di Daniele,
+// 4 dicembre 2026). La base dice quali luoghi sono siti archeologici
+// (`sito_archeologico`, da Wikidata) e tiene la precisione che la fonte dichiara;
+// come si disegnano lo decide l'Atlante.
+//
+// Un punto pieno su una mappa dice «lo scavo e' qui», e per un sito e' una cosa che
+// non si pubblica: segnalare a chiunque dove scavare e' il modo piu' rapido di farlo
+// saccheggiare. Quindi un sito prende sempre il disegno delle aree — contorno
+// tratteggiato, mai cerchio pieno — e un alone di questo raggio quando la sua
+// estensione non e' dichiarata da nessuno.
+//
+// I 25 km NON sono una misura: sono la convenzione della vista, e la scheda del luogo
+// lo scrive. Dove invece l'estensione e' dichiarata (Wikidata, P2046) vale quella.
+const RAGGIO_SITO_KM = 25;
 const FILO = /^[a-z]+$/.test(new URLSearchParams(location.search).get('filo') || '') ? new URLSearchParams(location.search).get('filo') : 'blu';
-// la lacca ha pezzi di scavo dal I millennio a.C. (Lelang, Han): il suo filo parte prima
-const T0 = FILO === 'lacca' || FILO === 'confronto' ? -500 : 700, T1 = 2000, PASSO = T1 - T0 > 1600 ? 250 : 100;
+// L'ARCO DEL TEMPO VIENE DAI PEZZI, E LA SCALA SI ADATTA (4 dicembre 2026).
+//
+// Prima l'inizio era scritto a mano, 700 per il blu e -500 per la lacca, e tutto cio'
+// che veniva prima finiva «fuori scala». Con l'archeologia nella base un filo puo'
+// partire dal III millennio a.C., e un numero scritto a mano o taglia i pezzi antichi
+// o schiaccia quelli recenti in pochi pixel. Ora T0 e T1 si ricavano dai pezzi e il
+// passo dell'istogramma e quello delle tacche si scelgono in base a quanti pixel vale
+// un anno: millenni quando l'arco e' lungo, decenni quando e' corto.
+//
+// I passi sono questi e non altri perche' sono quelli che una persona legge senza
+// contare: 10, 25, 50 anni, un secolo, un quarto di millennio, mezzo, un millennio.
+const PASSI = [10, 25, 50, 100, 250, 500, 1000];
+let T0 = 700, T1 = 2000, PASSO = 100;
+const passoPerPixel = (span, px, minPx) => PASSI.find(s => px * s / span >= minPx) || PASSI[PASSI.length - 1];
+function arcoDaiPezzi(opere) {
+  const inizi = opere.map(o => o.inizio).filter(v => v !== null && v !== undefined);
+  const fini = opere.map(o => o.fine).filter(v => v !== null && v !== undefined);
+  if (!inizi.length) return;
+  const a = Math.min(...inizi), b = Math.max(...fini, 1900);
+  const grana = passoPerPixel(b - a, 1000, 12);        // quanto arrotondare gli estremi
+  T0 = Math.floor(a / grana) * grana;
+  T1 = Math.min(2000, Math.ceil(b / grana) * grana);
+  if (T1 <= T0) T1 = T0 + grana;
+}
 
 const S = {corsie: 'wikidata', year: 1640, win: 25, proj: 'globo', rot: [-40, -28], k: 1, sel: null, place: null, q: '',
   L: {opere: 1, periodi: 0, confini: 1, origini: 1, sedi: 1, spostamenti: 0, mercati: 0, silenzio: 0, ipotetici: 1, dedotti: 0, vam: 0, letteratura: 0, contesti: 0, relazioni: 0}, CT: new Set(['movimento', 'scuola', 'stile', 'periodizzazione']), F: {met: 1, cma: 1, wd: 1, colbase: 1, emuseum: 1, aic: 1},
@@ -78,6 +114,10 @@ Promise.all([dati('opere.json'), dati('luoghi.json'), j('periodi.json'), j('conf
   NOD = o.filter(x => x.inizio == null);
   O = o.filter(x => x.inizio != null).map(x => ({...x, o: LU[x.origine], s: LU[x.sede], m: LU[x.mercato],
     hay: [x.titolo, x.cultura, x.tecnica, LU[x.origine]?.nome, LU[x.sede]?.nome].filter(Boolean).join(' ').toLowerCase()}));  // anche i luoghi: «iznik» trova i pezzi fatti a Iznik
+  arcoDaiPezzi(O);
+  // l'anno di partenza resta quello buono per il filo, ma dentro l'arco dei pezzi
+  S.year = Math.min(T1, Math.max(T0, S.year));
+  finestre();
   PER = p.map(x => ({...x, inizio: +x.inizio, fine: +x.fine}));
   ANNI = a; $('#corsie').value = S.corsie; TERRE = topojson.feature(t, t.objects.land);
   caricaTavoli(); tavoloDaLink();
@@ -150,7 +190,16 @@ function prepAloni(co, cel) {
   const v = new Map(), add = (id, c, col) => { const a = AREE[id]; if (a && !v.has(id + col)) { const h = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
     // ogni alone ha fase e ritmo suoi (2,4–3,6 s), ricavati dal nome: diversi fra loro, uguali da una visita all'altra
     v.set(id + col, {g: d3.geoCircle().center(c).radius(Math.sqrt(a.km2 / Math.PI) / 111.195)(), col, fase: (h % 628) / 100, ritmo: 2400 + (h >>> 10) % 1200}); } };
-  if (S.L.origini) for (const g of agg) if (CON_ESTENSIONE.includes(g.l.precisione)) add(g.l.qid, [g.l.lon, g.l.lat], co);
+  // un sito archeologico ha sempre un'area: quella dichiarata, o quella di convenzione
+  const sito = (id, c, col) => { if (v.has(id + col)) return; const a = AREE[id];
+    const km2 = a ? a.km2 : Math.PI * RAGGIO_SITO_KM * RAGGIO_SITO_KM;
+    const h = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    v.set(id + col, {g: d3.geoCircle().center(c).radius(Math.sqrt(km2 / Math.PI) / 111.195)(), col,
+                     fase: (h % 628) / 100, ritmo: 2400 + (h >>> 10) % 1200}); };
+  if (S.L.origini) for (const g of agg) {
+    if (g.l.sito_archeologico) sito(g.l.qid || g.id, [g.l.lon, g.l.lat], co);
+    else if (CON_ESTENSIONE.includes(g.l.precisione)) add(g.l.qid, [g.l.lon, g.l.lat], co);
+  }
   if (S.L.contesti) for (const e of cagg) for (const l of e.luoghi) if (CON_ESTENSIONE.includes(l.precisione)) add(l.id, [l.lon, l.lat], cel);
   ALONI = [...v.values()];
 }
@@ -243,13 +292,13 @@ function draw() {
     const dim = hi && hi.size && !hi.has(g.id) ? .25 : 1;
     ctx.globalAlpha = dim; ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
     if (g.f === 'lacca') { ctx.fillStyle = co; ctx.globalAlpha = dim * .1; ctx.fill(); ctx.globalAlpha = dim; if (g.l.precisione !== 'citta') ctx.setLineDash([5, 3]); ctx.strokeStyle = co; ctx.lineWidth = 2.4; ctx.stroke(); ctx.setLineDash([]); }
-    else if (g.l.precisione === 'citta') { ctx.fillStyle = co; ctx.globalAlpha = dim * (.35 + .6 * g.doc / g.n); ctx.fill(); }
+    else if (g.l.precisione === 'citta' && !g.l.sito_archeologico) { ctx.fillStyle = co; ctx.globalAlpha = dim * (.35 + .6 * g.doc / g.n); ctx.fill(); }
     else { ctx.fillStyle = co; ctx.globalAlpha = dim * .12; ctx.fill(); ctx.globalAlpha = dim; ctx.setLineDash([3, 3]); ctx.strokeStyle = co; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
     if (g.inc) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.setLineDash([1, 3]); ctx.strokeStyle = ink; ctx.globalAlpha = dim * .7; ctx.stroke(); ctx.setLineDash([]); }
     if (S.L.silenzio && g.l.precisione !== 'citta') { ctx.beginPath(); ctx.arc(x, y, r + 16, 0, 7); ctx.fillStyle = mute; ctx.globalAlpha = .1; ctx.fill(); }
     if (S.place === g.id) { ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.strokeStyle = fe; ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.stroke(); }
     ctx.globalAlpha = 1;
-    if (r > (W < 520 ? 15 : 8) || (hi && hi.has(g.id))) { const citta = g.l.precisione === 'citta';
+    if (r > (W < 520 ? 15 : 8) || (hi && hi.has(g.id))) { const citta = g.l.precisione === 'citta' && !g.l.sito_archeologico;
       ctx.font = `${citta ? 600 : 400} 12.5px "Instrument Sans",sans-serif`; const w = ctx.measureText(g.l.nome).width, bx = posto(x, y, r, w, S.place === g.id || (hi && hi.has(g.id)));
       if (bx) { OCC.push(bx); ctx.fillStyle = citta ? co : mute; ctx.fillText(g.l.nome, bx[0], y + 4); } }
   }
@@ -342,7 +391,7 @@ cv.addEventListener('pointermove', e => {
   let pol = '';
   if (!g && S.L.confini) { const c = proj.invert([e.clientX - b.left, e.clientY - b.top]), cf = confini(S.year); if (c && cf.geo) { const f = cf.geo.features.find(f => f.properties.NAME && d3.geoContains(f, c)); if (f) pol = f.properties.NAME; } }
   if (g || pol) { tip.style.display = 'block'; tip.style.left = (e.clientX - b.left + 14) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px';
-    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini del ${fmtY(confini(S.year).anno)}</span>`; }
+    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${g.l.sito_archeologico ? 'sito archeologico, mostrato come area' : PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini del ${fmtY(confini(S.year).anno)}</span>`; }
   else tip.style.display = 'none';
 });
 cv.addEventListener('pointerup', e => {
@@ -368,20 +417,40 @@ roMap.observe(fig);
 
 /* ---------- tempo ---------- */
 const tls = $('#tls');
-const dec = () => { const c = new Map(); for (const x of O) { if (!passa(x)) continue;
-  for (let d = Math.max(T0, Math.floor(x.inizio / 10) * 10); d <= Math.min(T1, x.fine); d += 10) { const v = c.get(d) || [0, 0]; v[CONFRONTO ? +(x.fl === 'lacca') : x.grado === 'documentato' ? 0 : 1] += 1 / (1 + (x.fine - x.inizio) / 10); c.set(d, v); } } return c; };
+// Il passo dell'istogramma: la barra piu' stretta che resti leggibile, dal decennio al
+// millennio. Un pezzo con una datazione lunga si spalma sulle barre che tocca, come
+// prima, e la frazione tiene conto del passo: con barre da un secolo, un pezzo datato
+// a un secolo pesa uno, non un decimo.
+let PASSO_BARRA = 10;
+const dec = () => { const c = new Map(); const p = PASSO_BARRA;
+  for (const x of O) { if (!passa(x)) continue;
+    for (let d = Math.max(T0, Math.floor(x.inizio / p) * p); d <= Math.min(T1, x.fine); d += p) {
+      const v = c.get(d) || [0, 0];
+      v[CONFRONTO ? +(x.fl === 'lacca') : x.grado === 'documentato' ? 0 : 1] += 1 / (1 + (x.fine - x.inizio) / p);
+      c.set(d, v); } }
+  return c; };
+const nomePasso = p => p >= 1000 ? 'millennio' : p === 500 ? 'mezzo millennio' : p === 250 ? 'quarto di millennio'
+  : p === 100 ? 'secolo' : p === 50 ? 'mezzo secolo' : p === 25 ? 'quarto di secolo' : 'decennio';
 /* Barra del tempo: solo il filo (istogramma dei pezzi per decennio). I periodi stanno in una sezione propria,
    sotto (drawPeriodi), accesa dallo strato «Periodi» dello sfondo comune. */
 const asseX = w => d3.scaleLinear([T0, T1], [0, w]);
-const tacche = (x, w, y) => { let s = ''; for (let t = Math.ceil((T0 + 1) / PASSO) * PASSO; t < T1; t += w < 520 ? 4 * PASSO : PASSO) s += `<text x="${x(t)}" y="${y}" font-size="10.5" fill="var(--mute)" text-anchor="middle">${fmtY(t)}</text>`; return s; };
+const tacche = (x, w, y) => { let s = '';
+  // una tacca ogni 64 pixel almeno: con l'arco lungo diventano millenni, con l'arco
+  // corto decenni, e le etichette non si sovrappongono mai
+  const p = passoPerPixel(T1 - T0, w, 64);
+  for (let t = Math.ceil((T0 + 1) / p) * p; t < T1; t += p) s += `<text x="${x(t)}" y="${y}" font-size="10.5" fill="var(--mute)" text-anchor="middle">${fmtY(t)}</text>`;
+  return s; };
 function drawTl() {
-  const w = tls.clientWidth, h = 62, x = asseX(w), c = dec(), mx = Math.max(...[...c.values()].map(v => v[0] + v[1]), 1), y = v => 40 * v / mx;
+  const w = tls.clientWidth, h = 62, x = asseX(w);
+  PASSO_BARRA = passoPerPixel(T1 - T0, w, 2);   // barre di almeno due pixel
+  const c = dec(), mx = Math.max(...[...c.values()].map(v => v[0] + v[1]), 1), y = v => 40 * v / mx;
   tls.style.height = h + 'px';
   let s = `<rect x="${x(S.year - S.win)}" y="0" width="${x(S.year + S.win) - x(S.year - S.win)}" height="${h - 16}" fill="var(--fe)" opacity=".08"/>`;
   // un decennio con almeno un pezzo resta visibile (almeno 2 px): prima i 9 pezzi abbasidi del IX secolo non si vedevano
   const hv = v => v >= 1 ? Math.max(2, y(v)) : y(v);  // le frazioni (pezzi con datazioni lunghe, divisi fra i decenni) restano come sono
   for (const [d, [a, b]] of c) { const ha = hv(a), hb = a + b ? Math.max(hv(a + b) - ha, b ? 1 : 0) : 0;
-    s += `<rect x="${x(d)}" y="${42 - ha - hb}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${hb}" fill="var(${CONFRONTO ? '--lacca' : '--co'})" opacity="${CONFRONTO ? .8 : .35}"/><rect x="${x(d)}" y="${42 - ha}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${ha}" fill="var(--co)"/>`; }
+    const bw = Math.max(1, x(d + PASSO_BARRA) - x(d) - 1);
+    s += `<rect x="${x(d)}" y="${42 - ha - hb}" width="${bw}" height="${hb}" fill="var(${CONFRONTO ? '--lacca' : '--co'})" opacity="${CONFRONTO ? .8 : .35}"/><rect x="${x(d)}" y="${42 - ha}" width="${bw}" height="${ha}" fill="var(--co)"/>`; }
   if (VAM && S.L.vam && S.L.opere) { const vd = new Map(); for (const k of VAM.celle) vd.set(k.d, (vd.get(k.d) || 0) + k.n); const vmx = Math.max(...vd.values(), 1);
     s += `<polyline fill="none" stroke="var(--fe)" stroke-width="1.4" points="${[...vd].filter(([d]) => d >= T0).sort((a, b) => a[0] - b[0]).map(([d, n]) => `${x(d + 5)},${42 - 40 * n / vmx}`).join(' ')}"/>`; }
   s += tacche(x, w, h - 3) + `<line x1="${x(S.year)}" x2="${x(S.year)}" y1="0" y2="${h - 14}" stroke="var(--fe)" stroke-width="2"/>`;
@@ -389,8 +458,9 @@ function drawTl() {
   tls.setAttribute('aria-valuemin', T0); tls.setAttribute('aria-valuemax', T1); tls.setAttribute('aria-valuenow', S.year);
   tls.setAttribute('aria-valuetext', `${fmtY(S.year)}, finestra più o meno ${S.win} anni`);
   const fuori = O.filter(o => o.fine < T0).length;
-  $('#tlinfo').textContent = CONFRONTO ? `istogramma: pezzi per decennio, blu e bianco sotto e lacca sopra${fuori ? ` · ${fuori} pezzi prima del ${fmtY(T0)} fuori scala` : ''}`
-    : `istogramma: pezzi per decennio (scuro documentati, chiaro ipotetici)${VAM && S.L.vam && S.L.opere ? '; linea rossa: V&A, scala propria' : ''}${fuori ? ` · ${fuori} pezzi prima del ${fmtY(T0)} fuori scala` : ''}`;
+  const grana = `pezzi per ${nomePasso(PASSO_BARRA)}`;
+  $('#tlinfo').textContent = CONFRONTO ? `istogramma: ${grana}, blu e bianco sotto e lacca sopra${fuori ? ` · ${fuori} pezzi prima del ${fmtY(T0)} fuori scala` : ''}`
+    : `istogramma: ${grana} (scuro documentati, chiaro ipotetici)${VAM && S.L.vam && S.L.opere ? '; linea rossa: V&A, scala propria' : ''}${fuori ? ` · ${fuori} pezzi prima del ${fmtY(T0)} fuori scala` : ''}`;
   drawPeriodi();
 }
 /* Periodi: una riga per area, sempre con il nome. Tre fonti a scelta; ogni riga si legge passandoci sopra. */
@@ -501,6 +571,16 @@ $('#win').onchange = e => { S.win = +e.target.value; update(); };
 document.querySelectorAll('[data-win]').forEach(b => b.onclick = () => {
   if (b.dataset.win === 'tutto') { S.win = Math.ceil((T1 - T0) / 2); S.year = Math.round((T0 + T1) / 2); } else S.win = +b.dataset.win;
   update(); });
+/* Le finestre offerte dipendono dall'arco: su un filo di tremila anni «±10» da' quasi
+   sempre zero pezzi, e su uno di tre secoli «±1000» e' la stessa cosa di «tutto».
+   Si mostrano quelle che stanno dentro l'arco, e almeno le tre piu' strette. */
+function finestre() {
+  const b = [...document.querySelectorAll('[data-win]')].filter(x => x.dataset.win !== 'tutto');
+  const meta = (T1 - T0) / 2;
+  b.forEach((x, i) => { x.hidden = +x.dataset.win > meta && i >= 3; });
+  const visibili = b.filter(x => !x.hidden);
+  if (!visibili.some(x => +x.dataset.win === S.win)) S.win = +visibili[Math.min(1, visibili.length - 1)].dataset.win;
+}
 /* salti per regione: girano il globo e ingrandiscono, senza filtrare */
 const CENTRI_REG = {'Europa': [12, 48, 2.2], 'Medio Oriente e Nord Africa': [35, 28, 2], 'Asia centrale': [65, 42, 2.2], 'Asia meridionale': [79, 21, 2.2],
   'Asia orientale': [118, 34, 2], 'Sud-Est asiatico': [110, 8, 2], 'Africa subsahariana': [20, -3, 1.6], 'Nord America': [-98, 42, 1.7],
@@ -707,7 +787,7 @@ function renderCtx() {
       <div class="sub">${esc(f.autori)} ${esc(f.anno)}, ${esc(a.pagina)}${a.nota ? ' — ' + esc(a.nota) : ''} · <a href="${esc(f.url)}">fonte</a></div></div>`; }).join('') || '<p class="sub">Nessun dato in questa finestra.</p>'}
     <div class="acts"><button data-back>Indietro</button></div>`; return; }
   if (S.place) { const g = agg.find(g => g.id === S.place), l = LU[S.place], xs = act.filter(x => luogo(x) === S.place).sort((a, b) => a.inizio - b.inizio);
-    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>
+    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>${l.sito_archeologico ? `<p class="sub">Sito archeologico: sulla mappa è un'area di ${RAGGIO_SITO_KM} km di raggio, non un punto. Il raggio è una convenzione della mappa, non una misura del sito: la posizione esatta di uno scavo non si pubblica.</p>` : ''}
     <div class="big" style="margin:14px 0 2px">${xs.length}</div><div class="sub">pezzi fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}${g && g.inc ? ` · ${g.inc} con attribuzione incerta` : ''}</div>
     ${(() => { const v = vagg.find(v => v.id === S.place); return v ? `<p class="sub" style="margin-top:8px">V&A, nella stessa finestra: ~${Math.round(v.n)} pezzi (solo conteggio, nessuna scheda: condizioni d'uso del V&A).</p>` : ''; })()}
     ${barraLista(xs)}<div id="lista-luogo"></div>`;
@@ -825,6 +905,8 @@ function renderLegenda() {
     v.push([sv('<circle cx="11" cy="8" r="6" fill="var(--co)" fill-opacity=".12" stroke="var(--co)" stroke-dasharray="3 3"/>'), 'solo paese o regione: il record non dice di più']);
     if (agg.some(g => g.inc)) v.push([sv('<circle cx="11" cy="8" r="7" fill="none" stroke="var(--ink)" stroke-dasharray="1 3"/>'), 'attribuzione incerta']);
     if (ALONI.length) v.push([sv('<circle cx="11" cy="8" r="7.5" fill="var(--alone)" opacity=".35"/>'), 'alone: estensione del paese o della regione']);
+    if (agg.some(g => g.l.sito_archeologico)) v.push([sv('<circle cx="11" cy="8" r="7" fill="var(--alone)" fill-opacity=".3" stroke="var(--co)" stroke-dasharray="3 3"/>'),
+      `sito archeologico: area di ${RAGGIO_SITO_KM} km, non un punto`]);
   }
   if (S.L.opere && S.L.sedi && act.some(x => x.sede)) v.push([sv('<rect x="7" y="4" width="8" height="8" fill="var(--ink)"/>'), 'dove si trovano oggi']);
   if (S.L.opere && S.L.spostamenti && act.some(x => x.o && x.s)) v.push([sv('<path d="M2 12 Q11 0 20 12" fill="none" stroke="var(--co)" stroke-width="1.6" opacity=".6"/>'), 'spostamento: dall\'origine al museo']);
@@ -1026,7 +1108,7 @@ function renderQual() {
   const col = v => `color-mix(in srgb, var(--co) ${Math.round(100 * Math.sqrt(v / mx))}%, transparent)`;
   $('#qual').innerHTML = `<h2>Dove l'atlante regge, e dove no</h2>
   <p>Per regione d'origine e secolo (punto medio della datazione). Lo schema che emerge: in Asia il colore è quasi sempre dichiarato ma il luogo raramente è una città; in Europa e Anatolia il contrario. Asia meridionale e Africa sono vuote nei cataloghi museali: l'Africa compare solo grazie alle ${QU.letteratura} asserzioni bibliografiche.</p>
-  <p>Un pezzo entra in un secolo solo se la sua datazione copre al massimo ${QU.soglia_larga} anni. Gli altri stanno nell'ultima colonna: non sono pezzi senza data, sono pezzi che la fonte data con il nome di un periodo — «dinastia Joseon», 1392-1897 — e un periodo non si schiaccia su un secolo.</p>
+  <p>Un pezzo entra in un secolo solo se la sua datazione lo colloca. Quanta incertezza basta dipende dall'epoca: ${QU.regola_date.minimo} anni per un pezzo recente, un decimo della distanza dal ${QU.regola_date.riferimento} per uno antico — ${QU.regola_date.minimo} anni sul 1750 sono una datazione stretta, sul 3000 a.C. sarebbero una precisione che nessuno ha. Gli altri stanno nell'ultima colonna: non sono pezzi senza data, sono pezzi che la fonte data con il nome di un periodo — «dinastia Joseon», 1392-1897 — e un periodo non si schiaccia su un secolo.</p>
   <div class="qsel" role="group" aria-label="Misura">${Object.entries(M).map(([k, m]) => `<button data-qm="${k}" aria-pressed="${k === qmet}">${m[0]}</button>`).join('')}</div>
   <p class="sub" style="margin-top:6px">Colore della cella: ${esc(spiega)}. Testo piccolo: pezzi della cella.</p>
   <div class="scroll"><table class="qt"><thead><tr><th>regione</th>${QU.secoli.map(s => `<th>${s}</th>`).join('')}<th class="larga">datazione larga</th></tr></thead><tbody>

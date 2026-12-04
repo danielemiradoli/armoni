@@ -1,11 +1,11 @@
 # Filo 2: la lacca — metriche
 
-Pezzi: **5235** — Met 2888, Cleveland 362, Chicago 380, eMuseum 1605; imitazioni europee dichiarate 31; senza date 173.
+Pezzi: **5235** — Met 2888, Cleveland 362, Chicago 380, eMuseum 1605; imitazioni europee dichiarate 31; senza date 181.
 
 | origine | pezzi |
 |---|---|
-| territorio:Q17 | 2397 |
-| Q18097 | 1219 |
+| territorio:Q17 | 2396 |
+| Q18097 | 1220 |
 | Q29520 | 539 |
 | Q884 | 372 |
 | territorio:Q794 | 84 |
@@ -13,7 +13,7 @@ Pezzi: **5235** — Met 2888, Cleveland 362, Chicago 380, eMuseum 1605; imitazio
 | (senza luogo) | 53 |
 | Q90 | 47 |
 | territorio:Q836 | 44 |
-| territorio:Q668 | 39 |
+| territorio:Q668 | 40 |
 | Q23666 | 34 |
 | territorio:Q142 | 27 |
 | Q736 | 25 |
@@ -45,7 +45,7 @@ Pezzi: **5235** — Met 2888, Cleveland 362, Chicago 380, eMuseum 1605; imitazio
 | -2 | 48 |
 | -1 | 475 |
 | 0 | 147 |
-| 1 | 123 |
+| 1 | 115 |
 | 2 | 3 |
 | 7 | 33 |
 | 8 | 10 |
@@ -62,4 +62,4 @@ Pezzi: **5235** — Met 2888, Cleveland 362, Chicago 380, eMuseum 1605; imitazio
 | 19 | 1144 |
 | 20 | 619 |
 | 21 | 48 |
-| — | 173 |
+| — | 181 |
