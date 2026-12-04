@@ -56,6 +56,12 @@ def main():
     opere = json.load(open(ROOT / 'web/opere.json', encoding='utf-8'))
     celle = defaultdict(lambda: {'n': 0, 'doc': 0, 'citta': 0, 'incerta': 0, 'vam': 0.0})
     larghe = Counter()
+    # I pezzi che un secolo non colloca non sono pezzi senza data: quasi sempre la fonte
+    # ha dato il nome di un periodo. Qui si contano per periodo dichiarato, cosi' tornano
+    # leggibili invece di restare un numero in fondo alla riga.
+    per_periodo = defaultdict(lambda: {'pezzi': 0, 'regioni': Counter()})
+    senza_periodo = Counter()
+    descrizioni = json.load(open(ROOT / 'web/periodi_base.json', encoding='utf-8'))
     fuori = {'senza luogo': 0, 'di cui con luogo dedotto': 0, 'senza data': 0, 'regione non determinata': 0,
              'luogo senza coordinate': 0, 'fuori scala (prima dell\'800)': 0}
     # LE DATAZIONI LARGHE NON ENTRANO IN UN SECOLO (decisione di Daniele, 4/12/2026).
@@ -97,6 +103,13 @@ def main():
             continue
         if o['fine'] - o['inizio'] > largo:
             larghe[reg] += 1
+            noti = [q for q in (o.get('periodi') or []) if q in descrizioni]
+            if noti:
+                for q in noti:
+                    per_periodo[q]['pezzi'] += 1
+                    per_periodo[q]['regioni'][reg] += 1
+            else:
+                senza_periodo[reg] += 1
             continue
         sec = (o['inizio'] + o['fine']) // 2 // 100 * 100
         if sec < 800:
@@ -119,8 +132,13 @@ def main():
     tab = [{'r': r, 's': s, **{k: (round(v, 1) if k == 'vam' else v) for k, v in celle[(r, s)].items()}}
            for r in REGIONI for s in SECOLI if (r, s) in celle]
     mancanti = list(csv.DictReader(open(ROOT / 'data/fonti_mancanti.csv', encoding='utf-8')))
+    periodi = sorted(({'q': q, 'nome': descrizioni[q]['n'], 'inizio': descrizioni[q]['a'],
+                       'fine': descrizioni[q]['b'], 'pezzi': v['pezzi'],
+                       'regioni': dict(v['regioni'])} for q, v in per_periodo.items()),
+                     key=lambda x: -x['pezzi'])
     json.dump({'celle': tab, 'fuori': fuori, 'letteratura': n_let, 'regioni': REGIONI, 'secoli': SECOLI,
-               'larghe': dict(larghe), 'soglia_larga': largo, 'mancanti': mancanti},
+               'larghe': dict(larghe), 'soglia_larga': largo, 'periodi_larghe': periodi,
+               'senza_periodo': dict(senza_periodo), 'mancanti': mancanti},
               open(ROOT / 'web/qualita.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
     righe = ['# Affidabilità dell\'atlante per regione e secolo', '',
@@ -142,6 +160,13 @@ def main():
               f'{tot_l}, nell\'ultima colonna. Non sono pezzi senza data: la fonte spesso da\' il nome di un '
               f'periodo — 4.013 pezzi coreani sono datati 1392-1897, cioe\' la dinastia Joseon per intero — '
               f'e un periodo non si schiaccia su un secolo.',
+              '', '## Le datazioni larghe, per periodo dichiarato', '',
+              f'Dei {tot_l} pezzi con una datazione larga, {sum(p["pezzi"] for p in periodi)} portano il nome di '
+              f'un periodo che ArMoni conosce; {sum(senza_periodo.values())} no, e di quelli la fonte da\' solo '
+              f'un intervallo lungo.', '',
+              '| periodo | anni | pezzi |', '| --- | ---: | ---: |']
+    righe += [f'| {p["nome"]} | {p["inizio"]}-{p["fine"]} | {p["pezzi"]} |' for p in periodi[:15]]
+    righe += ['',
               '', 'Fuori dalla tabella: ' + ', '.join(f'{k} {v}' for k, v in fuori.items()) + '.',
               f'Asserzioni bibliografiche (consumo): {n_let}, in `data/letteratura.csv`.']
     righe += ['', '## Fonti cercate e non raggiunte', ''] + [f'- **{m["fonte"]}** ({m["regione"]}, {m["ultimo_tentativo"]}): {m["esito"]}. Ripiego: {m["ripiego_misurato"]}. Prossimo passo: {m["prossimo_passo"]}.' for m in mancanti]

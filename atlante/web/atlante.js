@@ -969,6 +969,12 @@ function renderQual() {
     const sc = Math.sqrt(v / mx) > .55;  // su fondo scuro il testo passa al colore del fondo pagina
     return `<td style="background:${col(v)}${sc ? ';color:var(--bg)' : ''}">${txt}<small${sc ? ' style="color:var(--bg);opacity:.85"' : ''}>${c.n} pezzi</small></td>`; }).join('')}<td class="larga">${(QU.larghe || {})[r] || '—'}</td></tr>`).join('')}
   </tbody></table></div>
+  ${(QU.periodi_larghe || []).length ? `<h3 style="margin-top:22px">Le datazioni larghe, per periodo dichiarato</h3>
+  <p class="sub">I pezzi che un secolo non colloca quasi sempre portano il nome di un periodo. Qui sono per periodo, con gli anni che il periodo copre. ${Object.values(QU.senza_periodo || {}).reduce((a, b) => a + b, 0)} pezzi non hanno nemmeno quello: la fonte dà solo un intervallo lungo.</p>
+  <table class="qt per"><thead><tr><th>periodo</th><th>anni</th><th>pezzi</th></tr></thead><tbody>
+  ${QU.periodi_larghe.slice(0, 12).map(p => `<tr><td>${esc(p.nome)}</td><td>${p.inizio}–${p.fine}</td>
+    <td>${p.pezzi}</td></tr>`).join('')}
+  </tbody></table>` : ''}
   <p class="sub" style="margin-top:12px">Fuori dalla tabella: ${Object.entries(QU.fuori).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}. Regione dal paese su Wikidata (P17).</p>${(QU.mancanti || []).length ? `<h3 style="margin-top:18px">Fonti cercate e non raggiunte</h3><p class="sub">Un vuoto nella tabella può essere un vuoto delle fonti, non della storia.</p><ul>${QU.mancanti.map(m => `<li><b>${esc(m.fonte)}</b> · ${esc(m.regione)}, ${esc(m.ultimo_tentativo)}<br>${esc(m.esito)}. Ripiego: ${esc(m.ripiego_misurato)}. Prossimo passo: ${esc(m.prossimo_passo)}.</li>`).join('')}</ul>` : ''}`;
 }
 function route() {

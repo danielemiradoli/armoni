@@ -17,6 +17,25 @@ Rigenerato da `src/qualita.py`. Cella: pezzi · % documentati (blu nel record) �
 
 Collocati in un secolo: 1819 pezzi. Con una datazione piu' larga di 60 anni: 5171, nell'ultima colonna. Non sono pezzi senza data: la fonte spesso da' il nome di un periodo — 4.013 pezzi coreani sono datati 1392-1897, cioe' la dinastia Joseon per intero — e un periodo non si schiaccia su un secolo.
 
+## Le datazioni larghe, per periodo dichiarato
+
+Dei 5171 pezzi con una datazione larga, 4910 portano il nome di un periodo che ArMoni conosce; 353 no, e di quelli la fonte da' solo un intervallo lungo.
+
+| periodo | anni | pezzi |
+| --- | ---: | ---: |
+| dinastia Joseon | 1392-1897 | 4094 |
+| periodo Edo | 1603-1868 | 293 |
+| dinastia Qing | 1636-1912 | 277 |
+| dinastia Ming | 1368-1644 | 143 |
+| Kangxi dynastic style | 1661-1722 | 75 |
+| Wanli | 1573-1620 | 11 |
+| Yuan | 1271-1368 | 10 |
+| periodo Meiji | 1868-1912 | 3 |
+| Genroku | 1688-1704 | 2 |
+| Genbun | 1736-1741 | 1 |
+| Impero coreano | 1897-1910 | 1 |
+
+
 Fuori dalla tabella: senza luogo 470, di cui con luogo dedotto 98, senza data 1513, regione non determinata 0, luogo senza coordinate 0, fuori scala (prima dell'800) 4.
 Asserzioni bibliografiche (consumo): 35, in `data/letteratura.csv`.
 

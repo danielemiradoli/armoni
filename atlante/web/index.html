@@ -90,6 +90,12 @@ body.qualita #qual{display:block}
    Niente colore della misura, cosi' non sembra una cella della scala. */
 .qt .larga{background:var(--biscotto);color:var(--mute);border-left:2px solid var(--line);font-variant-numeric:tabular-nums}
 .qt th.larga{font-weight:600;white-space:normal;min-width:86px;padding-right:10px}
+/* La tabella dei periodi non e' una scala: niente colore nelle celle. I numeri sono
+   in ordine e si leggono da soli, quindi niente barre: una barra dentro una colonna
+   stretta si vede meno del numero che dovrebbe spiegare. */
+.qt.per{max-width:460px}
+.qt.per td{text-align:left;font-variant-numeric:tabular-nums}
+.qt.per td:last-child{text-align:right}
 .qt td{border:1px solid var(--line);padding:6px 7px;text-align:right;white-space:nowrap}
 .qt th:first-child,.qt td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 .qt td small{display:block;color:var(--mute);font-size:11px}
