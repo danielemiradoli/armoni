@@ -217,16 +217,22 @@ function tempo(serie, colori, alto = 150, largo = 420) {
 function rigaPezzo(r) {
   // l'indirizzo è scritto senza la parte comune a tutta la fonte, che sta nel catalogo
   const url = r[URL] && (/^https?:/.test(r[URL]) ? r[URL] : (CAT.indirizzi[r[F]] || '') + r[URL]);
-  const id = 'tema:' + (url || `${CAT.fonti[r[F]]}:${r[TI]}`), data = r[D0] !== null ? `${r[D0]}–${r[D1]}` : '';
+  // il codice del pezzo è lo stesso dell'Atlante (met:124): un pezzo che sta in un filo, messo sul tavolo da qui,
+  // nell'Atlante si apre con tutti i suoi dati
+  const fili = r[FILI] || [], id = r[ID] || 'tema:' + (url || `${CAT.fonti[r[F]]}:${r[TI]}`), data = r[D0] !== null ? `${r[D0]}–${r[D1]}` : '';
   const gia = !!window.ArMoniTavolo?.ha(id);
   const sulTavolo = el('button', {class: 'tav', title: 'Il Tavolo è uno per tutto ArMoni: si apre dalla barra in alto'}, gia ? 'Già sul tavolo' : 'Metti sul tavolo');
   sulTavolo.disabled = gia;
   sulTavolo.onclick = () => {
-    try { ArMoniTavolo.metti({id, strumento: 'temi', titolo: r[TI], data, ...(r[D0] !== null ? {inizio: r[D0], fine: r[D1]} : {}),
+    try { ArMoniTavolo.metti({id, strumento: 'temi', ...(fili.length ? {filo: fili[0]} : {}), titolo: r[TI], data, ...(r[D0] !== null ? {inizio: r[D0], fine: r[D1]} : {}),
       luogo: r[LU].map(nome).join(', ') || undefined, istituzione: r[CU] !== null ? CAT.custodi[r[CU]] : fonte(r[F]), url, vista: location.href}); }
     catch (e) { sulTavolo.textContent = 'Memoria del browser non disponibile'; return; }
     sulTavolo.textContent = 'Già sul tavolo'; sulTavolo.disabled = true; };
-  return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI], sulTavolo),
+  // nell'Atlante: solo i pezzi che stanno in un filo; si apre la loro scheda, nel loro tempo
+  const anno = r[D0] !== null ? Math.round((r[D0] + r[D1]) / 2) : 1640;
+  const atl = fili.length ? el('a', {class: 'atl', href: `../index.html${fili.length > 1 ? '?filo=confronto' : fili[0] === 'blu' ? '' : '?filo=' + fili[0]}#ricerca&y=${anno}&w=50&s=${encodeURIComponent(r[ID])}`,
+    title: 'Questo pezzo sta in un filo dell\'Atlante: si apre la sua scheda'}, 'Nell\'Atlante') : null;
+  return el('li', {}, el('div', {class: 'tt'}, url ? el('a', {href: url, target: '_blank', rel: 'noopener'}, r[TI]) : r[TI], el('span', {class: 'azioni-pezzo'}, atl, sulTavolo)),
     el('div', {class: 'meta'}, [r[D0] !== null ? `${r[D0]}–${r[D1]} (${r[DS] ? 'data scritta dalla fonte' : 'data ricavata da ArMoni'})` : 'senza data',
       ' · ', (r[LU].map(nome).join(', ') || 'luogo non indicato') + (r[AL] ? ` (allora: ${r[AL]})` : ''), ' · ', r[MA].map(nome).join(', ') || 'materiale e tipo non indicati', ' · ',
       // l'istituzione e la fonte: è l'attribuzione che le licenze chiedono (KOGL, CC BY)
