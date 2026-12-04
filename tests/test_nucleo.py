@@ -104,3 +104,12 @@ def test_il_metodo_di_datazione_si_legge_nel_testo_della_data():
     from armoni.fonti.inglese import metodo_datazione
     assert metodo_datazione('660–880 (radiocarbon date, 95% probability)') == 'radiocarbon dating'
     assert metodo_datazione('ca. 1750') == ''
+
+
+def test_un_sito_archeologico_si_pubblica_come_cella_della_griglia():
+    import comune
+    (la, lo), (s, o, n, e) = comune.cella_sito(41.7556, 12.2917)          # Ostia
+    assert (la, lo) == (41.75, 12.25) and (s, o, n, e) == (41.7, 12.2, 41.8, 12.3)
+    assert comune.cella_sito(41.71, 12.21)[0] == (la, lo)                  # due punti della stessa cella: stesso centro
+    assert comune.cella_sito(-13.1631, -72.5450)[0] == (-13.15, -72.55)    # sud e ovest: la cella contiene il punto
+    assert s <= 41.7556 < n and o <= 12.2917 < e

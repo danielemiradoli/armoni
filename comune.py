@@ -156,6 +156,27 @@ def data_precisa(inizio, fine) -> bool:
     return fine - inizio <= incertezza_ammessa(inizio, fine)
 
 
+# I siti archeologici non si pubblicano con la loro posizione: la mappa e i file del
+# sito mostrano la cella di una griglia fissa che li contiene, uguale per tutto il
+# mondo e per tutti i siti, famosi o no (decisione di Daniele, 4 dicembre 2026). La
+# posizione di uno scavo e' un dato sensibile per il saccheggio. Un cerchio attorno
+# al punto vero non basta: il suo centro e' lo scavo. Con la griglia il punto vero
+# puo' stare ovunque nella cella. La base conserva le coordinate della fonte; la
+# riduzione la fa chi scrive i file pubblici. Limite dichiarato: le coordinate esatte
+# restano pubbliche dove altri le pubblicano (Wikidata); ArMoni non le diffonde.
+SITO_CELLA_GRADI = 0.1  # circa 11 km all'equatore
+
+
+def cella_sito(lat, lon):
+    """(lat, lon) del centro della cella della griglia che contiene il punto, e (sud, ovest, nord, est) della cella."""
+    import math
+    g = SITO_CELLA_GRADI
+    i, j = math.floor(lat / g + 1e-9), math.floor(lon / g + 1e-9)
+    sud, ovest = round(i * g, 6), round(j * g, 6)
+    nord, est = round(sud + g, 6), round(ovest + g, 6)
+    return (round(sud + g / 2, 6), round(ovest + g / 2, 6)), (sud, ovest, nord, est)
+
+
 TIPI_FENOMENO = ("movimento", "periodizzazione", "stile", "scuola")
 
 
