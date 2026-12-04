@@ -86,7 +86,11 @@ body.qualita #lay,body.qualita #ctx,body.qualita #nar,body.qualita .fig,body.qua
 body.qualita #qual{display:block}
 #qual h2{font-size:30px;margin-bottom:6px}#qual p{max-width:75ch}
 .qt{border-collapse:collapse;margin-top:14px;font-size:13px;font-variant-numeric:tabular-nums}
-.qt th,.qt td{border:1px solid var(--line);padding:6px 7px;text-align:right;white-space:nowrap}
+.qt th,/* L'ultima colonna non e' un secolo: i pezzi che una datazione larga non colloca.
+   Niente colore della misura, cosi' non sembra una cella della scala. */
+.qt .larga{background:var(--biscotto);color:var(--mute);border-left:2px solid var(--line);font-variant-numeric:tabular-nums}
+.qt th.larga{font-weight:600;white-space:normal;min-width:86px;padding-right:10px}
+.qt td{border:1px solid var(--line);padding:6px 7px;text-align:right;white-space:nowrap}
 .qt th:first-child,.qt td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 .qt td small{display:block;color:var(--mute);font-size:11px}
 .qsel{display:flex;gap:0;margin-top:12px;flex-wrap:wrap}.qsel button{border-radius:0}.qsel button:first-child{border-radius:6px 0 0 6px}.qsel button:last-child{border-radius:0 6px 6px 0}

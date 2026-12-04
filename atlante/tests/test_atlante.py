@@ -168,11 +168,35 @@ def test_letteratura_rifiuta_numeri_senza_provenienza():
 
 
 def test_qualita_conta_tutti_i_pezzi():
-    # ogni pezzo sta in una cella o in una voce 'fuori': nessuno sparisce dal denominatore
+    """Ogni pezzo sta in una cella, nella colonna delle datazioni larghe o in una voce
+    «fuori»: nessuno sparisce dal denominatore. Dal 4/12/2026 c'e' la terza strada, e
+    senza questo controllo i pezzi con una datazione larga potevano uscire dal conto
+    senza che niente lo dicesse."""
     q = json.load(open(ROOT / 'web/qualita.json', encoding='utf-8'))
     fuori = sum(v for k, v in q['fuori'].items() if k != 'di cui con luogo dedotto')  # sottoinsieme di 'senza luogo'
-    assert sum(c['n'] for c in q['celle']) + fuori == len(OPERE)
+    larghe = sum(q['larghe'].values())
+    assert sum(c['n'] for c in q['celle']) + larghe + fuori == len(OPERE)
     assert q['fuori']['regione non determinata'] == 0
+
+
+def test_nessuna_cella_tiene_una_datazione_larga():
+    """Una cella e' un secolo, e un pezzo ci entra solo se la sua datazione lo colloca
+    in quel secolo. La soglia e' quella della base («precisa»), non una scritta qui.
+
+    L'errore che chiude: 4.013 pezzi datati 1392-1897, cioe' la dinastia Joseon per
+    intero, finivano nel Seicento perche' il punto medio cade li'. La cella diceva
+    «Corea, 1600: 3.859» e sembrava una misura.
+    """
+    q = json.load(open(ROOT / 'web/qualita.json', encoding='utf-8'))
+    soglia = q['soglia_larga']
+    catalogo = json.load(open(ROOT / 'web/domanda/catalogo.json', encoding='utf-8'))
+    assert soglia == catalogo['parametri']['precisa'], 'la soglia non e\' piu\' quella della base'
+    luoghi = {l['id']: l for l in json.load(open(ROOT / 'web/luoghi.json', encoding='utf-8'))}
+    dentro = sum(c['n'] for c in q['celle'])
+    stretti = sum(1 for o in OPERE if o['inizio'] is not None and o['origine'] in luoghi
+                  and o['fine'] - o['inizio'] <= soglia)
+    assert dentro <= stretti, f'nelle celle {dentro} pezzi, ma con datazione stretta sono {stretti}'
+    assert sum(q['larghe'].values()) > 0, 'nessun pezzo con datazione larga: il conto non si fa'
 
 
 def test_luogo_dedotto_non_tocca_il_dichiarato():

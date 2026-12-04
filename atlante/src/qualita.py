@@ -7,7 +7,7 @@ Il secolo e' quello del punto medio dell'intervallo di datazione.
 Regione: dal paese (P17 su Wikidata, data/paesi_luoghi.csv); i tre luoghi senza P17 sono assegnati qui.
 Uscite: out/qualita.md, web/qualita.json."""
 import csv, json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,14 +54,23 @@ def main():
     reg_q = regioni_per_qid()
     luoghi = {l['id']: l for l in json.load(open(ROOT / 'web/luoghi.json', encoding='utf-8'))}
     opere = json.load(open(ROOT / 'web/opere.json', encoding='utf-8'))
-    celle = defaultdict(lambda: {'n': 0, 'doc': 0, 'citta': 0, 'incerta': 0, 'vaga': 0, 'vam': 0.0})
+    celle = defaultdict(lambda: {'n': 0, 'doc': 0, 'citta': 0, 'incerta': 0, 'vam': 0.0})
+    larghe = Counter()
     fuori = {'senza luogo': 0, 'di cui con luogo dedotto': 0, 'senza data': 0, 'regione non determinata': 0,
              'luogo senza coordinate': 0, 'fuori scala (prima dell\'800)': 0}
-    # Il secolo di una cella e' quello del punto medio della datazione. Un pezzo
-    # datato «dinastia Joseon» finisce quindi nel Seicento come uno datato 1650,
-    # e con le 5.098 schede dei musei coreani questa differenza pesa. I pezzi
-    # restano nella tabella — toglierli sarebbe un'altra scelta, da fare con
-    # Daniele — ma quanti sono si dice qui sotto.
+    # LE DATAZIONI LARGHE NON ENTRANO IN UN SECOLO (decisione di Daniele, 4/12/2026).
+    #
+    # Il secolo di una cella e' quello del punto medio. Finche' la datazione e'
+    # stretta, il punto medio e' una buona approssimazione; quando e' larga non lo e'
+    # piu': 4.013 pezzi dei musei coreani sono datati 1392-1897, cioe' la dinastia
+    # Joseon per intero, e il punto medio li metteva tutti nel Seicento. Non e' una
+    # datazione imprecisa, e' il nome di un periodo scritto nella casella della data.
+    #
+    # Ora un pezzo entra in un secolo solo se la sua datazione e' abbastanza stretta
+    # da collocarlo; gli altri si contano in una colonna loro, regione per regione.
+    # La soglia e' quella che la base pubblica fra i suoi parametri («precisa»), la
+    # stessa che usa la pagina dei livelli degli ambiti: una regola sola, tre
+    # strumenti che dicono la stessa cosa.
     largo = precisa()
     for o in opere:
         if o['inizio'] is None:
@@ -86,6 +95,9 @@ def main():
         if not reg:
             fuori['regione non determinata'] += 1
             continue
+        if o['fine'] - o['inizio'] > largo:
+            larghe[reg] += 1
+            continue
         sec = (o['inizio'] + o['fine']) // 2 // 100 * 100
         if sec < 800:
             fuori['fuori scala (prima dell\'800)'] += 1
@@ -95,7 +107,6 @@ def main():
         c['doc'] += o['grado'] == 'documentato'
         c['citta'] += l['precisione'] == 'citta'
         c['incerta'] += bool(o['origine_incerta'])
-        c['vaga'] = c.get('vaga', 0) + (o['fine'] - o['inizio'] > largo)
     vam = json.load(open(ROOT / 'web/densita_vam.json', encoding='utf-8'))
     vq = {l['id']: l['qid'] for l in vam['luoghi']}
     for k in vam['celle']:
@@ -108,24 +119,29 @@ def main():
     tab = [{'r': r, 's': s, **{k: (round(v, 1) if k == 'vam' else v) for k, v in celle[(r, s)].items()}}
            for r in REGIONI for s in SECOLI if (r, s) in celle]
     mancanti = list(csv.DictReader(open(ROOT / 'data/fonti_mancanti.csv', encoding='utf-8')))
-    json.dump({'celle': tab, 'fuori': fuori, 'letteratura': n_let, 'regioni': REGIONI, 'secoli': SECOLI, 'mancanti': mancanti},
+    json.dump({'celle': tab, 'fuori': fuori, 'letteratura': n_let, 'regioni': REGIONI, 'secoli': SECOLI,
+               'larghe': dict(larghe), 'soglia_larga': largo, 'mancanti': mancanti},
               open(ROOT / 'web/qualita.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
     righe = ['# Affidabilità dell\'atlante per regione e secolo', '',
              'Rigenerato da `src/qualita.py`. Cella: pezzi · % documentati (blu nel record) · % localizzati per città. '
-             'Secolo del punto medio della datazione; regione dal paese su Wikidata (P17).', '',
-             '| regione | ' + ' | '.join(f'{s}' for s in SECOLI) + ' |', '| --- |' + ' ---: |' * len(SECOLI)]
+             f'Secolo del punto medio della datazione; regione dal paese su Wikidata (P17). '
+             f'Un pezzo entra in un secolo solo se la sua datazione copre al massimo {largo} anni: '
+             f'gli altri stanno nell\'ultima colonna.', '',
+             '| regione | ' + ' | '.join(f'{s}' for s in SECOLI) + ' | datazione larga |',
+             '| --- |' + ' ---: |' * (len(SECOLI) + 1)]
     for r in REGIONI:
         cel = []
         for s in SECOLI:
             c = celle.get((r, s))
             cel.append(f'{c["n"]} · {round(100 * c["doc"] / c["n"])}% · {round(100 * c["citta"] / c["n"])}%' if c and c['n'] else '—')
-        righe.append(f'| {r} | ' + ' | '.join(cel) + ' |')
-    vaghe = sum(c.get('vaga', 0) for c in celle.values())
+        righe.append(f'| {r} | ' + ' | '.join(cel) + f' | {larghe.get(r, 0) or "—"} |')
     dentro = sum(c['n'] for c in celle.values())
-    righe += ['', f'Nella tabella: {dentro} pezzi, di cui {vaghe} ({round(100 * vaghe / dentro)}%) con una '
-              f'datazione piu\' larga di {largo} anni. Il secolo e\' quello del punto medio, quindi un pezzo '
-              f'datato con un\'epoca intera sta in una colonna sola come se fosse datato a un anno.',
+    tot_l = sum(larghe.values())
+    righe += ['', f'Collocati in un secolo: {dentro} pezzi. Con una datazione piu\' larga di {largo} anni: '
+              f'{tot_l}, nell\'ultima colonna. Non sono pezzi senza data: la fonte spesso da\' il nome di un '
+              f'periodo — 4.013 pezzi coreani sono datati 1392-1897, cioe\' la dinastia Joseon per intero — '
+              f'e un periodo non si schiaccia su un secolo.',
               '', 'Fuori dalla tabella: ' + ', '.join(f'{k} {v}' for k, v in fuori.items()) + '.',
               f'Asserzioni bibliografiche (consumo): {n_let}, in `data/letteratura.csv`.']
     righe += ['', '## Fonti cercate e non raggiunte', ''] + [f'- **{m["fonte"]}** ({m["regione"]}, {m["ultimo_tentativo"]}): {m["esito"]}. Ripiego: {m["ripiego_misurato"]}. Prossimo passo: {m["prossimo_passo"]}.' for m in mancanti]
