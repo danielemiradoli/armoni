@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from armoni import filo  # noqa: E402
+import celle_siti  # noqa: E402
 from armoni.testo import anno, trova, mercato, gazzettiere, INCERTO  # noqa: E402,F401  (usati da altri script e dai test)
 from armoni.fonti.colbase import intervallo as intervallo_cb  # noqa: E402,F401
 from armoni.fonti.wikidata import intervallo as intervallo_wd  # noqa: E402,F401
@@ -29,6 +30,7 @@ def origine(testo_centro, testo_paese):
 
 def main():
     r = filo.scrivi('blu')
+    celle_siti.tutti()   # i siti archeologici si pubblicano come cella, mai come punto
     json.dump(list(csv.DictReader(open(ROOT / 'data/periodi.csv', encoding='utf-8'))),
               open(ROOT / 'web/periodi.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     scrivi_metriche(r['opere'], r['luoghi'], r['scarti'])

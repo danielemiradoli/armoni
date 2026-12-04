@@ -21,20 +21,17 @@ const nomeL = l => { const m = /^(.*) \(territorio attuale\)$/.exec(l.nome);
 // un elenco per i fili e un «diverso da luogo» per i contesti — ed è da lì che
 // veniva il fatto che una zona dei contesti non avesse mai un alone.
 const CON_ESTENSIONE = ['paese', 'regione', 'zona'];
-// I SITI ARCHEOLOGICI SI MOSTRANO COME AREE, MAI COME PUNTI (decisione di Daniele,
-// 4 dicembre 2026). La base dice quali luoghi sono siti archeologici
-// (`sito_archeologico`, da Wikidata) e tiene la precisione che la fonte dichiara;
-// come si disegnano lo decide l'Atlante.
+// I SITI ARCHEOLOGICI SONO UNA CELLA, MAI UN PUNTO (decisione di Daniele, 4 dicembre
+// 2026). Un sito si pubblica e si disegna come la cella della griglia fissa che lo
+// contiene, circa 11 km di lato (`comune.SITO_CELLA_GRADI`).
 //
-// Un punto pieno su una mappa dice «lo scavo e' qui», e per un sito e' una cosa che
-// non si pubblica: segnalare a chiunque dove scavare e' il modo piu' rapido di farlo
-// saccheggiare. Quindi un sito prende sempre il disegno delle aree — contorno
-// tratteggiato, mai cerchio pieno — e un alone di questo raggio quando la sua
-// estensione non e' dichiarata da nessuno.
+// La prima versione disegnava un cerchio di 25 km attorno al punto. Aveva un difetto
+// che si vede appena lo si dice: il centro del cerchio e' lo scavo, quindi lo rivela
+// lo stesso. Dentro una cella il punto vero puo' stare ovunque.
 //
-// I 25 km NON sono una misura: sono la convenzione della vista, e la scheda del luogo
-// lo scrive. Dove invece l'estensione e' dichiarata (Wikidata, P2046) vale quella.
-const RAGGIO_SITO_KM = 25;
+// La pagina non ricalcola niente: i bordi della cella stanno nel file dei luoghi
+// (campo `cella`: sud, ovest, nord, est), scritti da `src/celle_siti.py`. Le
+// coordinate pubblicate sono gia' il centro della cella, non quelle vere.
 const FILO = /^[a-z]+$/.test(new URLSearchParams(location.search).get('filo') || '') ? new URLSearchParams(location.search).get('filo') : 'blu';
 // L'ARCO DEL TEMPO VIENE DAI PEZZI, E LA SCALA SI ADATTA (4 dicembre 2026).
 //
@@ -196,14 +193,14 @@ function prepAloni(co, cel) {
   const v = new Map(), add = (id, c, col) => { const a = AREE[id]; if (a && !v.has(id + col)) { const h = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
     // ogni alone ha fase e ritmo suoi (2,4–3,6 s), ricavati dal nome: diversi fra loro, uguali da una visita all'altra
     v.set(id + col, {g: d3.geoCircle().center(c).radius(Math.sqrt(a.km2 / Math.PI) / 111.195)(), col, fase: (h % 628) / 100, ritmo: 2400 + (h >>> 10) % 1200}); } };
-  // un sito archeologico ha sempre un'area: quella dichiarata, o quella di convenzione
-  const sito = (id, c, col) => { if (v.has(id + col)) return; const a = AREE[id];
-    const km2 = a ? a.km2 : Math.PI * RAGGIO_SITO_KM * RAGGIO_SITO_KM;
-    const h = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    v.set(id + col, {g: d3.geoCircle().center(c).radius(Math.sqrt(km2 / Math.PI) / 111.195)(), col,
-                     fase: (h % 628) / 100, ritmo: 2400 + (h >>> 10) % 1200}); };
+  // un sito archeologico e' la sua cella: un rettangolo, non un cerchio centrato su di lui
+  const sito = (id, l, col) => { if (v.has(id + col) || !l.cella) return;
+    const [s, o, n, e] = l.cella;
+    const h = [...id].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    v.set(id + col, {g: {type: 'Polygon', coordinates: [[[o, s], [e, s], [e, n], [o, n], [o, s]]]}, col,
+                     cella: true, fase: (h % 628) / 100, ritmo: 2400 + (h >>> 10) % 1200}); };
   if (S.L.origini) for (const g of agg) {
-    if (g.l.sito_archeologico) sito(g.l.qid || g.id, [g.l.lon, g.l.lat], co);
+    if (g.l.sito_archeologico) sito(g.l.qid || g.id, g.l, co);
     else if (CON_ESTENSIONE.includes(g.l.precisione)) add(g.l.qid, [g.l.lon, g.l.lat], co);
   }
   if (S.L.contesti) for (const e of cagg) for (const l of e.luoghi) if (CON_ESTENSIONE.includes(l.precisione)) add(l.id, [l.lon, l.lat], cel);
@@ -214,7 +211,11 @@ function disegnaAloni() {
   const pa = d3.geoPath(proj, ctx);
   const forza = matchMedia('(prefers-color-scheme: dark)').matches ? .7 : .9;  // il giallo si vede molto sullo scuro e poco sul chiaro
   for (const a of ALONI) { ctx.beginPath(); pa(a.g); ctx.fillStyle = a.col; ctx.globalAlpha = .07 * forza; ctx.fill();
-    ctx.globalAlpha = .3 * forza; ctx.lineWidth = 1; ctx.strokeStyle = a.col; ctx.stroke(); }
+    // la cella di un sito ha il contorno tratteggiato, come gli altri segni che
+    // dicono «qui dentro, non qui»: un contorno pieno la farebbe leggere come un confine
+    ctx.setLineDash(a.cella ? [4, 3] : []);
+    ctx.globalAlpha = (a.cella ? .55 : .3) * forza; ctx.lineWidth = a.cella ? 1.4 : 1;
+    ctx.strokeStyle = a.col; ctx.stroke(); ctx.setLineDash([]); }
   ctx.globalAlpha = 1;
 }
 let W = 0, H = 0, proj, path;
@@ -397,7 +398,7 @@ cv.addEventListener('pointermove', e => {
   let pol = '';
   if (!g && S.L.confini) { const c = proj.invert([e.clientX - b.left, e.clientY - b.top]), cf = confini(S.year); if (c && cf.geo) { const f = cf.geo.features.find(f => f.properties.NAME && d3.geoContains(f, c)); if (f) pol = f.properties.NAME; } }
   if (g || pol) { tip.style.display = 'block'; tip.style.left = (e.clientX - b.left + 14) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px';
-    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${g.l.sito_archeologico ? 'sito archeologico, mostrato come area' : PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini ${delAnno(confini(S.year).anno)}</span>`; }
+    tip.innerHTML = g && g.mov ? `<b>${esc(g.e.nome)}</b> · ${g.e.tipo}${g.e.sottotipo ? ' (' + g.e.sottotipo + ')' : ''}<br><span class="sub">${fmtY(g.e.quando.da)}–${g.e.quando.a != null ? fmtY(g.e.quando.a) : 'fine non dichiarata'} · ${esc(g.l.oggi)}</span>` : g && g.let ? `<b>${esc(g.l.nome)}</b> · ${g.n} dati dalla letteratura<br><span class="sub">sito archeologico: consumo, non produzione</span>` : g && g.vam ? `<b>${esc(g.l.nome)}</b> · V&A ~${Math.round(g.n)} pezzi<br><span class="sub">solo conteggio aggregato</span>` : g ? `<b>${esc(g.l.nome)}</b> · ${g.n} pezzi<br><span class="sub">${g.l.sito_archeologico ? 'sito archeologico: la cella, non la posizione' : PREC[g.l.precisione]}${g.inc ? ' · ' + g.inc + ' attribuzioni incerte' : ''}${g.ded ? ' · ' + g.ded + ' con luogo dedotto' : ''}</span>` : `${esc(pol)}<br><span class="sub">confini ${delAnno(confini(S.year).anno)}</span>`; }
   else tip.style.display = 'none';
 });
 cv.addEventListener('pointerup', e => {
@@ -793,7 +794,7 @@ function renderCtx() {
       <div class="sub">${esc(f.autori)} ${esc(f.anno)}, ${esc(a.pagina)}${a.nota ? ' — ' + esc(a.nota) : ''} · <a href="${esc(f.url)}">fonte</a></div></div>`; }).join('') || '<p class="sub">Nessun dato in questa finestra.</p>'}
     <div class="acts"><button data-back>Indietro</button></div>`; return; }
   if (S.place) { const g = agg.find(g => g.id === S.place), l = LU[S.place], xs = act.filter(x => luogo(x) === S.place).sort((a, b) => a.inizio - b.inizio);
-    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>${l.sito_archeologico ? `<p class="sub">Sito archeologico: sulla mappa è un'area di ${RAGGIO_SITO_KM} km di raggio, non un punto. Il raggio è una convenzione della mappa, non una misura del sito: la posizione esatta di uno scavo non si pubblica.</p>` : ''}
+    c.innerHTML = `<h2>${esc(l.nome)}</h2><div class="sub" style="margin-top:4px">${PREC[l.precisione]} · <a href="https://www.wikidata.org/wiki/${l.qid}" title="${l.qid} su Wikidata">Wikidata</a> · ${esc(l.metodo)}</div>${l.sito_archeologico ? `<p class="sub">Sito archeologico: la mappa mostra la cella di circa 11 km che lo contiene, non la sua posizione. Anche le coordinate di questo file sono il centro della cella. Le coordinate esatte dei siti più noti restano pubbliche dove altri le pubblicano, a partire da Wikidata: ArMoni non le diffonde con le sue mappe e i suoi file.</p>` : ''}
     <div class="big" style="margin:14px 0 2px">${xs.length}</div><div class="sub">pezzi fra ${fmtY(S.year - S.win)} e ${fmtY(S.year + S.win)}${g && g.inc ? ` · ${g.inc} con attribuzione incerta` : ''}</div>
     ${(() => { const v = vagg.find(v => v.id === S.place); return v ? `<p class="sub" style="margin-top:8px">V&A, nella stessa finestra: ~${Math.round(v.n)} pezzi (solo conteggio, nessuna scheda: condizioni d'uso del V&A).</p>` : ''; })()}
     ${barraLista(xs)}<div id="lista-luogo"></div>`;
@@ -911,8 +912,8 @@ function renderLegenda() {
     v.push([sv('<circle cx="11" cy="8" r="6" fill="var(--co)" fill-opacity=".12" stroke="var(--co)" stroke-dasharray="3 3"/>'), 'solo paese o regione: il record non dice di più']);
     if (agg.some(g => g.inc)) v.push([sv('<circle cx="11" cy="8" r="7" fill="none" stroke="var(--ink)" stroke-dasharray="1 3"/>'), 'attribuzione incerta']);
     if (ALONI.length) v.push([sv('<circle cx="11" cy="8" r="7.5" fill="var(--alone)" opacity=".35"/>'), 'alone: estensione del paese o della regione']);
-    if (agg.some(g => g.l.sito_archeologico)) v.push([sv('<circle cx="11" cy="8" r="7" fill="var(--alone)" fill-opacity=".3" stroke="var(--co)" stroke-dasharray="3 3"/>'),
-      `sito archeologico: area di ${RAGGIO_SITO_KM} km, non un punto`]);
+    if (agg.some(g => g.l.sito_archeologico)) v.push([sv('<rect x="3" y="2" width="16" height="12" fill="var(--alone)" fill-opacity=".3" stroke="var(--co)" stroke-dasharray="3 3"/>'),
+      'sito archeologico: la cella di circa 11 km che lo contiene']);
   }
   if (S.L.opere && S.L.sedi && act.some(x => x.sede)) v.push([sv('<rect x="7" y="4" width="8" height="8" fill="var(--ink)"/>'), 'dove si trovano oggi']);
   if (S.L.opere && S.L.spostamenti && act.some(x => x.o && x.s)) v.push([sv('<path d="M2 12 Q11 0 20 12" fill="none" stroke="var(--co)" stroke-width="1.6" opacity=".6"/>'), 'spostamento: dall\'origine al museo']);

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from armoni import filo  # noqa: E402
+import celle_siti  # noqa: E402
 from armoni.testo import trova, gazzettiere  # noqa: E402
 
 _CFG = filo.carica('lacca')
@@ -30,6 +31,7 @@ def inclusione(testo):
 
 def main():
     r = filo.scrivi('lacca')
+    celle_siti.tutti()   # i siti archeologici si pubblicano come cella, mai come punto
     opere, scarti, senza_coord = r['opere'], r['scarti'], r['senza_coord']
     n = len(opere)
     paesi = Counter(o['origine'] or '(senza luogo)' for o in opere)

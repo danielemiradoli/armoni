@@ -65,6 +65,12 @@ code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
 <td>André Ourednik, <em>historical-basemaps</em></td>
 </tr>
 <tr>
+<td><strong>i siti archeologici</strong></td>
+<td>in <code>web/luoghi.json</code> e nei file dei fili, con <code>sito_archeologico</code> e <code>cella</code></td>
+<td>CC0 (Wikidata), con una riduzione nostra: la posizione pubblicata è il centro di una cella di circa 11 km, non le coordinate del sito</td>
+<td>Wikidata per il fatto che il luogo è un sito archeologico</td>
+</tr>
+<tr>
 <td><strong>lo Stato di allora dei pezzi</strong></td>
 <td>ricavato in <code>web/domanda/pezzi/*.json</code> («allora: …» accanto al luogo) e nelle asserzioni della base</td>
 <td>CC0 (Wikidata, dove il paese del luogo ha le sue date) e <strong>GPL-3.0</strong> (confini storici) per tutto il resto</td>
@@ -108,6 +114,8 @@ code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
 </tr>
 </tbody>
 </table>
+<p><strong>I siti archeologici si pubblicano come cella, non come punto.</strong> Un luogo che Wikidata dichiara sito archeologico compare nelle mappe e nei file di ArMoni come la cella di circa 11 km che lo contiene: le coordinate pubblicate sono il centro della cella, e il punto vero può stare in qualunque suo angolo. La regola non fa eccezioni, nemmeno per Ostia o per Bagan, dove non servirebbe: così ArMoni non deve decidere quali siti sono abbastanza noti da poterli esporre, e i siti minori che arriveranno con le fonti archeologiche sono protetti dal primo giorno.</p>
+<p>Il limite di questa scelta, detto per intero: le coordinate esatte dei siti più noti restano pubbliche dove altri le pubblicano, a partire da Wikidata, che è anche la nostra fonte. ArMoni non le nasconde al mondo — non potrebbe — e non le diffonde con le sue mappe e i suoi file.</p>
 <p>I confini storici non sono più solo un livello della mappa: da dicembre 2026 ArMoni li usa anche per ricavare lo Stato a cui apparteneva un luogo negli anni del pezzo, e quel dato compare in «Cerca un tema». È un'asserzione dedotta, con la sua regola scritta, e dove la carta non basta ArMoni non dice niente: se il territorio era diviso lo scrive («uno fra Stato Pontificio, Regno di Napoli e altri»), se gli Stati riconosciuti coprono meno di metà del territorio tace.</p>
 <p>I confini sono file di dati separati, distribuiti accanto al codice e non incorporati in esso: restano sotto GPL-3.0, con l'attribuzione qui sopra. Sostituibili con OpenHistoricalMap (CC0) dove la copertura basta. Questa nota descrive una scelta di progetto, non un parere legale.</p>
 <p>La pagina non chiede nulla a server di terzi: caratteri e librerie sono serviti insieme al sito, così nessun indirizzo IP dei visitatori viene trasmesso altrove.</p>

@@ -457,24 +457,6 @@ def test_ogni_dato_pubblicato_sta_nella_pagina_delle_fonti():
     assert not mancanti, f"pubblicati ma non nella pagina delle fonti: {mancanti}"
 
 
-def test_un_sito_archeologico_non_si_disegna_come_un_punto():
-    """Decisione di Daniele, 4 dicembre 2026: i siti archeologici si mostrano come
-    aree, mai come punti esatti. Un punto pieno dice «lo scavo e' qui», ed e' una cosa
-    che non si pubblica.
-
-    La pagina non si puo' interrogare da qui, quindi si controlla che la regola stia
-    scritta nei due posti dove decide: il disegno del segno (dove un luogo di
-    precisione «citta» diventa un cerchio pieno) e l'alone (dove un sito prende
-    un'area anche se nessuno ne ha dichiarato l'estensione).
-    """
-    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
-    assert "g.l.precisione === 'citta' && !g.l.sito_archeologico" in js, \
-        'un sito archeologico puo\' ancora diventare un cerchio pieno'
-    assert 'if (g.l.sito_archeologico) sito(' in js, \
-        'un sito archeologico resta senza area quando la sua estensione non e\' dichiarata'
-    assert re.search(r'const RAGGIO_SITO_KM = \d+', js), 'il raggio di convenzione non e\' dichiarato'
-
-
 def test_la_linea_del_tempo_prende_l_arco_dai_pezzi():
     """L'arco del tempo non e' piu' scritto a mano (era 700 per il blu, -500 per la
     lacca): con l'archeologia un filo puo' partire dal III millennio a.C.
@@ -497,6 +479,56 @@ def test_la_linea_del_tempo_prende_l_arco_dai_pezzi():
     assert piu_antico < 0, (
         f'il pezzo piu\' antico e\' del {piu_antico}: se nessun filo arriva prima di Cristo '
         'questo test non prova piu\' niente')
+
+
+def test_nessun_sito_si_pubblica_con_le_sue_coordinate():
+    """Decisione di Daniele, 4 dicembre 2026: un sito archeologico si pubblica come la
+    cella che lo contiene, mai come il suo punto.
+
+    Il controllo non si fida del campo `sito_archeologico` nei file dell'Atlante:
+    prende l'elenco dei siti dalla base (`armoni/dati/luoghi_precisione.json`) e
+    guarda OGNI file pubblicato che porti coordinate. Cosi' prende anche un sito che
+    arrivasse da un'altra strada — i contesti, i conteggi del V&A — dove il campo non
+    c'e'. Un luogo che e' un sito e che non sta al centro di una cella e' un punto
+    pubblicato, qualunque file lo porti.
+    """
+    import sys as _s
+    _s.path.insert(0, str(ROOT.parent))
+    import comune
+    siti = set(json.load(open(ROOT.parent / 'armoni/dati/luoghi_precisione.json',
+                              encoding='utf-8'))['siti_archeologici'])
+    assert siti, 'la base non dichiara nessun sito archeologico: il test non prova niente'
+
+    def controlla(nome, voci):
+        for v in voci:
+            q = str(v.get('qid') or v.get('id') or '').split(':')[-1]
+            if q not in siti or v.get('lat') is None:
+                continue
+            centro, bordi = comune.cella_sito(float(v['lat']), float(v['lon']))
+            assert (round(float(v['lat']), 6), round(float(v['lon']), 6)) == centro, (
+                f"{nome}: {q} pubblicato in {v['lat']}, {v['lon']} invece del centro della sua cella {centro}")
+            if 'cella' in v:
+                assert list(v['cella']) == list(bordi), f'{nome}: {q} ha una cella che non e\' la sua'
+            visti.append(q)
+
+    visti = []
+    for f in [ROOT / 'web/luoghi.json', *sorted((ROOT / 'web/fili').glob('*/luoghi.json'))]:
+        controlla(f.relative_to(ROOT), json.load(open(f, encoding='utf-8')))
+    c = json.load(open(ROOT / 'web/contesti.json', encoding='utf-8'))
+    controlla('contesti.json', [l for e in c['elementi'] for l in e['luoghi']])
+    controlla('densita_vam.json', json.load(open(ROOT / 'web/densita_vam.json', encoding='utf-8'))['luoghi'])
+    assert visti, 'nessun sito archeologico nei file pubblicati: il test non sta controllando niente'
+
+
+def test_la_mappa_disegna_la_cella_e_non_un_cerchio():
+    """La pagina deve disegnare la cella che sta nel file, non ricavarsi un'area da
+    se'. Il cerchio di 25 km della prima versione aveva il centro sullo scavo, quindi
+    lo rivelava lo stesso: non deve tornare."""
+    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
+    assert 'RAGGIO_SITO_KM' not in js, 'il cerchio attorno al punto e\' tornato'
+    assert "const [s, o, n, e] = l.cella;" in js, 'la mappa non disegna la cella del file'
+    assert "g.l.precisione === 'citta' && !g.l.sito_archeologico" in js, \
+        'un sito archeologico puo\' ancora diventare un cerchio pieno'
 
 
 if __name__ == "__main__":

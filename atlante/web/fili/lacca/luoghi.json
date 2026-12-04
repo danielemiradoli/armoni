@@ -531,12 +531,18 @@
 "id": "Q29317",
 "qid": "Q29317",
 "nome": "Bagan",
-"lat": 21.1725,
-"lon": 94.86,
+"lat": 21.15,
+"lon": 94.85,
 "paese": "Q836",
 "precisione": "citta",
 "metodo": "gazzettiere del filo (ripiego): «Bagan», riconosciuto",
 "sito_archeologico": true,
+"cella": [
+21.1,
+94.8,
+21.2,
+94.9
+],
 "macroregione": "Sud-Est asiatico"
 },
 {

@@ -16,6 +16,10 @@ from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import celle_siti  # noqa: E402
+SITI = celle_siti.siti()
 RAW = ROOT / 'data/raw/contesti'
 # Cinque tipi di fenomeno; un elemento con piu' classi prende la prima di questo ordine.
 # La macro-tendenza non ha ancora una classe Wikidata affidabile: resta vuota, e lo si dichiara.
@@ -311,6 +315,9 @@ def main():
                                    _en={lr.get('en'), lr.get('pe')} - {None, ''},
                                    precisione=prec, lon=lon, lat=lat,
                                    stato_allora=st, istantanea=sa, nome_allora=nome_allora if not paese else None))
+        # un sito archeologico si pubblica come cella anche qui: i fenomeni artistici
+        # nominano luoghi come Yinxu, e il campo `sito_archeologico` non passa di qua
+        celle_siti.riduci_voci(luoghi_out, SITI)
         for l in luoghi_out:  # i confini storici danno nomi inglesi: il confronto si fa con i nomi inglesi di oggi
             en = l.pop('_en')
             l['diverso'] = bool(l['stato_allora']) and l['stato_allora'] not in en
