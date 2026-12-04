@@ -67,6 +67,21 @@ def test_le_tappe_del_percorso_evidenziano_luoghi_che_esistono():
     assert not mancano, f'tappe con luoghi che il filo blu non ha: {mancano}'
 
 
+def test_ogni_fonte_dei_dati_sta_nella_pagina_delle_fonti_con_la_sua_licenza():
+    # la compagna della guardia «ogni file pubblicato è dichiarato»: ogni fonte che compare nei dati ha la sua riga
+    # nella tabella per chi legge, con una licenza scritta (proposta della base, 4 dicembre 2026)
+    import json
+    pagina = (WEB / 'fonti.html').read_text(encoding='utf-8')
+    tabella = pagina[pagina.index('id="fonti-lettori"'):pagina.index('</table>', pagina.index('id="fonti-lettori"'))]
+    fonti = {o['fonte'] for f in ('opere.json', 'fili/lacca/opere.json') for o in json.load(open(WEB / f, encoding='utf-8'))}
+    for f in sorted(fonti):
+        riga = re.search(rf'<tr data-fonte="{f}">(.*?)</tr>', tabella, re.S)
+        assert riga, f'la fonte {f} è nei dati ma non nella pagina delle fonti'
+        celle = re.findall(r'<td[^>]*>(.*?)</td>', riga.group(1), re.S)
+        assert len(celle) >= 3 and celle[2].strip(), f'la fonte {f} non ha una licenza scritta'
+    assert 'href="lib/armoni.css"' in pagina and '<nav id="am-barra"' in pagina, 'fonti.html non usa il sistema comune'
+
+
 if __name__ == '__main__':
     import sys
     falliti = 0

@@ -1,5 +1,23 @@
 {
  "nota": "Generato da atlante/src/universi.py; non si scrive a mano.",
+ "per_fonte": {
+  "atlante": {
+   "aic": 379,
+   "cma": 742,
+   "colbase": 1747,
+   "emuseum": 6703,
+   "met": 4527,
+   "wd": 102
+  },
+  "temi": {
+   "aic": 379,
+   "cma": 742,
+   "colbase": 1747,
+   "emuseum": 6703,
+   "met": 4527,
+   "wd": 102
+  }
+ },
  "atlante": {
   "pezzi": 14200,
   "fili": [

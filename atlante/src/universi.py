@@ -32,8 +32,16 @@ def misura():
         fili.append({'nome': nome, 'pezzi': len(op)})
         ids |= {o['id'] for o in op}
         fonti |= {o['fonte'] for o in op}
+    per_fonte = {}
+    for _, f in FILI:
+        for o in leggi(f):
+            per_fonte.setdefault(o['fonte'], set()).add(o['id'])
     cat = leggi(DOM / 'catalogo.json')
-    pezzi_temi = sum(len(leggi(f)) for f in sorted((DOM / 'pezzi').glob('*.json')))
+    righe = [r for f in sorted((DOM / 'pezzi').glob('*.json')) for r in leggi(f)]
+    pezzi_temi = len(righe)
+    temi_fonte = {}
+    for r in righe:  # colonna 2: l'indice della fonte nel catalogo
+        k = cat['fonti'][r[2]]; temi_fonte[k] = temi_fonte.get(k, 0) + 1
     contesti = leggi(WEB / 'contesti.json')['elementi']
     legami = set()
     for e in contesti:
@@ -42,6 +50,8 @@ def misura():
             legami.add((s, r['rel'], t))
     return {
         'nota': 'Generato da atlante/src/universi.py; non si scrive a mano.',
+        # pezzi per fonte: la pagina «Fonti e licenze» li mostra accanto a ogni fonte
+        'per_fonte': {'atlante': {k: len(v) for k, v in sorted(per_fonte.items())}, 'temi': dict(sorted(temi_fonte.items()))},
         'atlante': {'pezzi': len(ids), 'fili': fili, 'fonti': sorted(NOMI_FONTI.get(f, f) for f in fonti),
                     'regola': 'ogni pezzo entra in un filo con una regola dichiarata (per il blu e bianco: il catalogo nomina il blu, o la manifattura è nota per il blu)'},
         'temi': {'pezzi': pezzi_temi, 'fonti': len(cat['fonti']), 'istituzioni': len(cat['custodi']),

@@ -1,11 +1,12 @@
 # Licenze dei componenti dell'atlante
 
-Scelta confermata da Daniele Miradoli il 20/11/2026: **codice Apache 2.0** (vedi `LICENSE` alla radice), **asserzioni prodotte da Armoni CC0**. I dati di terzi conservano la propria licenza, indicata qui e, campo per campo, in `MANIFEST.md`.
+Le licenze stanno in tre strati, come nella sezione «Licenze» del `README.md` alla radice, che è il testo di riferimento: **il codice** è Apache 2.0 (vedi `LICENSE`); **ciò che ArMoni ricava** è CC0, tranne dove viene da dati con un'altra licenza (lo stato di allora ricavato dai confini storici è GPL-3.0); **i dati delle fonti** conservano la licenza della fonte, scritta su ogni asserzione nel campo `licenza`. Un file può contenere più strati: la licenza vale per il singolo dato, non per il file. La pagina pubblica è `web/fonti.html`; un test controlla che ogni fonte presente nei dati vi compaia con la sua licenza.
 
 | componente | file | licenza | attribuzione richiesta |
 | --- | --- | --- | --- |
 | codice dell'atlante | `src/`, `tests/`, `web/index.html`, `web/atlante.js` | Apache 2.0 | — |
-| asserzioni e tabelle derivate | `web/opere.json`, `web/luoghi.json`, `web/qualita.json`, `data/letteratura.csv`, `data/luoghi.csv`, `data/siti_consumo.csv` | CC0 | — (ogni riga cita comunque la propria fonte) |
+| schede dei pezzi | `web/opere.json`, `web/fili/lacca/opere.json` | tre strati: i dati delle fonti con la licenza della fonte (campo `licenza`: CC0 per Met, Cleveland, Art Institute e Wikidata; CC BY per ColBase; KOGL tipo 1 per eMuseum, righe sotto); le aggiunte di ArMoni CC0, o GPL-3.0 dove vengono dai confini | quella della fonte, in ogni scheda |
+| tabelle derivate | `web/luoghi.json`, `web/qualita.json`, `web/copertura.json`, `data/letteratura.csv`, `data/luoghi.csv`, `data/siti_consumo.csv` | CC0; lo stato di allora GPL-3.0 | — (ogni riga cita comunque la propria fonte) |
 | metadati Met, Cleveland, Wikidata, PeriodO | ricavati in `web/opere.json`, `web/periodo.json` | CC0 / pubblico dominio | — |
 | metadati ColBase | ricavati in `web/opere.json` | CC BY (政府標準利用規約 2.0) | «出典: ColBase», presente in ogni scheda |
 | metadati eMuseum (musei pubblici coreani) | ricavati in `web/opere.json`, solo schede con licenza KOGL tipo 1 | KOGL tipo 1 (공공누리 제1유형: attribuzione) | nome del museo che conserva il pezzo ed eMuseum, presenti in ogni scheda; le schede di tipo 2, 3 e 4 non sono usate |

@@ -1,124 +1,113 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fonti e licenze · ArMoni · Atlante</title><link href="lib/fonts.css" rel="stylesheet">
+<html lang="it" data-strumento="fonti"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fonti e licenze · ArMoni</title>
+<link href="lib/fonts.css" rel="stylesheet">
+<link href="lib/armoni.css" rel="stylesheet">
+<script src="lib/tavolo.js" defer></script>
+<script src="lib/barra.js" defer></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0b1430);--ink:light-dark(#121a33,#eef0f6);--line:light-dark(#dde1ec,#22305e);--co:light-dark(#1f3c96,#8fa9ff)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
-main{max-width:920px;margin:0 auto;padding:28px 18px 60px}
-h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1} h1{font-size:34px}
-a{color:var(--co)} table{border-collapse:collapse;width:100%;font-size:14.5px;margin:16px 0} th,td{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;padding:8px 6px}
-code{font-size:.92em} .torna{display:inline-block;margin-bottom:18px}
-</style></head><body><main>
-<a class="torna" href="./">← Torna all'atlante</a>
-<h1>Licenze dei componenti dell'atlante</h1>
-<p>Scelta confermata da Daniele Miradoli il 20/11/2026: <strong>codice Apache 2.0</strong> (vedi <code>LICENSE</code> alla radice), <strong>asserzioni prodotte da Armoni CC0</strong>. I dati di terzi conservano la propria licenza, indicata qui e, campo per campo, in <code>MANIFEST.md</code>.</p>
-<table>
-<thead>
-<tr>
-<th>componente</th>
-<th>file</th>
-<th>licenza</th>
-<th>attribuzione richiesta</th>
-</tr>
-</thead>
+/* Fonti e licenze: prima per chi legge (da dove viene ogni dato, come riusarlo, come citarlo), poi il dettaglio
+   tecnico file per file. Il testo di riferimento è la sezione «Licenze» del README alla radice: le due non devono
+   dire cose diverse, e un test controlla che ogni fonte presente nei dati sia qui con la sua licenza. */
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--c3)/1.6 var(--sans)}
+header{display:flex;gap:12px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+header .sp{flex:1}
+main{max-width:980px;margin:0 auto;padding:28px 20px 72px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15}
+h1{font-size:var(--c6);margin:6px 0 10px}h2{font-size:var(--c5);margin:40px 0 10px}h3{font-size:var(--c4);margin:24px 0 6px}
+p{max-width:72ch}.sub{color:var(--mute);font-size:var(--c2)}
+a{color:var(--co)}
+table{border-collapse:collapse;width:100%;font-size:var(--c2);margin:14px 0}
+th,td{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;padding:9px 8px}
+th{font-weight:600;color:var(--mute);font-size:var(--c1);text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strati{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.strati div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel)}
+.strati b{display:block;font-family:var(--serif);font-size:var(--c4);margin-bottom:4px}
+.strati .lic{display:inline-block;margin-top:6px;font-size:var(--c1);padding:2px 8px;border-radius:999px;background:var(--co2)}
+details.tecnico{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+details.tecnico summary{cursor:pointer;font-family:var(--serif);font-size:var(--c5);font-weight:600}
+details.tecnico table{font-size:var(--c1)}
+code{font-size:.92em}
+@media(max-width:760px){.strati{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
+</style></head><body>
+<header>
+ <h1 class="vis-solo">ArMoni · Fonti e licenze</h1>
+ <nav id="am-barra"></nav><span class="sp"></span>
+</header>
+<main>
+<h1>Fonti e licenze</h1>
+<p>ArMoni mette insieme dati aperti di musei, archivi e studi. Qui trovi da dove viene ogni dato, a quali condizioni si può riusare e come citarlo. Ogni scheda di ArMoni ripete, pezzo per pezzo, la fonte, la licenza e l'istituzione che conserva il pezzo.</p>
+
+<h2>Tre strati, tre licenze</h2>
+<div class="strati">
+ <div><b>I dati delle fonti</b>Titoli, date, materiali, luoghi come li scrive ogni museo o archivio. Restano della fonte, con la sua licenza, scritta su ogni dato.<span class="lic">la licenza della fonte</span></div>
+ <div><b>Ciò che ArMoni ricava</b>Riconoscimenti, regole, deduzioni, conteggi e tabelle. Ognuno porta la regola con cui è stato ricavato.<span class="lic">CC0, salvo i dati ricavati dai confini storici: GPL-3.0</span></div>
+ <div><b>Il codice</b>Le pagine e i programmi che costruiscono i dati, nel repository pubblico.<span class="lic">Apache 2.0</span></div>
+</div>
+<p class="sub">Un file può contenere più strati: <code>opere.json</code>, per esempio, porta i dati di cinque fonti, ciascuno con la sua licenza, e accanto le aggiunte di ArMoni. La licenza vale per il singolo dato, non per il file.</p>
+
+<h2>Le fonti</h2>
+<p>I numeri dicono quanti pezzi dei fili dell'Atlante vengono da ciascuna fonte.</p>
+<table id="fonti-lettori">
+<thead><tr><th>fonte</th><th>che cosa dà ad ArMoni</th><th>licenza</th><th>come citarla</th><th class="n">pezzi</th></tr></thead>
 <tbody>
-<tr>
-<td>codice dell'atlante</td>
-<td><code>src/</code>, <code>tests/</code>, <code>web/index.html</code>, <code>web/atlante.js</code></td>
-<td>Apache 2.0</td>
-<td>—</td>
-</tr>
-<tr>
-<td>asserzioni e tabelle derivate</td>
-<td><code>web/opere.json</code>, <code>web/luoghi.json</code>, <code>web/qualita.json</code>, <code>web/copertura.json</code> (che cosa le fonti coprono e che cosa manca), <code>web/letteratura.json</code> (asserzioni prese dalla letteratura scientifica, ognuna con autore e pagina), <code>data/letteratura.csv</code>, <code>data/luoghi.csv</code>, <code>data/siti_consumo.csv</code></td>
-<td>CC0</td>
-<td>— (ogni riga cita comunque la propria fonte)</td>
-</tr>
-<tr>
-<td>metadati Met, Cleveland, Wikidata, PeriodO</td>
-<td>ricavati in <code>web/opere.json</code>, <code>web/periodo.json</code>, <code>web/periodi.json</code> e <code>web/periodi_base.json</code> (i periodi come li dichiarano Wikidata, PeriodO e la base)</td>
-<td>CC0 / pubblico dominio</td>
-<td>—</td>
-</tr>
-<tr>
-<td>metadati ColBase</td>
-<td>ricavati in <code>web/opere.json</code></td>
-<td>CC BY (政府標準利用規約 2.0)</td>
-<td>«出典: ColBase», presente in ogni scheda</td>
-</tr>
-<tr>
-<td>epoche di Japan Search</td>
-<td><code>data/jps_epoche.csv</code>, in <code>web/periodo.json</code></td>
-<td>CC0 per principio, con richiesta di citare la fonte</td>
-<td>citata nella pagina e nel README</td>
-</tr>
-<tr>
-<td>conteggi V&amp;A</td>
-<td><code>web/densita_vam.json</code></td>
-<td>condizioni V&amp;A §9 (uso non commerciale); solo conteggi aggregati, nessuna scheda</td>
-<td>Victoria and Albert Museum</td>
-</tr>
-<tr>
-<td><strong>confini storici</strong></td>
-<td><code>web/confini/*.json</code>, <code>web/confini/fini/*.json</code> (dettaglio)</td>
-<td><strong>GPL-3.0</strong>, da <code>aourednik/historical-basemaps</code></td>
-<td>André Ourednik, <em>historical-basemaps</em></td>
-</tr>
-<tr>
-<td><strong>i siti archeologici</strong></td>
-<td>in <code>web/luoghi.json</code> e nei file dei fili, con <code>sito_archeologico</code> e <code>cella</code></td>
-<td>CC0 (Wikidata), con una riduzione nostra: la posizione pubblicata è il centro di una cella di circa 11 km, non le coordinate del sito</td>
-<td>Wikidata per il fatto che il luogo è un sito archeologico</td>
-</tr>
-<tr>
-<td><strong>lo Stato di allora dei pezzi</strong></td>
-<td>ricavato in <code>web/domanda/pezzi/*.json</code> («allora: …» accanto al luogo) e nelle asserzioni della base</td>
-<td>CC0 (Wikidata, dove il paese del luogo ha le sue date) e <strong>GPL-3.0</strong> (confini storici) per tutto il resto</td>
-<td>André Ourednik, <em>historical-basemaps</em>, per la parte ricavata dai confini</td>
-</tr>
-<tr>
-<td>livelli degli ambiti</td>
-<td><code>web/ambiti.json</code>, da <code>data/ambiti.json</code> e dai file di «Cerca un tema»</td>
-<td>CC0; i nomi e l'albero dei concetti vengono da Getty AAT attraverso Wikidata</td>
-<td>Getty Research Institute, <em>Art &amp; Architecture Thesaurus</em> (ODC-By 1.0)</td>
-</tr>
-<tr>
-<td>superfici per gli aloni</td>
-<td><code>web/aree.json</code></td>
-<td>CC0 (Wikidata); dove manca, area calcolata dai confini 2010 (GPL-3.0)</td>
-<td>—</td>
-</tr>
-<tr>
-<td>stili e movimenti, guerre e rivoluzioni</td>
-<td><code>web/contesti.json</code></td>
-<td>CC0 (Wikidata); il nome dello Stato di allora viene dai confini, GPL-3.0</td>
-<td>—</td>
-</tr>
-<tr>
-<td>librerie di disegno</td>
-<td><code>web/lib/d3.min.js</code>, <code>web/lib/topojson-client.min.js</code></td>
-<td>ISC (d3, topojson-client)</td>
-<td>testi in <code>web/lib/LICENSE-*.txt</code></td>
-</tr>
-<tr>
-<td>caratteri</td>
-<td><code>web/lib/font/</code> (Newsreader, Instrument Sans)</td>
-<td>SIL Open Font License 1.1</td>
-<td>testi in <code>web/lib/font/OFL-*.txt</code></td>
-</tr>
-<tr>
-<td>terre emerse</td>
-<td><code>web/terre.json</code>, <code>web/terre50.json</code>, <code>web/terre10.json</code> (dettaglio, caricati solo ingrandendo)</td>
-<td>Natural Earth, pubblico dominio (via npm <code>world-atlas</code>, ISC)</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p><strong>I siti archeologici si pubblicano come cella, non come punto.</strong> Un luogo che Wikidata dichiara sito archeologico compare nelle mappe e nei file di ArMoni come la cella di circa 11 km che lo contiene: le coordinate pubblicate sono il centro della cella, e il punto vero può stare in qualunque suo angolo. La regola non fa eccezioni, nemmeno per Ostia o per Bagan, dove non servirebbe: così ArMoni non deve decidere quali siti sono abbastanza noti da poterli esporre, e i siti minori che arriveranno con le fonti archeologiche sono protetti dal primo giorno.</p>
-<p>Il limite di questa scelta, detto per intero: le coordinate esatte dei siti più noti restano pubbliche dove altri le pubblicano, a partire da Wikidata, che è anche la nostra fonte. ArMoni non le nasconde al mondo — non potrebbe — e non le diffonde con le sue mappe e i suoi file.</p>
-<p>I confini storici non sono più solo un livello della mappa: da dicembre 2026 ArMoni li usa anche per ricavare lo Stato a cui apparteneva un luogo negli anni del pezzo, e quel dato compare in «Cerca un tema». È un'asserzione dedotta, con la sua regola scritta, e dove la carta non basta ArMoni non dice niente: se il territorio era diviso lo scrive («uno fra Stato Pontificio, Regno di Napoli e altri»), se gli Stati riconosciuti coprono meno di metà del territorio tace.</p>
-<p>I confini sono file di dati separati, distribuiti accanto al codice e non incorporati in esso: restano sotto GPL-3.0, con l'attribuzione qui sopra. Sostituibili con OpenHistoricalMap (CC0) dove la copertura basta. Questa nota descrive una scelta di progetto, non un parere legale.</p>
-<p>La pagina non chiede nulla a server di terzi: caratteri e librerie sono serviti insieme al sito, così nessun indirizzo IP dei visitatori viene trasmesso altrove.</p>
-<h2>Rigenerare e verificare</h2>
-<p>Codice, query e misure sono nel repository pubblico <a href="https://github.com/danielemiradoli/armoni">github.com/danielemiradoli/armoni</a>, cartella <code>atlante/</code>. Ogni livello ha il suo documento di misura in <code>atlante/out/</code>; le regole con cui entra ogni fonte sono in <code>docs/protocollo_ingestione.md</code>.</p>
-</main></body></html>
+<tr data-fonte="met"><td><b>Metropolitan Museum of Art</b>, New York</td><td>schede di opere: titolo, data, cultura, materiali, luogo</td><td>CC0 per i dati descrittivi</td><td>non richiesta; ogni scheda rimanda a quella del museo</td><td class="n" data-n="met"></td></tr>
+<tr data-fonte="cma"><td><b>Cleveland Museum of Art</b></td><td>schede di opere</td><td>CC0 per i dati descrittivi di tutta la collezione</td><td>non richiesta; ogni scheda rimanda a quella del museo</td><td class="n" data-n="cma"></td></tr>
+<tr data-fonte="aic"><td><b>Art Institute of Chicago</b></td><td>schede di opere (filo della lacca)</td><td>CC0 per i dati descrittivi</td><td>non richiesta; ogni scheda rimanda a quella del museo</td><td class="n" data-n="aic"></td></tr>
+<tr data-fonte="colbase"><td><b>ColBase</b>, musei nazionali del Giappone (Tokyo, Kyoto, Nara, Kyushu)</td><td>schede di opere</td><td>condizioni ColBase (政府標準利用規約 2.0), compatibili con CC BY</td><td>«出典: ColBase», scritto in ogni scheda</td><td class="n" data-n="colbase"></td></tr>
+<tr data-fonte="emuseum"><td><b>eMuseum</b>, musei pubblici della Corea</td><td>schede di opere, solo quelle con licenza KOGL tipo 1; le schede di tipo 2, 3 e 4 non si usano</td><td>KOGL tipo 1 (공공누리 제1유형): riuso libero, citando la fonte</td><td>il museo che conserva il pezzo ed eMuseum, scritti in ogni scheda</td><td class="n" data-n="emuseum"></td></tr>
+<tr data-fonte="wd"><td><b>Wikidata</b></td><td>luoghi e coordinate, periodi, stili e movimenti con i loro legami, siti archeologici, alcune opere</td><td>CC0</td><td>non richiesta</td><td class="n" data-n="wd"></td></tr>
+<tr><td><b>PeriodO</b></td><td>periodi storici e chi li ha definiti, in che lingua, con quali date</td><td>CC0</td><td>non richiesta; ogni definizione nomina il suo autore</td><td class="n">—</td></tr>
+<tr><td><b>Japan Search</b></td><td>epoche della storiografia giapponese</td><td>CC0, con la richiesta di citare la fonte</td><td>Japan Search, Biblioteca nazionale della Dieta</td><td class="n">—</td></tr>
+<tr><td><b>Getty <i>Art &amp; Architecture Thesaurus</i></b>, attraverso Wikidata</td><td>i nomi di materiali e tecniche, e l'albero degli Ambiti</td><td>ODC-By 1.0</td><td>Getty Research Institute, <i>Art &amp; Architecture Thesaurus</i></td><td class="n">—</td></tr>
+<tr><td><b>Victoria and Albert Museum</b></td><td>solo conteggi per luogo e decennio, nessuna scheda</td><td>condizioni del V&amp;A: uso non commerciale; per questo si pubblicano solo numeri aggregati</td><td>Victoria and Albert Museum</td><td class="n">—</td></tr>
+<tr><td><b>Letteratura scientifica</b></td><td>dati sul consumo dagli scavi e frasi del Percorso</td><td>citazione: ogni dato riporta autore, opera e pagina</td><td>l'autore e la pagina, scritti accanto a ogni dato</td><td class="n">—</td></tr>
+<tr><td><b><i>historical-basemaps</i></b>, di André Ourednik</td><td>i confini storici sulla mappa, e lo stato a cui un luogo apparteneva negli anni del pezzo</td><td>GPL-3.0, anche per ciò che ArMoni ne ricava</td><td>André Ourednik, <i>historical-basemaps</i></td><td class="n">—</td></tr>
+<tr><td><b>Natural Earth</b></td><td>coste e terre emerse</td><td>pubblico dominio</td><td>non richiesta</td><td class="n">—</td></tr>
+</tbody></table>
+<p class="sub">Le immagini delle opere non sono pubblicate: hanno condizioni loro, diverse da quelle dei dati descrittivi.</p>
+
+<h2>Due scelte che riguardano chi usa ArMoni</h2>
+<h3>Nessuna richiesta a server di terzi</h3>
+<p>Le pagine non chiedono nulla ad altri siti: caratteri, librerie e dati sono serviti insieme al sito, così l'indirizzo di chi visita non viene trasmesso altrove. I collegamenti alle schede dei musei si aprono solo se li scegli.</p>
+<h3>I siti archeologici si pubblicano come cella, non come punto</h3>
+<p>Un luogo che Wikidata dichiara sito archeologico compare nelle mappe e nei file di ArMoni come la cella di circa 11 km che lo contiene: le coordinate pubblicate sono il centro della cella, e il punto vero può stare in qualunque suo angolo. La regola non fa eccezioni, nemmeno per Ostia o per Bagan, dove non servirebbe: così ArMoni non deve decidere quali siti sono abbastanza noti da poterli esporre, e i siti minori che arriveranno con le fonti archeologiche sono protetti dal primo giorno.</p>
+<p>Il limite di questa scelta: le coordinate esatte dei siti più noti restano pubbliche dove altri le pubblicano, a partire da Wikidata, che è anche la fonte di ArMoni. ArMoni non le nasconde al mondo, perché non potrebbe; non le diffonde con le sue mappe e i suoi file.</p>
+<h3>Lo stato di allora</h3>
+<p>I confini storici servono anche a ricavare lo stato a cui apparteneva un luogo negli anni del pezzo, e quel dato compare nei Temi e nell'Atlante. È un dato dedotto, con la sua regola scritta. Dove la carta non basta ArMoni non dice niente: se il territorio era diviso lo scrive («uno fra Stato Pontificio, Regno di Napoli e altri»), se gli stati riconosciuti coprono meno di metà del territorio tace.</p>
+
+<p class="sub" style="margin-top:28px">Questa pagina descrive le scelte del progetto, non un parere legale. Codice, regole e misure sono nel repository pubblico <a href="https://github.com/danielemiradoli/armoni">github.com/danielemiradoli/armoni</a>.</p>
+
+<details class="tecnico">
+<summary>Il dettaglio tecnico, file per file</summary>
+<p class="sub">Per chi riusa i file del sito. Il testo di riferimento per le licenze è la sezione «Licenze» del <code>README.md</code> alla radice del repository; il dettaglio dei vocabolari è in <code>armoni/dati/LICENZE.md</code>.</p>
+<table>
+<thead><tr><th>componente</th><th>file</th><th>licenza</th><th>attribuzione</th></tr></thead>
+<tbody>
+<tr><td>codice dell'atlante e delle pagine</td><td><code>src/</code>, <code>tests/</code>, <code>web/index.html</code>, <code>web/atlante.js</code>, <code>web/ambiti.js</code>, <code>web/relazioni.js</code>, <code>web/domanda/domanda.js</code>, <code>web/lib/armoni.css</code>, <code>web/lib/barra.js</code>, <code>web/lib/tavolo.js</code>, <code>web/lib/glossario.js</code></td><td>Apache 2.0</td><td>—</td></tr>
+<tr><td>schede dei pezzi</td><td><code>web/opere.json</code>, <code>web/fili/lacca/opere.json</code></td><td>tre strati: i dati delle fonti con la licenza della loro fonte (campo <code>licenza</code> di ogni pezzo: CC0 per Met, Cleveland, Art Institute e Wikidata; CC BY per ColBase; KOGL tipo 1 per eMuseum); le aggiunte di ArMoni CC0, o GPL-3.0 dove vengono dai confini</td><td>quella della fonte, scritta in ogni scheda</td></tr>
+<tr><td>luoghi, copertura, affidabilità</td><td><code>web/luoghi.json</code>, <code>web/fili/lacca/luoghi.json</code>, <code>web/copertura.json</code>, <code>web/qualita.json</code></td><td>CC0 (Wikidata e ArMoni); lo stato di allora GPL-3.0</td><td>André Ourednik, <i>historical-basemaps</i>, per lo stato di allora</td></tr>
+<tr><td>dati dalla letteratura</td><td><code>web/letteratura.json</code>, <code>data/letteratura.csv</code>, <code>data/siti_consumo.csv</code></td><td>CC0 per le asserzioni di ArMoni; ogni dato cita autore e pagina</td><td>l'autore, scritto in ogni dato</td></tr>
+<tr><td>periodi</td><td><code>web/periodo.json</code>, <code>web/periodi.json</code>, <code>web/periodi_base.json</code>, <code>data/jps_epoche.csv</code></td><td>CC0 (Wikidata, PeriodO, Japan Search)</td><td>Japan Search, per le epoche giapponesi</td></tr>
+<tr><td>conteggi V&amp;A</td><td><code>web/densita_vam.json</code></td><td>condizioni V&amp;A (uso non commerciale); solo conteggi aggregati</td><td>Victoria and Albert Museum</td></tr>
+<tr><td>confini storici</td><td><code>web/confini/*.json</code>, <code>web/confini/fini/*.json</code></td><td>GPL-3.0, da <code>aourednik/historical-basemaps</code>; file di dati separati, distribuiti accanto al codice e non incorporati in esso</td><td>André Ourednik, <i>historical-basemaps</i></td></tr>
+<tr><td>superfici per gli aloni</td><td><code>web/aree.json</code></td><td>CC0 (Wikidata); dove manca, area calcolata dai confini del 2010 (GPL-3.0)</td><td>—</td></tr>
+<tr><td>stili, movimenti, guerre e rivoluzioni</td><td><code>web/contesti.json</code></td><td>CC0 (Wikidata); il nome dello stato di allora GPL-3.0</td><td>—</td></tr>
+<tr><td>livelli degli ambiti</td><td><code>web/ambiti.json</code>, da <code>data/ambiti.json</code></td><td>CC0; nomi e albero dei concetti da Getty AAT attraverso Wikidata</td><td>Getty Research Institute, <i>Art &amp; Architecture Thesaurus</i> (ODC-By 1.0)</td></tr>
+<tr><td>Temi</td><td><code>web/domanda/*.json</code> (catalogo, elenchi, pezzi, temi, etichette)</td><td>tre strati, come le schede dei pezzi; licenza della fonte per ogni pezzo nel catalogo (campo <code>licenze</code>)</td><td>quella della fonte, scritta accanto a ogni pezzo</td></tr>
+<tr><td>su quanti pezzi lavora ogni strumento</td><td><code>web/lib/universi.json</code></td><td>CC0 (conteggi di ArMoni)</td><td>—</td></tr>
+<tr><td>librerie di disegno</td><td><code>web/lib/d3.min.js</code>, <code>web/lib/topojson-client.min.js</code></td><td>ISC</td><td>testi in <code>web/lib/LICENSE-*.txt</code></td></tr>
+<tr><td>caratteri</td><td><code>web/lib/font/</code> (Newsreader, Instrument Sans)</td><td>SIL Open Font License 1.1</td><td>testi in <code>web/lib/font/OFL-*.txt</code></td></tr>
+<tr><td>terre emerse</td><td><code>web/terre.json</code>, <code>web/terre50.json</code>, <code>web/terre10.json</code></td><td>Natural Earth, pubblico dominio (via <code>world-atlas</code>, ISC)</td><td>—</td></tr>
+</tbody></table>
+</details>
+</main>
+<script>
+// i pezzi per fonte, dagli stessi conteggi della barra (lib/universi.json): nessun numero scritto a mano
+fetch('lib/universi.json').then(r => r.json()).then(U => {
+  const N = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  document.querySelectorAll('[data-n]').forEach(td => { const n = U.per_fonte.atlante[td.dataset.n]; td.textContent = n ? N(n) : '—'; });
+}).catch(() => {});
+</script>
+</body></html>
