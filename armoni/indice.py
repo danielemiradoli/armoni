@@ -145,11 +145,15 @@ def preciso(d):
 # schermata dei Temi proponeva cosi' «Grafite: Stati Uniti e Francia a confronto»:
 # ripeteva lo squilibrio che ArMoni esiste per mostrare.
 #
-# I tre criteri, tutti verificati da un test:
+# I criteri, tutti verificati da un test:
 #  1. niente strumenti per disegnare o scrivere come tema di un confronto;
 #  2. i luoghi di un confronto stanno in macroregioni UN M49 diverse, e almeno uno
 #     fuori da Europa e America settentrionale; nessuno dentro l'altro;
 #  3. al massimo due proposte per tipo di domanda, e mai due sullo stesso tema.
+#
+# I criteri 1 e 2 risalgono e scendono i rami dei concetti, quindi la bussola si chiama
+# dopo che la scala (`su` e `giu`) e' costruita. Fino al 4 dicembre si chiamava prima, e
+# i due criteri erano scritti e non applicati: nessun concetto aveva ancora un ramo.
 #
 # Se una regola lascia meno proposte, la pagina ne mostra meno: non si riempie il posto
 # abbassando le soglie.
@@ -159,12 +163,21 @@ def preciso(d):
 # e ogni strumento che arrivera' domani lo sara' per la stessa ragione.
 #
 # LIMITE DICHIARATO. La grafite non sta sotto nessuno dei due: in Wikidata e' un
-# minerale, cioe' un materiale come la seta. Nessun ramo universale la separa dagli
-# altri materiali, perche' a renderla «mezzo di uno schizzo» e' l'uso, non la sua
-# natura. Il criterio 2 toglie comunque dalle proposte i confronti che la grafite
-# produceva, perche' sono tutti fra Stati Uniti ed Europa.
+# minerale, cioe' un materiale come la seta. Nessun ramo universale la separa dagli altri
+# materiali, perche' a renderla «mezzo di uno schizzo» e' l'uso, non la sua natura. La
+# gerarchia di Getty AAT non si puo' leggere: vocab.getty.edu esclude i suoi record dalla
+# lettura automatica, e una soglia sui dati non la tocca (qui sotto).
 STRUMENTI = ('Q121916', 'Q26972858')   # strumento di scrittura, strumento per disegnare
 PROPOSTE_PER_TIPO = 2                  # quindi otto in tutto, se tutte le regole trovano materia
+#
+# PROVATO E SCARTATO (4 dicembre, sera). Al posto del vocabolario potevano decidere i
+# dati: un tema alla prima schermata solo se attestato in almeno tre macroregioni UN M49.
+# Misurato sulle collezioni intere, non cambia nessuna proposta e non tocca la grafite,
+# che sta in 10 macroregioni con 18.053 pezzi. L'unica soglia che la toglierebbe e' la
+# quota di pezzi fuori da Europa e Nord America (grafite 2%), e quella toglie anche la
+# tela (4%), il guazzo (2%), il carboncino (0%) e la tempera (11%), che sono temi d'arte.
+# Una regola che non cambia nulla non si tiene, quindi la grafite resta un limite
+# dichiarato.
 
 
 def _antenati(con, i, visti=None):
@@ -217,9 +230,17 @@ def _dentro(con, a, b):
     return a in _antenati(con, b) or b in _antenati(con, a)
 
 
-def bussola(ind):
-    """Punti di partenza e concetti vicini, con regole dichiarate."""
-    con = ind['concetti']
+def bussola(ind, con=None):
+    """Punti di partenza e concetti vicini, con regole dichiarate.
+
+    `con` sono i concetti con la scala dentro (`su` e `giu`, nomi di concetti). Senza la
+    scala i criteri che risalgono i rami non possono funzionare, quindi la bussola si
+    chiama dopo che la scala e' costruita (scrivi()).
+    """
+    con = ind['concetti'] if con is None else con
+    if not any(con[c].get('su') for c in con):
+        raise ValueError("la bussola vuole i concetti con la scala (`su` e `giu`): va chiamata "
+                         "dopo averla costruita, altrimenti i criteri che risalgono i rami non si applicano")
     nome = lambda c: con[c]['e'][0]
     partenze = []
     antenati = lambda i: _antenati(con, i)
@@ -477,7 +498,6 @@ def scrivi():
     import shutil
     ind = costruisci()
     ind['tipi'] = [tomllib.load(open(f, 'rb')) for f in sorted(DOMANDE.glob('*.toml'))]
-    ind['bussola'] = bussola(ind)
     voci_c = V.vocabolario('concetto')[0]
     gen = json.load(open(GENITORI, encoding='utf-8'))['genitori']
     con = dict(ind['concetti'])
@@ -501,6 +521,13 @@ def scrivi():
     for c, ps in su.items():
         for p in ps:
             figli[p].add(c)
+    # la bussola risale e scende i rami (uno strumento per disegnare, un luogo dentro un altro):
+    # vuole la scala, quindi si calcola qui e non prima
+    for c in con:
+        con[c]['su'] = su.get(c, [])
+        con[c]['giu'] = sorted(figli[c], key=lambda f: -con[f]['n'])
+    ind['bussola'] = bussola(ind, con)
+
     def discendenti(c, visti=None):
         visti = visti if visti is not None else set()
         for f in figli[c]:

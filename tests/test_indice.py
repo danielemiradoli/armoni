@@ -198,3 +198,22 @@ def test_le_proposte_rispettano_i_criteri_del_4_dicembre():
     # ultimo: il programma e questo test devono dire gli stessi numeri
     assert (I.PROPOSTE_PER_TIPO, I.STRUMENTI) == (MAX_PER_TIPO, STRUMENTI), \
         'indice.py e il test non dichiarano piu\' gli stessi criteri'
+
+def test_la_bussola_vuole_la_scala_dei_concetti():
+    """La bussola risale i rami: senza la scala i criteri non si applicano, e deve dirlo.
+
+    Fino al 4 dicembre 2026 `bussola()` si chiamava prima che la scala (`su` e `giu`)
+    fosse costruita. Nessun concetto aveva un ramo, quindi il criterio che esclude gli
+    strumenti per disegnare escludeva solo i due concetti ombrello, il controllo «un
+    luogo dentro l'altro» era sempre falso, e «Cina» restava senza macroregione perche'
+    Wikidata non le mette un paese: tre criteri scritti e non applicati, senza che niente
+    lo segnalasse. Ora la bussola si ferma invece di rispondere a vuoto.
+    """
+    import sys
+    sys.path.insert(0, str(RADICE))
+    from armoni import indice as I
+    import pytest
+
+    senza_scala = {'materiale:Q1': {'k': 'materiale', 'n': 7, 'e': ['prova'], 'q': 'Q1'}}
+    with pytest.raises(ValueError, match='scala'):
+        I.bussola({'pezzi': []}, senza_scala)
