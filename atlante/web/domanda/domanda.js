@@ -185,7 +185,15 @@ function tempo(serie, colori, alto = 150, largo = 420) {
   const conti = serie.map(([, q]) => q);
   const tutti = conti.flatMap(c => Object.keys(c).map(Number));
   if (!tutti.length) return el('p', {class: 'sub'}, 'Nessun pezzo ha una data abbastanza precisa per questo grafico.');
-  const quarti = d3.range(Math.min(...tutti), Math.max(...tutti) + 1, Q);
+  // l'asse va dove stanno i pezzi: lo 0,5% più lontano ai due capi resta fuori e si dice quanti sono.
+  // Prima pochi pezzi datati intorno all'anno 0 allungavano l'asse fino a schiacciare tutto il resto in un angolo.
+  const somma = new Map(); for (const c of conti) for (const [q, n] of Object.entries(c)) somma.set(+q, (somma.get(+q) || 0) + n);
+  const ord = [...somma].sort((a, b) => a[0] - b[0]), tot = ord.reduce((t, [, n]) => t + n, 0), soglia = tot * .005;
+  let lo = ord[0][0], hi = ord.at(-1)[0];
+  for (let k = 0, c = 0; k < ord.length; k++) { c += ord[k][1]; if (c > soglia) { lo = ord[k][0]; break; } }
+  for (let k = ord.length - 1, c = 0; k >= 0; k--) { c += ord[k][1]; if (c > soglia) { hi = ord[k][0]; break; } }
+  const fuori = ord.filter(([q]) => q < lo || q > hi).reduce((t, [, n]) => t + n, 0);
+  const quarti = d3.range(lo, hi + 1, Q);
   const W = largo, H = alto, x = d3.scaleBand(quarti, [0, W - 24]).paddingInner(.15);
   const y = d3.scaleLinear([0, d3.max(conti.flatMap(c => Object.values(c)))], [H, 0]);
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H + 22}`).attr('width', '100%').attr('role', 'img')
@@ -198,7 +206,8 @@ function tempo(serie, colori, alto = 150, largo = 420) {
   }));
   const passo = Math.ceil(quarti.length / 6);
   quarti.forEach((q, k) => { if (k % passo === 0) svg.append('text').attr('x', x(q)).attr('y', H + 16).text(q); });
-  return svg.node();
+  if (!fuori) return svg.node();
+  return el('div', {}, svg.node(), el('p', {class: 'sub', style: 'margin:4px 0 0'}, `${NUM(fuori)} ${fuori === 1 ? 'pezzo datato' : 'pezzi datati'} prima del ${lo} o dopo il ${hi + Q - 1}, fuori dal grafico.`));
 }
 
 const LENTI = [['confronta', 'Confronta nel tempo'], ['fonti', 'Chi lo dichiara'], ['custodi', 'Dove si trova oggi'], ['silenzi', 'Dove tacciono le fonti'], ['pezzi', 'Vedi i pezzi']];

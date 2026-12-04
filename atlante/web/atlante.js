@@ -20,7 +20,7 @@ const FILO = /^[a-z]+$/.test(new URLSearchParams(location.search).get('filo') ||
 const T0 = FILO === 'lacca' || FILO === 'confronto' ? -500 : 700, T1 = 2000, PASSO = T1 - T0 > 1600 ? 250 : 100;
 
 const S = {corsie: 'wikidata', year: 1640, win: 25, proj: 'globo', rot: [-40, -28], k: 1, sel: null, place: null, q: '',
-  L: {opere: 1, periodi: 0, confini: 1, origini: 1, sedi: 1, spostamenti: 0, mercati: 1, silenzio: 0, ipotetici: 1, dedotti: 0, vam: 1, letteratura: 1, contesti: 0, relazioni: 0}, CT: new Set(['movimento', 'scuola', 'stile', 'periodizzazione']), F: {met: 1, cma: 1, wd: 1, colbase: 1, emuseum: 1, aic: 1},
+  L: {opere: 1, periodi: 0, confini: 1, origini: 1, sedi: 1, spostamenti: 0, mercati: 0, silenzio: 0, ipotetici: 1, dedotti: 0, vam: 0, letteratura: 0, contesti: 0, relazioni: 0}, CT: new Set(['movimento', 'scuola', 'stile', 'periodizzazione']), F: {met: 1, cma: 1, wd: 1, colbase: 1, emuseum: 1, aic: 1},
   tav: [], mode: 'ricerca', tappa: 0};
 // CX: stili e movimenti (livello Contesti); APERTO: anni mostrati quando la fine non è dichiarata
 const G = {on: {}, mem: {}};
@@ -142,10 +142,10 @@ function filtra() {
 /* ---------- mappa ---------- */
 const cv = $('#cv'), ctx = cv.getContext('2d'), fig = $('#fig');
 /* Alone: per ciò che ha un'estensione (paesi, regioni, continenti) un disco trasparente grande quanto
-   l'area vera, che pulsa piano. Sta su un canvas suo, sopra la mappa e senza clic, così pulsare non
-   costringe a ridisegnare tutto. Le città non hanno alone. */
+   l'area vera. È fermo e sta sotto i segni e i nomi: prima pulsava sopra la mappa e attirava l'occhio proprio
+   sul dato meno preciso, coprendo i nomi vicini. Le città non hanno alone. */
 const av = $('#alone'), actx = av.getContext('2d');
-let AREE = {}, ALONI = [], rafAlone = null, ultimoAlone = 0;
+let AREE = {}, ALONI = [];
 const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)');
 function prepAloni(co, cel) {
   const v = new Map(), add = (id, c, col) => { const a = AREE[id]; if (a && !v.has(id + col)) { const h = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -154,23 +154,15 @@ function prepAloni(co, cel) {
   if (S.L.origini) for (const g of agg) if (CON_ESTENSIONE.includes(g.l.precisione)) add(g.l.qid, [g.l.lon, g.l.lat], co);
   if (S.L.contesti) for (const e of cagg) for (const l of e.luoghi) if (CON_ESTENSIONE.includes(l.precisione)) add(l.id, [l.lon, l.lat], cel);
   ALONI = [...v.values()];
-  if (!rafAlone) rafAlone = requestAnimationFrame(anima);
 }
-function disegnaAloni(t) {
+function disegnaAloni() {
   actx.clearRect(0, 0, W, H); if (!ALONI.length || !proj) return;
-  // la pulsazione cambia solo la trasparenza, nulla si sposta: resta anche con «riduci movimento», più lenta e più tenue
-  const lento = RIDOTTO.matches ? 1.7 : 1, pa = d3.geoPath(proj, actx);
+  const pa = d3.geoPath(proj, ctx);
   const forza = matchMedia('(prefers-color-scheme: dark)').matches ? .7 : .9;  // il giallo si vede molto sullo scuro e poco sul chiaro
-  for (const a of ALONI) { const p = .5 + .5 * Math.sin(a.fase + t * 2 * Math.PI / (a.ritmo * lento)); actx.beginPath(); pa(a.g); actx.fillStyle = a.col; actx.globalAlpha = (.03 + .07 * p) * forza; actx.fill();
-    actx.globalAlpha = (.12 + .28 * p) * forza; actx.lineWidth = 1; actx.strokeStyle = a.col; actx.stroke(); }
-  actx.globalAlpha = 1;
+  for (const a of ALONI) { ctx.beginPath(); pa(a.g); ctx.fillStyle = a.col; ctx.globalAlpha = .07 * forza; ctx.fill();
+    ctx.globalAlpha = .3 * forza; ctx.lineWidth = 1; ctx.strokeStyle = a.col; ctx.stroke(); }
+  ctx.globalAlpha = 1;
 }
-function anima(t) {
-  rafAlone = null;
-  if (t - ultimoAlone > 40) { ultimoAlone = t; disegnaAloni(t); }  // circa 25 immagini al secondo bastano
-  if (ALONI.length && !document.hidden) rafAlone = requestAnimationFrame(anima);
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !rafAlone) rafAlone = requestAnimationFrame(anima); });
 let W = 0, H = 0, proj, path;
 function setProj() {
   const R = Math.min(W, H) * 0.46;
@@ -183,11 +175,22 @@ function setProj() {
   path = d3.geoPath(proj, ctx);
 }
 const visibile = c => S.proj !== 'globo' || d3.geoDistance(c, [-S.rot[0], -S.rot[1]]) < Math.PI / 2;
-const rr = g => g.l.precisione === 'citta' ? 2.5 + Math.sqrt(g.n) * 1.5 : 6 + Math.sqrt(g.n) * 2.1;
+/* Il peso del segno segue la certezza del luogo: la città, che il catalogo nomina, cresce con i pezzi; il luogo noto
+   solo come paese o regione resta un anello piccolo, perché la sua estensione la dice già l'alone. Prima era il
+   contrario: «Corea, solo paese» aveva il cerchio più grande del globo e copriva Jingdezhen. */
+const rr = g => g.l.precisione === 'citta' ? Math.min(40, 2.5 + Math.sqrt(g.n) * 1.5) : Math.min(18, 5 + Math.sqrt(g.n) * .45);
 
 // spazio già occupato da un nome sulla mappa: chi arriva dopo non ci scrive sopra
 let OCC = [];
 const libero = b => !OCC.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+// sul globo un nome si scrive solo se sta tutto dentro il disco: prima «Vietnam (territorio a…» usciva dal bordo
+const dentro = b => S.proj !== 'globo' || [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].every(([x, y]) => Math.hypot(x - W / 2, y - H / 2) < proj.scale() - 2);
+// prova a destra del segno, poi a sinistra; restituisce il riquadro scelto o null
+function posto(x, y, r, w, forza) {
+  for (const bx of [[x + r + 4, y - 8, x + r + 4 + w, y + 6], [x - r - 4 - w, y - 8, x - r - 4, y + 6]])
+    if (dentro(bx) && (forza || libero(bx))) return bx;
+  return null;
+}
 /* Ventaglio: quando ci si avvicina, i segni di livelli diversi che cadono nello stesso punto (un luogo
    d'origine, i suoi conteggi V&A, uno scavo, un museo, i fenomeni nati lì) si aprono a raggiera attorno
    al punto vero, collegati da un filo. Il segno più grande resta al centro. Sotto VENTAGLIO volte di
@@ -227,6 +230,7 @@ function draw() {
   ctx.beginPath(); path(terre()); ctx.fillStyle = co; ctx.globalAlpha = .1; ctx.fill(); ctx.globalAlpha = 1;
   const cf = confini(S.year);
   if (S.L.confini && cf.geo) { ctx.beginPath(); path(cf.geo); ctx.strokeStyle = co; ctx.globalAlpha = .42; ctx.lineWidth = .7; ctx.stroke(); ctx.globalAlpha = 1; }
+  prepAloni(css('--alone'), css('--alone')); disegnaAloni();
   const hi = S.mode === 'percorso' ? new Set(TAPPE[S.tappa].hi) : null;
   if (fili.length) { ctx.beginPath(); for (const [a, b, c2, d] of fili) { ctx.moveTo(a, b); ctx.lineTo(c2, d); } ctx.strokeStyle = mute; ctx.globalAlpha = .5; ctx.lineWidth = .8; ctx.stroke(); ctx.globalAlpha = 1; }
   if (S.L.spostamenti) {
@@ -246,8 +250,9 @@ function draw() {
     if (S.L.silenzio && g.l.precisione !== 'citta') { ctx.beginPath(); ctx.arc(x, y, r + 16, 0, 7); ctx.fillStyle = mute; ctx.globalAlpha = .1; ctx.fill(); }
     if (S.place === g.id) { ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.strokeStyle = fe; ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.stroke(); }
     ctx.globalAlpha = 1;
-    if (r > (W < 520 ? 15 : 9) || (hi && hi.has(g.id))) { ctx.font = '500 12.5px "Instrument Sans",sans-serif'; const w = ctx.measureText(g.l.nome).width, bx = [x + r + 4, y - 8, x + r + 4 + w, y + 6];
-      if (S.place === g.id || (hi && hi.has(g.id)) || libero(bx)) { OCC.push(bx); ctx.fillStyle = co; ctx.fillText(g.l.nome, x + r + 4, y + 4); } }
+    if (r > (W < 520 ? 15 : 8) || (hi && hi.has(g.id))) { const citta = g.l.precisione === 'citta';
+      ctx.font = `${citta ? 600 : 400} 12.5px "Instrument Sans",sans-serif`; const w = ctx.measureText(g.l.nome).width, bx = posto(x, y, r, w, S.place === g.id || (hi && hi.has(g.id)));
+      if (bx) { OCC.push(bx); ctx.fillStyle = citta ? co : mute; ctx.fillText(g.l.nome, bx[0], y + 4); } }
   }
   if (S.L.vam) for (const g of vagg) {
     const c = [g.l.lon, g.l.lat]; if (!visibile(c)) continue; const [x, y] = P('v', g.id, c), r = 3 + Math.sqrt(g.n) * 1.3;
@@ -258,18 +263,19 @@ function draw() {
     const c = [g.l.lon, g.l.lat]; if (!visibile(c)) continue; const [x, y] = P('l', g.id, c), r = 7;
     ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * .9, y + r * .6); ctx.lineTo(x - r * .9, y + r * .6); ctx.closePath();
     ctx.fillStyle = ink; ctx.globalAlpha = .85; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.font = '12px "Instrument Sans",sans-serif'; const bx = [x + 10, y - 8, x + 10 + ctx.measureText(g.l.nome).width, y + 6];
-    if (libero(bx)) { OCC.push(bx); ctx.fillStyle = ink; ctx.fillText(g.l.nome, x + 10, y + 4); }
+    ctx.font = '12px "Instrument Sans",sans-serif'; const bx = posto(x, y, 6, ctx.measureText(g.l.nome).width);
+    if (bx) { OCC.push(bx); ctx.fillStyle = ink; ctx.fillText(g.l.nome, bx[0], y + 4); }
   }
   if (S.L.contesti) drawContesti(ink, mute);
   if (S.L.sedi) for (const k of new Set(act.map(x => x.sede).filter(Boolean))) {
     const l = LU[k]; if (!l || !visibile([l.lon, l.lat])) continue; const [x, y] = P('s', k, [l.lon, l.lat]);
     ctx.fillStyle = ink; ctx.fillRect(x - 4, y - 4, 8, 8);
+    ctx.font = 'italic 12px "Instrument Sans",sans-serif'; const bx = posto(x, y, 4, ctx.measureText(l.nome).width);  // il museo ha il suo nome
+    if (bx) { OCC.push(bx); ctx.fillStyle = mute; ctx.fillText(l.nome, bx[0], y + 4); }
   }
   const sel = O.find(x => x.id === S.sel);
   if (sel && sel.o && visibile([sel.o.lon, sel.o.lat])) { const [x, y] = proj([sel.o.lon, sel.o.lat]); ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.strokeStyle = fe; ctx.lineWidth = 2.5; ctx.stroke(); }
   evidenzia(fe);
-  prepAloni(css('--alone'), css('--alone')); disegnaAloni(performance.now());
   chip(cf.anno);
 }
 /* Il segno scelto resta in risalto: doppio anello (chiaro fuori, colore d'accento dentro), leggibile su ogni sfondo. */
@@ -373,7 +379,10 @@ function drawTl() {
   const w = tls.clientWidth, h = 62, x = asseX(w), c = dec(), mx = Math.max(...[...c.values()].map(v => v[0] + v[1]), 1), y = v => 40 * v / mx;
   tls.style.height = h + 'px';
   let s = `<rect x="${x(S.year - S.win)}" y="0" width="${x(S.year + S.win) - x(S.year - S.win)}" height="${h - 16}" fill="var(--fe)" opacity=".08"/>`;
-  for (const [d, [a, b]] of c) s += `<rect x="${x(d)}" y="${42 - y(a + b)}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${y(b)}" fill="var(${CONFRONTO ? '--lacca' : '--co'})" opacity="${CONFRONTO ? .8 : .35}"/><rect x="${x(d)}" y="${42 - y(a)}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${y(a)}" fill="var(--co)"/>`;
+  // un decennio con almeno un pezzo resta visibile (almeno 2 px): prima i 9 pezzi abbasidi del IX secolo non si vedevano
+  const hv = v => v >= 1 ? Math.max(2, y(v)) : y(v);  // le frazioni (pezzi con datazioni lunghe, divisi fra i decenni) restano come sono
+  for (const [d, [a, b]] of c) { const ha = hv(a), hb = a + b ? Math.max(hv(a + b) - ha, b ? 1 : 0) : 0;
+    s += `<rect x="${x(d)}" y="${42 - ha - hb}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${hb}" fill="var(${CONFRONTO ? '--lacca' : '--co'})" opacity="${CONFRONTO ? .8 : .35}"/><rect x="${x(d)}" y="${42 - ha}" width="${Math.max(1, x(d + 10) - x(d) - 1)}" height="${ha}" fill="var(--co)"/>`; }
   if (VAM && S.L.vam && S.L.opere) { const vd = new Map(); for (const k of VAM.celle) vd.set(k.d, (vd.get(k.d) || 0) + k.n); const vmx = Math.max(...vd.values(), 1);
     s += `<polyline fill="none" stroke="var(--fe)" stroke-width="1.4" points="${[...vd].filter(([d]) => d >= T0).sort((a, b) => a[0] - b[0]).map(([d, n]) => `${x(d + 5)},${42 - 40 * n / vmx}`).join(' ')}"/>`; }
   s += tacche(x, w, h - 3) + `<line x1="${x(S.year)}" x2="${x(S.year)}" y1="0" y2="${h - 14}" stroke="var(--fe)" stroke-width="2"/>`;
@@ -765,7 +774,7 @@ function renderConteggi() {
     const cnt = i.closest('label,.shead')?.querySelector('.cnt'); if (cnt) cnt.textContent = v == null ? '' : v ? v.toLocaleString('it') : '–'; });
 }
 /* Legenda: solo i segni accesi che in questa finestra hanno qualcosa da mostrare. */
-let LEG_APERTA = false;
+let LEG_APERTA = (() => { try { return localStorage.getItem('armoni-legenda') !== 'chiusa'; } catch (e) { return true; } })();  // aperta, finché non la chiudi
 function renderLegenda() {
   const sv = (d, w = 22) => `<svg width="${w}" height="16" viewBox="0 0 ${w} 16" aria-hidden="true">${d}</svg>`, v = [];
   if (S.L.opere && S.L.origini && agg.length) {
@@ -924,7 +933,8 @@ $('#board').addEventListener('click', e => { const r = e.target.closest('[data-r
   const v = e.target.closest('[data-vista]'); if (v) { e.preventDefault(); const c = S.tav[+v.dataset.vista], u = new URL(c.vista, location.href);
     if (u.pathname === location.pathname && u.search === location.search) { location.hash = u.hash; window.scrollTo({top: 0}); } else location.href = u.href; } });
 $('#tavax').addEventListener('click', e => { const a = e.target.closest('[data-apri]'); if (a) apriPezzo(a.dataset.apri); });
-$('#tavbtn').onclick = () => { renderTav(); mostraTavolo(); };
+// il Tavolo sta sotto la Ricerca: dagli altri modi il pulsante ci porta, e lo apre
+$('#tavbtn').onclick = () => { if (S.mode !== 'ricerca') { location.hash = 'ricerca'; setTimeout(() => { renderTav(); mostraTavolo(); }, 120); return; } renderTav(); mostraTavolo(); };
 $('#tavclose').onclick = () => window.scrollTo({top: 0, behavior: RIDOTTO.matches ? 'auto' : 'smooth'});
 function mostraTavolo() { $('#tavolo').classList.add('open'); $('#tavolo').scrollIntoView({behavior: RIDOTTO.matches ? 'auto' : 'smooth', block: 'start'}); }
 $('#tavclear').onclick = () => { if (S.tav.length && !confirm(`Togliere tutte le ${S.tav.length} schede dal tavolo «${TAV.attivo}»?`)) return; S.tav.length = 0; salva(); renderTav(); renderCtx(); };
@@ -1019,7 +1029,8 @@ document.addEventListener('click', e => {
   const inf = e.target.closest('[data-infoper]'); if (inf) { e.preventDefault(); e.stopPropagation(); const n = document.getElementById(inf.dataset.infoper), o = n.hidden; n.hidden = !o; inf.setAttribute('aria-expanded', o); }
 }, true);
 $('#cop').onclick = e => { if (!e.target.closest('a')) { const c = $('#cop'); c.classList.toggle('aperta'); c.title = c.classList.contains('aperta') ? '' : 'clic per leggere tutto'; } };
-$('#legbtn').onclick = () => { LEG_APERTA = !LEG_APERTA; $('#legbody').hidden = !LEG_APERTA; $('#legbtn').setAttribute('aria-expanded', LEG_APERTA); };
+$('#legbtn').onclick = () => { LEG_APERTA = !LEG_APERTA; $('#legbody').hidden = !LEG_APERTA; $('#legbtn').setAttribute('aria-expanded', LEG_APERTA); try { localStorage.setItem('armoni-legenda', LEG_APERTA ? 'aperta' : 'chiusa'); } catch (e) { /* senza memoria resta aperta */ } };
+$('#legbody').hidden = !LEG_APERTA; $('#legbtn').setAttribute('aria-expanded', LEG_APERTA);
 /* «i» per livello: la riga resta nome + interruttore + conteggio; fonte, metodo e limiti si aprono a richiesta. */
 function infoLivelli() {
   let n = 0;
@@ -1089,7 +1100,7 @@ $('#commentabtn').onclick = () => window.open(`${MODULO}?vista=${encodeURICompon
 
 const VISITA = [
   {s: 'header .seg', t: 'Tre modi di usare l\'atlante', p: '<b>Ricerca</b>: esplori liberamente, scegliendo anno, luoghi e livelli. <b>Percorso</b>: un racconto in tappe, con le fonti di ogni frase. <b>Affidabilità</b>: che cosa sanno i dati, e dove tacciono.'},
-  {s: '#fig', t: 'Il globo', p: 'Trascina per ruotarlo; per avvicinarti usa + e −, oppure la rotella, che ingrandisce verso il punto sotto il cursore. Più ti avvicini, più coste e confini diventano dettagliati. Un clic su un segno apre la sua scheda a destra. <b>Cerchi e nomi blu</b>: pezzi per luogo d\'origine (pieno: città; anello: solo il paese). <b>Rombi rossi</b>: quantità al V&amp;A. <b>Triangoli</b>: scavi archeologici. <b>Quadratini pieni</b>: musei di oggi. <b>Quadrati e nomi in corsivo verdi</b>: stili, movimenti, scuole, dinastie. Un <b>alone</b> che pulsa piano mostra quanto è grande ciò che ha un\'estensione: un paese, una regione.'},
+  {s: '#fig', t: 'Il globo', p: 'Trascina per ruotarlo; per avvicinarti usa + e −, oppure la rotella, che ingrandisce verso il punto sotto il cursore. Più ti avvicini, più coste e confini diventano dettagliati. Un clic su un segno apre la sua scheda a destra. Il cerchio pieno è una città che il catalogo nomina, e cresce con i pezzi; l\'anello piccolo è un luogo noto solo come paese o regione, e l\'alone giallo sotto mostra quanto è grande. Che cosa vuol dire ogni altro segno lo dice la <b>legenda</b> in alto a sinistra, che mostra solo i livelli accesi.'},
   {s: '#tl', t: 'Il tempo', p: 'Clicca o trascina sulla barra per scegliere l\'anno; con «finestra ±» decidi quanti anni guardare insieme; «Scorri» fa avanzare il tempo da solo. Sotto, le <b>corsie</b>: chi divide il tempo e come lo chiama (PeriodO), le dinastie, i fenomeni artistici per regione.'},
   {s: '#lay', t: 'Due strumenti e uno sfondo', p: 'In alto i due strumenti di contenuto: il <b>filo</b> (gli oggetti di un tema, in blu, con la ricerca per provenienza e tipo) e i <b>contesti</b> (stili, movimenti, scuole, dinastie, in verde). Si accendono da soli o insieme: i contesti senza filo sono una ricerca a sé. Sovrapposti <b>accostano</b>, non collegano: le relazioni compaiono solo dove una fonte le dichiara. Sotto, lo sfondo comune: confini storici e silenzio delle fonti.'},
   {s: '#ctx', t: 'Il pannello di destra', p: 'Senza nulla di scelto, riassume la finestra: quanti pezzi, da dove, quali fenomeni, chi nomina quegli anni. Con un luogo o una voce scelti, mostra la scheda: ogni dato con la sua fonte e il suo grado di certezza. «Indietro» torna al riassunto.'},
