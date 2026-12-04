@@ -185,7 +185,7 @@ function renderLettura() {
     S.acc.includes(S.letto) ? null : el('p', {class: 'att'},
       'Questo livello non è acceso sul globo: i cerchi che vedi sono di un altro livello. ',
       S.acc.length < MAX_ACCESI
-        ? el('button', {style: 'min-height:30px;padding:3px 9px;font-size:13px;margin-top:6px',
+        ? el('button', {style: 'min-height:30px;padding:3px 9px;font-size:14px;margin-top:6px',
             onclick: () => accendi(S.letto, true)}, 'Accendilo')
         : el('span', {class: 'sub', style: 'display:block;margin-top:4px'},
             `${MAX_ACCESI} livelli alla volta: spegnine uno a sinistra.`)),

@@ -522,7 +522,7 @@ const RIQUADRI = [['lay', 'Strumenti e livelli', 'il pannello di sinistra'], ['c
 $('#riqlista').innerHTML = RIQUADRI.map(([k, t, d]) => `<label class="chk"><input type="checkbox" data-riq="${k}"><span>${t}<small>${d}</small></span></label>`).join('');
 $('#riqlista').addEventListener('change', e => { const k = e.target.dataset.riq; if (!k) return;
   if (k === 'per') { S.L.periodi = e.target.checked ? 1 : 0; syncChecks(); update(); } else PANN[k] = !e.target.checked; pannelli(); });
-document.addEventListener('click', e => { const d = $('details.riq'); if (d.open && !e.target.closest('details.riq')) d.open = false; });
+document.addEventListener('click', e => { document.querySelectorAll('details.riq[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 $('#riq-tutto').onclick = () => { for (const [k] of RIQUADRI) if (k !== 'per') PANN[k] = false; pannelli(); };
 $('#riq-globo').onclick = () => { for (const [k] of RIQUADRI) if (k !== 'per') PANN[k] = true; PANN.tl = false; S.L.periodi = 0; syncChecks(); update(); pannelli(); };
 document.addEventListener('click', e => { const n = e.target.closest('[data-nascondi]'); if (!n) return; const k = n.dataset.nascondi;
@@ -984,7 +984,6 @@ function route() {
   document.body.classList.toggle('qualita', S.mode === 'qualita');
   document.body.classList.toggle('ricerca', S.mode === 'ricerca');
   for (const m of ['ricerca', 'percorso', 'qualita']) $('#m-' + m).setAttribute('aria-pressed', S.mode === m);
-  if (S.mode !== 'ricerca') $('#tavolo').classList.remove('open');  // negli altri modi il pulsante del Tavolo non c'è
   if (S.mode === 'qualita') { renderQual(); return; }
   if (S.mode === 'percorso') applyTappa(); else { if (Lr) { S.L = Lr; Lr = null; } syncChecks(); update(); }
   requestAnimationFrame(misura);  // dopo il cambio di griglia la mappa ha nuove misure
@@ -1065,6 +1064,9 @@ function codiceIncorpora() {
   const u = new URL(vistaURL()); u.searchParams.set('incorpora', '1');
   return `<iframe src="${u.href}" title="ArMoni · Atlante" width="100%" height="560" style="border:1px solid #dde1ec;border-radius:8px" loading="lazy"></iframe>`;
 }
+$('#linkbtn').onclick = async () => { const u = vistaURL(), b = $('#linkbtn');
+  try { await navigator.clipboard.writeText(u); } catch (e) { prompt('Collegamento a questa vista', u); return; }
+  b.textContent = 'Collegamento copiato'; setTimeout(() => { b.textContent = 'Copia il collegamento a questa vista'; }, 1800); };
 $('#incorporabtn').onclick = () => { $('#inc-codice').value = codiceIncorpora(); $('#inc-dlg').showModal(); $('#inc-codice').select(); };
 $('#inc-copia').onclick = async () => { try { await navigator.clipboard.writeText($('#inc-codice').value); $('#inc-copia').textContent = 'Copiato'; } catch (e) { $('#inc-codice').select(); document.execCommand('copy'); $('#inc-copia').textContent = 'Copiato'; } setTimeout(() => { $('#inc-copia').textContent = 'Copia il codice'; }, 1800); };
 function leggiVista() {

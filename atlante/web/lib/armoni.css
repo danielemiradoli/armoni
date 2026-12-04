@@ -1,0 +1,62 @@
+/* ArMoni: il foglio di stile comune a tutte le pagine.
+   Qui stanno i colori di base, il colore di ogni strumento, la scala dei caratteri e la barra di ArMoni.
+   Ogni pagina lo carica prima del suo stile e aggiunge solo ciò che è suo. Un test controlla che lo carichino tutte.
+
+   I colori vengono dalla ceramica: bianco porcellana e biscotto per le superfici, rosso di ferro per ciò che è scelto.
+   Ogni strumento ha la sua tinta, che dice dove sei e non cambia il significato dei segni:
+   Atlante cobalto, Temi turchese di İznik, Ambiti viola di manganese, Relazioni celadon (il grafo è fatto di contesti,
+   che nell'Atlante sono celadon). Il giallo imperiale resta all'alone dei luoghi e non diventa uno strumento.
+
+   La scala dei caratteri ha sette gradini, e nessuna pagina ne usa altri:
+   12 etichette e note · 14 comandi e testo d'interfaccia · 16 testo da leggere · 18 titoli di sezione
+   24 titoli di scheda · 32 titoli di pagina · 42 il numero grande (anno, conteggio). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfbf9,#0b1430);--panel:light-dark(#ffffff,#101b3d);--ink:light-dark(#121a33,#eef0f6);
+ --mute:light-dark(#5a6382,#a7b0cc);--co:light-dark(#1f3c96,#8fa9ff);--co2:light-dark(#1f3c9622,#8fa9ff2e);
+ --line:light-dark(#dde1ec,#22305e);--fe:light-dark(#b23a22,#ff8a6b);--glaze:light-dark(#ffffff,#0f1a3a);
+ --biscotto:light-dark(#eceff4,#081026);--vetro:light-dark(#ffffff,#0f1a3a);--riga:light-dark(#e4e7ef,#1b2852);
+ --cel:light-dark(#2b7660,#79c9b0);--lacca:light-dark(#8e2f52,#ea8fb2);--alone:light-dark(#a06c00,#e2b84a);
+ /* le tinte degli strumenti */
+ --s-atlante:light-dark(#1f3c96,#8fa9ff);--s-temi:light-dark(#0b6b80,#62cbe0);
+ --s-ambiti:light-dark(#6b3f8f,#c9a6ec);--s-relazioni:light-dark(#2b7660,#79c9b0);
+ --strumento:var(--s-atlante);
+ /* la scala dei caratteri */
+ --c1:12px;--c2:14px;--c3:16px;--c4:18px;--c5:24px;--c6:32px;--c7:42px;
+ --sans:"Instrument Sans",system-ui,sans-serif;--serif:Newsreader,Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-strumento=atlante]{--strumento:var(--s-atlante)}
+[data-strumento=temi]{--strumento:var(--s-temi)}
+[data-strumento=ambiti]{--strumento:var(--s-ambiti)}
+[data-strumento=relazioni]{--strumento:var(--s-relazioni)}
+[data-strumento=fonti]{--strumento:var(--mute)}
+
+/* testo nascosto alla vista ma letto dai lettori di schermo */
+.vis-solo{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* La barra di ArMoni: la stessa in tutte le pagine, prima cosa a sinistra dell'intestazione.
+   La riempie lib/barra.js; la pagina mette solo <nav id="am-barra">. */
+header{border-top:4px solid var(--strumento)}
+.am-barra{display:flex;align-items:center;gap:18px;min-width:0}
+.am-marchio{font:600 var(--c5)/1 var(--serif);color:var(--ink);text-decoration:none;letter-spacing:.005em;white-space:nowrap}
+.am-marchio small{font:400 var(--c1) var(--sans);color:var(--mute);margin-left:6px;letter-spacing:0}
+.am-strumenti{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.am-strumenti a{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:6px;font:500 var(--c2)/1.2 var(--sans);
+ color:var(--mute);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}
+.am-strumenti a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tinta);opacity:.85;flex:none}
+.am-strumenti a:hover{color:var(--ink);background:var(--co2)}
+.am-strumenti a[aria-current=page]{color:var(--ink);border-bottom-color:var(--tinta);font-weight:600}
+.am-strumenti a[data-s=atlante]{--tinta:var(--s-atlante)}.am-strumenti a[data-s=temi]{--tinta:var(--s-temi)}
+.am-strumenti a[data-s=ambiti]{--tinta:var(--s-ambiti)}.am-strumenti a[data-s=relazioni]{--tinta:var(--s-relazioni)}
+.am-fonti{font-size:var(--c2);color:var(--mute);white-space:nowrap}
+.am-fonti:hover{color:var(--ink)}
+@media(max-width:900px){
+ .am-barra{width:100%;gap:10px}
+ .am-strumenti{overflow-x:auto;scrollbar-width:none;flex:1}
+ .am-strumenti::-webkit-scrollbar{display:none}
+ .am-strumenti a{padding:6px 8px}
+ .am-marchio small{display:none}
+ .am-fonti{display:none}
+}
+/* stessa altezza e stessi margini dell'intestazione in ogni pagina */
+html header{padding:8px 16px;min-height:58px;align-items:center;gap:12px}
+.am-fonti{text-decoration:none}

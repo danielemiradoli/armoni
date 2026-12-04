@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" data-strumento="relazioni">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArMoni · Relazioni (prototipo)</title>
 <link href="lib/fonts.css" rel="stylesheet">
+<link href="lib/armoni.css" rel="stylesheet">
+<script src="lib/barra.js" defer></script>
 <style>
 /* Pagina autonoma: il grafo dei legami fra contesti (movimenti, scuole, stili, periodizzazioni)
    dichiarati su Wikidata. Stessa voce dell'atlante; il celadon distingue i contesti, il rosso ferro solo la selezione. */
@@ -15,9 +17,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
 h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:22px}h2{font-size:26px}h3{font-size:17px;margin:16px 0 6px}
+h1{font-size:24px}h2{font-size:24px}h3{font-size:18px;margin:16px 0 6px}
 button,input,select{font:inherit;color:inherit}
 button,select,input[type=number],input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:36px}
 button{padding:6px 12px;cursor:pointer}button:hover{border-color:var(--cel)}
@@ -25,19 +27,19 @@ button{padding:6px 12px;cursor:pointer}button:hover{border-color:var(--cel)}
 a{color:var(--cel)}
 .app{display:grid;height:100vh;grid-template:"top top top" auto "nota nota nota" auto "fil fig pan" minmax(0,1fr)/250px minmax(0,1fr) 340px}
 header{grid-area:top;display:flex;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header .sub,.sub{color:var(--mute);font-size:13px}
+header .sub,.sub{color:var(--mute);font-size:14px}
 header .sp{flex:1}
 #q{padding:6px 10px;width:240px;font-size:16px}
 #nota{grid-area:nota;padding:8px 16px;border-bottom:1px solid var(--line);font-family:Newsreader,Georgia,serif;font-size:16px;line-height:1.4}
 #nota b{font-weight:600}#nota .sub{font-family:"Instrument Sans",system-ui,sans-serif}
 #fil{grid-area:fil;border-right:1px solid var(--line);padding:12px 14px;overflow:auto}
 #fil h3:first-child{margin-top:0}
-fieldset{border:0;margin:0;padding:0}legend{padding:0;font-family:Newsreader,Georgia,serif;font-weight:600;font-size:17px;margin:14px 0 4px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-family:Newsreader,Georgia,serif;font-weight:600;font-size:18px;margin:14px 0 4px}
 fieldset:first-of-type legend{margin-top:0}
 .chk{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer;font-size:14px}
 .chk input{width:16px;height:16px;flex:none;accent-color:var(--cel);margin:0}
-.chk svg{flex:none}.chk .n{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px}
-.anni{display:grid;grid-template-columns:1fr 1fr;gap:8px}.anni label{font-size:13px;color:var(--mute)}
+.chk svg{flex:none}.chk .n{margin-left:auto;color:var(--mute);font-variant-numeric:tabular-nums;font-size:12px}
+.anni{display:grid;grid-template-columns:1fr 1fr;gap:8px}.anni label{font-size:14px;color:var(--mute)}
 .anni input{width:100%;padding:4px 8px;font-variant-numeric:tabular-nums}
 select{width:100%;padding:4px 8px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -46,18 +48,18 @@ select{width:100%;padding:4px 8px}
 #c.su{cursor:pointer}
 #tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:14px/1.35 Newsreader,Georgia,serif;display:none;max-width:280px;box-shadow:0 4px 18px #0002}
 #tip .sub{font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px}
-#leg{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12.5px;max-width:calc(100% - 24px);display:flex;gap:18px;flex-wrap:wrap}
+#leg{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px;max-width:calc(100% - 24px);display:flex;gap:18px;flex-wrap:wrap}
 #leg div{display:flex;flex-direction:column;gap:2px}#leg b{font-weight:600;font-size:12px;color:var(--mute)}
 #leg span{display:flex;gap:6px;align-items:center;white-space:nowrap}
 #ctl{position:absolute;right:12px;top:12px;display:flex;gap:6px}
 #ctl button{min-width:36px;padding:4px 10px}
 #vuoto{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mute);font-family:Newsreader,Georgia,serif;font-size:18px;text-align:center;padding:40px;pointer-events:none}
 #pan{grid-area:pan;border-left:1px solid var(--line);padding:16px;overflow:auto}
-#pan .k{color:var(--mute);font-size:12.5px;margin-top:12px}#pan .v{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:1px}
-#pan .tipo{color:var(--cel);font-size:13px;margin-top:4px}
+#pan .k{color:var(--mute);font-size:12px;margin-top:12px}#pan .v{font-family:Newsreader,Georgia,serif;font-size:16px;margin-top:1px}
+#pan .tipo{color:var(--cel);font-size:14px;margin-top:4px}
 #pan .en{font-family:Newsreader,Georgia,serif;color:var(--mute);font-style:italic}
-.rel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0;min-height:0;font-family:Newsreader,Georgia,serif;font-size:15.5px;line-height:1.35}
-.rel:hover{color:var(--cel)}.rel .sub{font-family:"Instrument Sans",system-ui,sans-serif;font-size:12.5px}
+.rel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 0;min-height:0;font-family:Newsreader,Georgia,serif;font-size:16px;line-height:1.35}
+.rel:hover{color:var(--cel)}.rel .sub{font-family:"Instrument Sans",system-ui,sans-serif;font-size:12px}
 .rel.nc i{color:var(--mute)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .acts a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none;background:var(--panel)}
@@ -74,13 +76,12 @@ select{width:100%;padding:4px 8px}
 <body>
 <div class="app">
 <header>
-  <h1>ArMoni · <span>Relazioni</span></h1>
-  <span class="sub">prototipo</span>
+  <h1 class="vis-solo">ArMoni · Relazioni</h1>
+  <nav id="am-barra"></nav>
   <span class="sp"></span>
   <label class="vis" for="q">Cerca un fenomeno per nome</label>
   <input id="q" type="search" placeholder="Cerca per nome (Invio)" list="nomi" autocomplete="off">
   <datalist id="nomi"></datalist>
-  <a href="index.html">Torna all'atlante</a>
 </header>
 <p id="nota">Il grafo mostra i legami fra movimenti, scuole, stili e periodizzazioni dell'atlante. <span id="conta">Caricamento…</span></p>
 <aside id="fil" aria-label="Filtri">
