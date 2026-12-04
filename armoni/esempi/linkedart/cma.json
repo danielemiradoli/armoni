@@ -136,6 +136,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1650, precisione dichiarata 3 su 3), nome «Manchu Empire» collegato a Wikidata"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",
@@ -164,6 +182,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1650, precisione dichiarata 3 su 3), nome «Manchu Empire» collegato a Wikidata"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",
@@ -252,6 +288,24 @@
         {
           "type": "LinguisticObject",
           "content": "dedotto: tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)"
+        },
+        {
+          "type": "LinguisticObject",
+          "content": "CC0",
+          "classified_as": [
+            {
+              "id": "http://vocab.getty.edu/aat/300435434",
+              "type": "Type",
+              "_label": "Rights Statement",
+              "classified_as": [
+                {
+                  "id": "http://vocab.getty.edu/aat/300418049",
+                  "type": "Type",
+                  "_label": "Statement"
+                }
+              ]
+            }
+          ]
         }
       ],
       "assigned_property": "referred_to_by",

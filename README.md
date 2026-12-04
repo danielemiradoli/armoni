@@ -119,4 +119,19 @@ promessa è che ogni affermazione dichiari su cosa si regge.
 
 ## Licenze
 
-Codice: Apache 2.0. Asserzioni prodotte: CC0, come le fonti da cui derivano. I dati di terzi conservano la propria licenza (per l'atlante: `atlante/LICENZE.md`; i confini storici sono GPL-3.0).
+Tre strati, ciascuno con la sua licenza:
+
+- **Il codice** è sotto Apache 2.0 (`LICENSE`).
+- **Ciò che ArMoni ricava** (riconoscimenti, regole, deduzioni, tabelle di corrispondenza) è CC0, tranne dove viene da
+  dati con un'altra licenza. Lo stato di allora ricavato dai confini storici di historical-basemaps è GPL-3.0 (testo
+  in `armoni/dati/LICENSE-GPL-3.0.txt`).
+- **I dati delle fonti** conservano la loro licenza, scritta su ogni asserzione nel campo `licenza`:
+  - CC0: The Met, Cleveland Museum of Art, Art Institute of Chicago, Wikidata e PeriodO, per i metadati; le immagini
+    hanno condizioni loro;
+  - CC BY: ColBase. Va citato «出典: ColBase»;
+  - KOGL tipo 1: eMuseum, per i musei pubblici coreani. Vanno citati il museo che conserva il pezzo ed eMuseum. Le
+    schede di tipo 2, 3 e 4 non si usano.
+
+Ogni pagina che mostra dati delle fonti dice la licenza e l'istituzione per ogni pezzo. Il dettaglio dei file dei
+vocabolari è in `armoni/dati/LICENZE.md`, quello dell'atlante in `atlante/LICENZE.md`. Questa nota descrive una
+scelta di progetto, non un parere legale.

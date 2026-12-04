@@ -74,6 +74,8 @@ def assegnazione(a, proprieta, valore):
     """Un'asserzione di ArMoni che non è una dichiarazione della fonte: chi, come, su che cosa."""
     aa = {'type': 'AttributeAssignment', 'carried_out_by': [ARMONI],
           'referred_to_by': [dichiarazione(f"{a['grado']}: {a['metodo']}")]}
+    if a.get('licenza'):  # anche ciò che ArMoni ricava ha una licenza: quella dei dati da cui viene (CC0, GPL-3.0…)
+        aa['referred_to_by'].append(dichiarazione(a['licenza'], AAT + '300435434', 'Rights Statement'))
     if proprieta:
         aa['assigned_property'] = proprieta
     if valore is not None:
@@ -92,7 +94,8 @@ def oggetto(sid, righe, entita):
     for a in righe:
         rel, dich = a['relazione'], a['grado'] in DICHIARATI
         r = M.RELAZIONI[rel]
-        fonti[a['fonte']] = a['licenza']
+        if a['grado'] in DICHIARATI:  # la licenza della fonte; quelle di ciò che ricava ArMoni stanno nelle assegnazioni
+            fonti.setdefault(a['fonte'], set()).add(a['licenza'])
         val = rif(a['oggetto'], entita) if a['oggetto'] else None
         if rel == 'produzione.data':
             ts = intervallo(a['valore'], a['prova'])
@@ -131,7 +134,7 @@ def oggetto(sid, righe, entita):
         if prod_testo:
             p['referred_to_by'] = prod_testo
         rec['produced_by'] = p
-    licenze = '; '.join(f'{f}: {l}' for f, l in sorted(fonti.items()))
+    licenze = '; '.join(f'{f}: {" / ".join(sorted(l))}' for f, l in sorted(fonti.items()))
     rif_testo.append(dichiarazione(licenze, AAT + '300435434', 'Rights Statement'))
     rec['referred_to_by'] = rif_testo
     url = (e.get('dati') or {}).get('url')

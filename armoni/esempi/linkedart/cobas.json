@@ -85,6 +85,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: anni ricavati dall'epoca o dal secolo nominati dalla scheda"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "timespan",
@@ -120,6 +138,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1815, precisione dichiarata 3 su 3), nome «Japan» collegato a Wikidata"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",
@@ -200,6 +236,24 @@
         {
           "type": "LinguisticObject",
           "content": "dedotto: tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)"
+        },
+        {
+          "type": "LinguisticObject",
+          "content": "CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム)",
+          "classified_as": [
+            {
+              "id": "http://vocab.getty.edu/aat/300435434",
+              "type": "Type",
+              "_label": "Rights Statement",
+              "classified_as": [
+                {
+                  "id": "http://vocab.getty.edu/aat/300418049",
+                  "type": "Type",
+                  "_label": "Statement"
+                }
+              ]
+            }
+          ]
         }
       ],
       "assigned_property": "referred_to_by",

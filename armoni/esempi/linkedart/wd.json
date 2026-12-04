@@ -147,6 +147,24 @@
         {
           "type": "LinguisticObject",
           "content": "dedotto: tipo di oggetto letto per parole chiave nel nome (atlante/src/tipi.py)"
+        },
+        {
+          "type": "LinguisticObject",
+          "content": "CC0 (Wikidata)",
+          "classified_as": [
+            {
+              "id": "http://vocab.getty.edu/aat/300435434",
+              "type": "Type",
+              "_label": "Rights Statement",
+              "classified_as": [
+                {
+                  "id": "http://vocab.getty.edu/aat/300418049",
+                  "type": "Type",
+                  "_label": "Statement"
+                }
+              ]
+            }
+          ]
         }
       ],
       "assigned_property": "referred_to_by",

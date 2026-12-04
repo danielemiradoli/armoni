@@ -25,5 +25,8 @@ def schede(ctx):
                    fine=anno(d['creation_date_latest']), tecnica=d['technique'], materia=materia_inglese(d['technique']), tipo_in_materia=tipo_inglese(d['technique']), classe=d['type'],
                    centro=' | '.join([cult, d['title']]), paese=cult.split(',')[0],
                    url=d['url'], sede=SEDE, wikidata='',
-                   licenza='CC0' if d['share_license_status'] == 'CC0' else 'diritti: ' + (d['share_license_status'] or 'non dichiarati'),
+                   # i metadati sono CC0 per tutto il dataset, anche per le opere protette (README di
+                   # ClevelandMuseumArt/openaccess, verificato il 4 dicembre 2026); share_license_status è l'immagine
+                   licenza='CC0' if d['share_license_status'] == 'CC0' else
+                   'metadati CC0; immagine: ' + (d['share_license_status'] or 'diritti non dichiarati'),
                    artefice=d.get('creators', ''))

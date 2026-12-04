@@ -124,6 +124,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715, precisione dichiarata 3 su 3), nome «Dutch Republic» collegato a Wikidata"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",
@@ -152,6 +170,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715, precisione dichiarata 3 su 3), nome «Dutch Republic» collegato a Wikidata"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",
@@ -220,6 +256,24 @@
         {
           "type": "LinguisticObject",
           "content": "ipotetico: manifattura Delft; il record non nomina il blu"
+        },
+        {
+          "type": "LinguisticObject",
+          "content": "CC0",
+          "classified_as": [
+            {
+              "id": "http://vocab.getty.edu/aat/300435434",
+              "type": "Type",
+              "_label": "Rights Statement",
+              "classified_as": [
+                {
+                  "id": "http://vocab.getty.edu/aat/300418049",
+                  "type": "Type",
+                  "_label": "Statement"
+                }
+              ]
+            }
+          ]
         }
       ],
       "assigned_property": "member_of",

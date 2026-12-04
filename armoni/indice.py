@@ -109,7 +109,16 @@ def costruisci():
                       sorted(set(p['p'])), sorted(set(p['m'])), sorted(set(p['t'])),
                       custodi.index(p['c']) if p.get('c') else None, dati.get('url'), sorted(set(p['mer'])), p.get('fili', []),
                       '; '.join(dict.fromkeys(p.get('allora', [])))])
-    return {'pezzi': pezzi, 'fonti': fonti, 'custodi': [ent[c]['nome'] for c in custodi], 'concetti': concetti}
+    # le licenze dei dati di ogni fonte (quelle che la fonte dichiara; la parte «— fonte: …» è l'attribuzione, che la
+    # pagina dà pezzo per pezzo con il nome dell'istituzione)
+    licenze = defaultdict(Counter)
+    for f, l, n in db.execute("select fonte, licenza, count(*) from asserzioni where grado = 'dichiarato' "
+                              "and soggetto like 'oggetto:%' group by 1, 2"):
+        if f in fonti:
+            # la licenza dei dati che la pagina mostra: i metadati («metadati CC0; immagine …» → CC0)
+            licenze[f][l.split(' — ')[0].split(';')[0].replace('metadati ', '').split(' (')[0]] += n
+    return {'pezzi': pezzi, 'fonti': fonti, 'custodi': [ent[c]['nome'] for c in custodi], 'concetti': concetti,
+            'licenze': [[l for l, _ in licenze[f].most_common()] for f in fonti]}
 
 
 def genere(c):
@@ -404,7 +413,7 @@ def scrivi():
     json.dump({'concetti': catalogo, 'fonti': ind['fonti'], 'custodi': ind['custodi'], 'tipi': ind['tipi'],
                'partenze': partenze, 'vicini': vic, 'regole': ind['bussola']['regole'],
                'parametri': {'precisa': PRECISA, 'quarto': QUARTO, 'pezzi_per_file': PEZZI_PER_FILE},
-               'indirizzi': [prefissi[f] for f in range(len(ind['fonti']))]},
+               'indirizzi': [prefissi[f] for f in range(len(ind['fonti']))], 'licenze': ind['licenze']},
               open(CARTELLA / 'catalogo.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     (CARTELLA / 'indice.json').unlink(missing_ok=True)
     kb = lambda d: sum(f.stat().st_size for f in (CARTELLA / d).glob('*.json')) // 1024

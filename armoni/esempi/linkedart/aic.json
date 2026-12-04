@@ -112,6 +112,24 @@
           {
             "type": "LinguisticObject",
             "content": "dedotto: confini storici approssimati di historical-basemaps (istantanea del 1715), confrontati con il paese di oggi: copriva il 100% del territorio"
+          },
+          {
+            "type": "LinguisticObject",
+            "content": "GPL-3.0",
+            "classified_as": [
+              {
+                "id": "http://vocab.getty.edu/aat/300435434",
+                "type": "Type",
+                "_label": "Rights Statement",
+                "classified_as": [
+                  {
+                    "id": "http://vocab.getty.edu/aat/300418049",
+                    "type": "Type",
+                    "_label": "Statement"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "assigned_property": "took_place_at",

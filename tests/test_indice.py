@@ -94,3 +94,16 @@ def test_gli_indirizzi_delle_schede_si_ricompongono():
     for r in pezzi_del_tema(k)[:200]:
         u = r[1] if not r[1] or r[1].startswith('http') else CAT['indirizzi'][r[2]] + r[1]
         assert not u or re.match(r'https?://[^ ]+$', u), u
+
+
+def test_ogni_fonte_ha_la_sua_licenza_e_i_pezzi_la_loro_attribuzione():
+    # KOGL tipo 1 e CC BY chiedono di citare la fonte: la pagina mostra la licenza di ogni fonte e, per ogni pezzo,
+    # l'istituzione che lo conserva
+    assert len(CAT['licenze']) == len(CAT['fonti']) and all(CAT['licenze'])
+    per = dict(zip(CAT['fonti'], CAT['licenze']))
+    assert per['emuseum'] == ['KOGL tipo 1'] and per['colbase'] == ['CC BY'] and per['met'] == ['CC0']
+    ppf = CAT['parametri']['pezzi_per_file']
+    for k in range(3):
+        for r in PAC('pezzi', k):
+            if CAT['fonti'][r[2]] in ('emuseum', 'colbase'):
+                assert r[10] is not None, r[0]
