@@ -33,10 +33,22 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 5. **L'idea evolve.** Quando il progetto sembra cambiare direzione, o una scelta tocca la natura della base,
    si chiede a Daniele prima di procedere. Non si decide in silenzio.
 
-6. **Due sessioni in parallelo hanno compiti separati.** Una lavora sulla base: `armoni/`, il modello, le fonti,
-   il motore delle identità (`src/`). L'altra lavora sull'Atlante e le sue viste (`atlante/`). Il punto di
-   contatto è `comune.py`: chi lo modifica lo scrive nel messaggio del commit e rilancia i test di entrambe le
-   parti. Prima di lavorare si aggiorna il repository (`git pull --rebase`), dopo ogni unione si rilanciano i test.
+6. **Due sessioni, Base e Pagine, ognuna con i suoi file** (decisione di Daniele, 5 dicembre 2026). Il registro
+   con i nomi, i file di ciascuna e le note aperte sta nel Progetto, in `claude/sessioni.md`: ogni sessione lo legge
+   all'inizio del lavoro.
+   - **Base** produce tutti i dati: scarica le fonti (è l'unica ad avere i dati grezzi), costruisce la base, calcola
+     i file delle viste, pubblica. File: `armoni/`, `src/`, `tests/`, `comune.py`, `atlante/src/` (tranne
+     `pagina_fonti.py`), `atlante/data/`, `data/`, `out/`, `atlante/out/`, tutti i `.json` di `atlante/web/`,
+     `atlante/tests/test_atlante.py` e `test_ambiti.py`, i documenti del repository (README, MANIFEST, LICENZE).
+   - **Pagine** fa tutto ciò che una persona vede: in `atlante/web/` e nelle sue cartelle i file `.html`, `.js`,
+     `.css`, i caratteri (`.woff2`) e le licenze delle librerie (`.txt`); `atlante/src/pagina_fonti.py`, che scrive
+     `fonti.html`; `atlante/tests/test_pagine.py`; le prove nel browser. In `atlante/web/` i dati sono tutti `.json`
+     e sono della Base; tutto il resto è delle Pagine.
+   Un file ha un solo padrone. Chi ha bisogno di una modifica in un file dell'altra sessione non lo tocca: scrive una
+   nota nel Progetto. Ogni sessione conosce il proprio nome da un file della sua copia di lavoro,
+   `.git/armoni_sessione`, che non entra nel repository; apre ogni risposta con il suo nome; e se riceve un messaggio
+   indirizzato all'altra sessione si ferma e lo dice. Prima di lavorare si aggiorna il repository
+   (`git pull --rebase`), dopo ogni unione si rilanciano tutti i test.
 
 7. **I dati dell'Atlante si rigenerano solo con la procedura completa** (`atlante/README.md`), mai a pezzi.
    Una rigenerazione parziale produce file che sembrano sani e hanno perso dei campi.
