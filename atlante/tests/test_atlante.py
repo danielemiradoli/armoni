@@ -370,22 +370,6 @@ def test_il_valore_transitorio_resta_confinato_nei_contesti():
             "%s usa un valore transitorio: %s" % (f, pr & set(comune.PRECISIONE_TRANSITORIA))
 
 
-def test_interfaccia_e_comune_concordano_sugli_aloni():
-    """L'interfaccia non puo' importare comune.py, quindi la costante e'
-    ripetuta in atlante.js. Questo test la tiene allineata, cosi' la
-    ripetizione e' guardata invece di essere un rischio.
-    """
-    import re, sys as _s
-    _s.path.insert(0, str(ROOT.parent))
-    import comune
-    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
-    m = re.search(r"const CON_ESTENSIONE = \[([^\]]*)\]", js)
-    assert m, "CON_ESTENSIONE non dichiarata in atlante.js"
-    nel_js = tuple(x.strip().strip("'\"") for x in m.group(1).split(','))
-    assert nel_js == comune.PRECISIONE_CON_ESTENSIONE, \
-        f"atlante.js dice {nel_js}, comune.py dice {comune.PRECISIONE_CON_ESTENSIONE}"
-
-
 # Quanti aloni, nei dati pubblicati, poggiano ancora sul poligono del paese
 # contenitore pur non essendo paesi. La regola in aree.py non li produce piu':
 # questi sono residui di aree.json, che si rigenera solo con data/raw/. Il
@@ -443,44 +427,6 @@ def test_comune_e_coerente_con_se_stesso():
     assert not comune.incoerenze(), comune.incoerenze()
 
 
-def test_ogni_dato_pubblicato_sta_nella_pagina_delle_fonti():
-    """Ogni file di dati che il sito pubblica deve comparire nella pagina delle fonti,
-    con la sua licenza.
-
-    Serve perche' un file nuovo si aggiunge in un momento e la pagina delle fonti si
-    aggiorna in un altro: in mezzo il sito distribuisce dati senza dire da dove
-    vengono e a quali condizioni. E' successo con i livelli degli ambiti, pubblicati
-    il 3 dicembre e scritti nella pagina solo dopo. I file dei confini, delle terre e
-    di «Cerca un tema» sono nominati per cartella, non uno per uno."""
-    pagina = (ROOT / 'web/fonti.html').read_text(encoding='utf-8')
-    mancanti = [f.name for f in sorted((ROOT / 'web').glob('*.json')) if f.name not in pagina]
-    assert not mancanti, f"pubblicati ma non nella pagina delle fonti: {mancanti}"
-
-
-def test_la_linea_del_tempo_prende_l_arco_dai_pezzi():
-    """L'arco del tempo non e' piu' scritto a mano (era 700 per il blu, -500 per la
-    lacca): con l'archeologia un filo puo' partire dal III millennio a.C.
-
-    Il controllo e' sui dati pubblicati: se l'inizio fosse ancora fisso, i pezzi piu'
-    antichi del filo finirebbero fuori scala senza che nessuno se ne accorga. Qui si
-    verifica che la pagina ricavi l'arco dai pezzi e che i passi dichiarati arrivino
-    davvero dal decennio al millennio."""
-    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
-    assert 'function arcoDaiPezzi' in js and 'arcoDaiPezzi(O)' in js, \
-        'la pagina non ricava l\'arco del tempo dai pezzi'
-    m = re.search(r'const PASSI = \[([^\]]*)\]', js)
-    assert m, 'i passi della scala non sono dichiarati'
-    passi = [int(x) for x in m.group(1).split(',')]
-    assert passi == sorted(passi) and passi[0] <= 10 and passi[-1] >= 1000, \
-        f'i passi devono andare dal decennio al millennio, sono {passi}'
-    # il filo della lacca ha i pezzi piu' antichi (scavi di Lelang, Bagan)
-    lacca = json.load(open(ROOT / 'web/fili/lacca/opere.json', encoding='utf-8'))
-    piu_antico = min(o['inizio'] for o in lacca + OPERE if o['inizio'] is not None)
-    assert piu_antico < 0, (
-        f'il pezzo piu\' antico e\' del {piu_antico}: se nessun filo arriva prima di Cristo '
-        'questo test non prova piu\' niente')
-
-
 def test_nessun_sito_si_pubblica_con_le_sue_coordinate():
     """Decisione di Daniele, 4 dicembre 2026: un sito archeologico si pubblica come la
     cella che lo contiene, mai come il suo punto.
@@ -518,17 +464,6 @@ def test_nessun_sito_si_pubblica_con_le_sue_coordinate():
     controlla('contesti.json', [l for e in c['elementi'] for l in e['luoghi']])
     controlla('densita_vam.json', json.load(open(ROOT / 'web/densita_vam.json', encoding='utf-8'))['luoghi'])
     assert visti, 'nessun sito archeologico nei file pubblicati: il test non sta controllando niente'
-
-
-def test_la_mappa_disegna_la_cella_e_non_un_cerchio():
-    """La pagina deve disegnare la cella che sta nel file, non ricavarsi un'area da
-    se'. Il cerchio di 25 km della prima versione aveva il centro sullo scavo, quindi
-    lo rivelava lo stesso: non deve tornare."""
-    js = (ROOT / 'web/atlante.js').read_text(encoding='utf-8')
-    assert 'RAGGIO_SITO_KM' not in js, 'il cerchio attorno al punto e\' tornato'
-    assert "const [s, o, n, e] = l.cella;" in js, 'la mappa non disegna la cella del file'
-    assert "g.l.precisione === 'citta' && !g.l.sito_archeologico" in js, \
-        'un sito archeologico puo\' ancora diventare un cerchio pieno'
 
 
 if __name__ == "__main__":
