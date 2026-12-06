@@ -82,6 +82,76 @@ def test_ogni_fonte_dei_dati_sta_nella_pagina_delle_fonti_con_la_sua_licenza():
     assert 'href="lib/armoni.css"' in pagina and '<nav id="am-barra"' in pagina, 'fonti.html non usa il sistema comune'
 
 
+# Le quattro guardie che seguono stavano in test_atlante.py, che è della Base, ma leggono file delle Pagine
+# (atlante.js, fonti.html). Spostate qui il 6 dicembre 2026 senza cambiare quello che controllano: se le Pagine
+# cambiano il disegno, il test che si rompe è il loro. Leggono anche dati della Base (comune.py, opere.json), senza
+# modificarli.
+RADICE = WEB.parent.parent  # la cartella del repository, dove sta comune.py
+
+
+def _comune():
+    import sys
+    if str(RADICE) not in sys.path:
+        sys.path.insert(0, str(RADICE))
+    import comune
+    return comune
+
+
+def test_interfaccia_e_comune_concordano_sugli_aloni():
+    """L'interfaccia non può importare comune.py, quindi la costante è ripetuta in atlante.js. Questo test la tiene
+    allineata, così la ripetizione è guardata invece di essere un rischio."""
+    comune = _comune()
+    js = (WEB / 'atlante.js').read_text(encoding='utf-8')
+    m = re.search(r"const CON_ESTENSIONE = \[([^\]]*)\]", js)
+    assert m, 'CON_ESTENSIONE non dichiarata in atlante.js'
+    nel_js = tuple(x.strip().strip("'\"") for x in m.group(1).split(','))
+    assert nel_js == comune.PRECISIONE_CON_ESTENSIONE, \
+        f'atlante.js dice {nel_js}, comune.py dice {comune.PRECISIONE_CON_ESTENSIONE}'
+
+
+def test_ogni_dato_pubblicato_sta_nella_pagina_delle_fonti():
+    """Ogni file di dati che il sito pubblica deve comparire nella pagina delle fonti, con la sua licenza.
+
+    Un file nuovo si aggiunge in un momento e la pagina delle fonti si aggiorna in un altro: in mezzo il sito
+    distribuisce dati senza dire da dove vengono e a quali condizioni. È successo con i livelli degli ambiti,
+    pubblicati il 3 dicembre e scritti nella pagina solo dopo. I file dei confini, delle terre e di «Cerca un tema»
+    sono nominati per cartella, non uno per uno."""
+    pagina = (WEB / 'fonti.html').read_text(encoding='utf-8')
+    mancanti = [f.name for f in sorted(WEB.glob('*.json')) if f.name not in pagina]
+    assert not mancanti, f'pubblicati ma non nella pagina delle fonti: {mancanti}'
+
+
+def test_la_linea_del_tempo_prende_l_arco_dai_pezzi():
+    """L'arco del tempo non è più scritto a mano (era 700 per il blu, -500 per la lacca): con l'archeologia un filo
+    può partire dal III millennio a.C. Si verifica che la pagina ricavi l'arco dai pezzi e che i passi dichiarati
+    vadano davvero dal decennio al millennio."""
+    import json
+    js = (WEB / 'atlante.js').read_text(encoding='utf-8')
+    assert 'function arcoDaiPezzi' in js and 'arcoDaiPezzi(O)' in js, \
+        'la pagina non ricava l\'arco del tempo dai pezzi'
+    m = re.search(r'const PASSI = \[([^\]]*)\]', js)
+    assert m, 'i passi della scala non sono dichiarati'
+    passi = [int(x) for x in m.group(1).split(',')]
+    assert passi == sorted(passi) and passi[0] <= 10 and passi[-1] >= 1000, \
+        f'i passi devono andare dal decennio al millennio, sono {passi}'
+    # il filo della lacca ha i pezzi più antichi (scavi di Lelang, Bagan)
+    pezzi = [o for f in ('opere.json', 'fili/lacca/opere.json') for o in json.load(open(WEB / f, encoding='utf-8'))]
+    piu_antico = min(o['inizio'] for o in pezzi if o['inizio'] is not None)
+    assert piu_antico < 0, (
+        f'il pezzo più antico è del {piu_antico}: se nessun filo arriva prima di Cristo '
+        'questo test non prova più niente')
+
+
+def test_la_mappa_disegna_la_cella_e_non_un_cerchio():
+    """La pagina deve disegnare la cella che sta nel file, non ricavarsi un'area da sé. Il cerchio di 25 km della
+    prima versione aveva il centro sullo scavo, quindi lo rivelava lo stesso: non deve tornare."""
+    js = (WEB / 'atlante.js').read_text(encoding='utf-8')
+    assert 'RAGGIO_SITO_KM' not in js, 'il cerchio attorno al punto è tornato'
+    assert "const [s, o, n, e] = l.cella;" in js, 'la mappa non disegna la cella del file'
+    assert "g.l.precisione === 'citta' && !g.l.sito_archeologico" in js, \
+        'un sito archeologico può ancora diventare un cerchio pieno'
+
+
 if __name__ == '__main__':
     import sys
     falliti = 0
