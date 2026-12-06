@@ -466,6 +466,75 @@ def test_nessun_sito_si_pubblica_con_le_sue_coordinate():
     assert visti, 'nessun sito archeologico nei file pubblicati: il test non sta controllando niente'
 
 
+def _equilibrio():
+    import sys; sys.path.insert(0, str(ROOT / 'src'))
+    import equilibrio_immagini
+    return equilibrio_immagini
+
+
+def test_la_guardia_delle_immagini_trova_lo_squilibrio():
+    """La regola di Daniele (4 dicembre 2026): immagini da tutte le fonti libere o da nessuna. I numeri del primo caso
+    sono quelli misurati nel filo blu senza eMuseum: Asia orientale 29%, Europa 92%."""
+    E = _equilibrio()
+    pezzi = [('Asia orientale', i < 290) for i in range(1000)] + [('Europa', i < 920) for i in range(1000)]
+    assert [r for r, _, _ in E.squilibri(pezzi)] == ['Asia orientale']
+    # 80% contro 90%: la soglia è 3/4 di 85%, cioè 64%; nessuna regione sotto
+    assert E.squilibri([('Asia orientale', i < 80) for i in range(100)] + [('Europa', i < 90) for i in range(100)]) == []
+    # sotto i 100 pezzi una regione non si misura: troppo pochi per dire che la quota è bassa
+    assert E.squilibri([('Oceania', False)] * 99 + [('Europa', True)] * 500) == []
+    # i pezzi senza luogo d'origine non formano una regione, ma contano nella quota di tutto il filo:
+    # 300 senza luogo e senza immagine abbassano la soglia, e l'Asia orientale al 50% torna sopra
+    sotto = [('Asia orientale', i < 50) for i in range(100)] + [('Europa', True)] * 100
+    assert E.squilibri(sotto) and not E.squilibri(sotto + [(None, False)] * 300)
+
+
+def test_la_guardia_sospende_le_immagini_e_si_ferma_sui_dati_mancanti():
+    import tempfile
+    from pathlib import Path as P
+    E = _equilibrio()
+    luoghi = [{'id': 'Q1', 'macroregione': 'Asia orientale'}, {'id': 'Q2', 'macroregione': 'Europa'}]
+    opere = [{'id': f'a{i}', 'origine': 'Q1', 'immagine_licenza': 'CC0' if i < 29 else None,
+              'immagine_motivo': None if i < 29 else 'la fonte non ha una fotografia'} for i in range(100)] + \
+            [{'id': f'e{i}', 'origine': 'Q2', 'immagine_licenza': 'CC0' if i < 92 else None,
+              'immagine_motivo': None if i < 92 else 'la fonte non ha una fotografia'} for i in range(100)]
+    with tempfile.TemporaryDirectory() as d:
+        d = P(d)
+        json.dump(luoghi, open(d / 'luoghi.json', 'w'))
+        json.dump(opere, open(d / 'opere.json', 'w'))
+        assert [r for r, _, _ in E.applica(d)] == ['Asia orientale']
+        dopo = json.load(open(d / 'opere.json'))
+        assert not [o for o in dopo if o['immagine_licenza']], 'il filo squilibrato ha ancora immagini'
+        assert sum(o['immagine_motivo'] == E.MOTIVO_SOSPESO for o in dopo) == 29 + 92
+        assert E.applica(d) == [] and json.load(open(d / 'opere.json')) == dopo  # una seconda volta non cambia nulla
+        # un luogo senza regione ferma la guardia: altrimenti i suoi pezzi sparirebbero dalla misura in silenzio
+        json.dump([luoghi[0], {'id': 'Q2', 'macroregione': None}], open(d / 'luoghi.json', 'w'))
+        try:
+            E.applica(d)
+            assert False, 'un luogo senza regione è passato'
+        except SystemExit:
+            pass
+        # un opere.json di prima dei campi delle immagini ferma la guardia
+        json.dump(luoghi, open(d / 'luoghi.json', 'w'))
+        json.dump([{'id': 'x', 'origine': 'Q1'}], open(d / 'opere.json', 'w'))
+        try:
+            E.applica(d)
+            assert False, 'un opere.json senza campi delle immagini è passato'
+        except SystemExit:
+            pass
+
+
+def test_le_immagini_pubblicate_sono_in_equilibrio():
+    """Sui file del ramo main. Finché la rigenerazione completa non porta i campi delle immagini in opere.json,
+    il test si salta e lo dice; non passa come se fosse tutto a posto."""
+    import pytest
+    E = _equilibrio()
+    for c in E.cartelle_dei_fili():
+        if not all('immagine_licenza' in o for o in json.load(open(c / 'opere.json', encoding='utf-8'))):
+            pytest.skip(f'{c.relative_to(ROOT)}/opere.json è di prima dei campi delle immagini: serve la rigenerazione')
+        _, pezzi = E.pezzi_del_filo(c)
+        assert E.squilibri(pezzi) == [], f'{c.relative_to(ROOT)}: immagini squilibrate pubblicate'
+
+
 if __name__ == "__main__":
     # Senza questo blocco il file, lanciato direttamente, definiva i test e non
     # ne eseguiva nessuno, uscendo 0.
@@ -475,7 +544,12 @@ if __name__ == "__main__":
             continue
         try:
             _f()
-        except AssertionError as _e:
+        except BaseException as _e:
+            if type(_e).__name__ == 'Skipped':  # pytest.skip: lo si dice, non lo si conta come superato
+                print("saltato %s\n         %s" % (_nome, _e))
+                continue
+            if not isinstance(_e, AssertionError):
+                raise
             _rossi.append(_nome)
             print("FALLITO  %s\n         %s" % (_nome, _e))
         else:

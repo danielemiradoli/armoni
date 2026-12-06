@@ -333,7 +333,16 @@ def pubblica_miniature(db, cartella):
     """Le miniature dei pezzi dei fili nella cartella del sito, e il loro indice (immagini/indice.json):
     {id del pezzo: [file, licenza]}. Solo le miniature riuscite: un pezzo che non c'è non ha immagine."""
     lic = {s.split(':', 1)[1]: v for s, v in db.execute("select soggetto, valore from asserzioni where relazione = 'immagine.licenza'")}
-    pezzi = pezzi_dei_fili(db)
+    # la guardia dell'equilibrio (atlante/src/equilibrio_immagini.py) ha già tolto la licenza ai pezzi dei fili
+    # squilibrati in opere.json: si fanno le miniature solo dei pezzi che la conservano
+    sys.path.insert(0, str(ATLANTE / 'src'))
+    import equilibrio_immagini
+    ammessi = equilibrio_immagini.ids_con_immagine()
+    tutti = pezzi_dei_fili(db)
+    pezzi = [p for p in tutti if p[0] in ammessi]
+    if len(pezzi) < len(tutti):
+        print(f'miniature: {len(tutti) - len(pezzi)} pezzi con immagine nella fonte restano fuori '
+              '(filo non in equilibrio, o pezzo che non sta nei file dei fili)')
     t = time.time()
     esito = miniature(pezzi, cartella)
     # ColBase: un indirizzo che rispondeva può smettere di rispondere; si legge la pagina della scheda e si riprova

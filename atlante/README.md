@@ -35,6 +35,7 @@ python3 src/build.py       # filo blu e bianco (nucleo: ../armoni/fili/blu.toml)
 python3 src/filo_lacca.py  # filo lacca (nucleo: ../armoni/fili/lacca.toml): web/fili/lacca/*.json, out/filo_lacca.md
 python3 -m armoni.asserzioni blu lacca   # dalla radice del repository: l'archivio delle asserzioni (out/armoni.sqlite, out/asserzioni.md)
 cd src && python3 regioni_luoghi.py && cd ..   # macro-regione di ogni luogo, la stessa dei contesti
+python3 src/equilibrio_immagini.py   # guardia: se in una regione con almeno 100 pezzi la quota con immagine scende sotto i 3/4 di quella del filo, le immagini del filo si sospendono
 python3 src/periodo.py && python3 src/letteratura.py
 python3 src/fetch_vam.py && sha256sum data/raw/vam.csv | cut -c1-16   # l'impronta si prende PRIMA di cancellare, e va in MANIFEST.md
 python3 src/densita_vam.py && rm data/raw/vam.csv   # V&A: solo conteggi, il grezzo si cancella subito
