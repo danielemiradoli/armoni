@@ -77,6 +77,9 @@ def main():
            'pezzi': len(v), **{k.replace(' ', '_'): n for k, n in stato.items()},
            'luoghi': [luoghi[k] for k in usati],
            'celle': [{'l': l, 'd': d, 'n': round(n, 3)} for (l, d), n in sorted(celle.items())]}
+    # i siti archeologici come cella, mai come punto: il modulo era importato e non chiamato, e il 7/12/2026 Damasco
+    # (Q3766) usciva con le sue coordinate
+    celle_siti.riduci_voci(out['luoghi'])
     (ROOT / 'web/densita_vam.json').write_text(json.dumps(out, ensure_ascii=False), encoding='utf-8')
     print({k: v for k, v in out.items() if k not in ('luoghi', 'celle')}, len(out['celle']), 'celle')
     peso = Counter()

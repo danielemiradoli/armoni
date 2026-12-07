@@ -457,7 +457,10 @@ def aat_italiano():
     voci = vocabolario('concetto')[0]
     db = sqlite3.connect(RADICE / 'out/armoni.sqlite')
     usati = {i.split(':', 1)[1] for (i,) in db.execute("select id from entita where tipo in ('tipo', 'materiale')")}
-    cerca = sorted(q for q in usati if q in voci and voci[q].get('aat') and not voci[q].get('nomi', {}).get('it'))
+    # vocabolario() aggiunge già i nomi presi da AAT al giro precedente: anche quelli si richiedono, altrimenti un
+    # secondo giro li trova «con l'etichetta italiana» e li cancella dal file (successo il 7/12/2026)
+    cerca = sorted(q for q in usati if q in voci and voci[q].get('aat')
+                   and (not voci[q].get('nomi', {}).get('it') or voci[q].get('nome_it_da') == 'Getty AAT'))
 
     def uno(q):
         try:

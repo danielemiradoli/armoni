@@ -45,6 +45,8 @@ python3 src/scarica_wikidata.py paesi --rifai && python3 src/qualita.py   # dopo
 python3 src/scarica_wikidata.py aree --rifai && python3 src/aree.py   # aloni: superficie dichiarata su Wikidata, o il poligono del paese quando il luogo è un paese
 cd .. && python3 -m armoni.indice && cd atlante   # «Cerca un tema», che i livelli degli ambiti leggono
 python3 src/ambiti.py      # livelli degli ambiti: web/ambiti.json, out/ambiti.md
+python3 src/universi.py    # su quanti pezzi lavora ogni strumento: web/lib/universi.json, i numeri della barra
+cd .. && python3 -m armoni.scarica_vocabolari aat_italiano && cd atlante   # nomi italiani di Getty AAT, per il giro successivo
 python3 -m pytest tests    # 45 guardie (122 con quelle della base)
 cd web && python3 -m http.server
 ```

@@ -140,8 +140,9 @@ def relazioni(nomi_voci):
 
 
 def confini():
-    # il repository scrive gli anni a.C. come world_bc500
-    file = {(-int(p.stem[9:]) if p.stem.startswith('world_bc') else int(p.stem[6:])): p
+    # il repository scrive gli anni a.C. come world_bc500: «world_bc» sono 8 caratteri (con [9:] «world_bc1» dava
+    # un errore e «world_bc200» diventava l'anno 0)
+    file = {(-int(p.stem[8:]) if p.stem.startswith('world_bc') else int(p.stem[6:])): p
             for p in (ROOT / 'data/raw/confini').glob('world_*.geojson')}
     anni = sorted(file)
     snap = {}
