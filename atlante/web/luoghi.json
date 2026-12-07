@@ -2,7 +2,7 @@
 {
 "id": "Q100699893",
 "qid": "Q100699893",
-"nome": "Coleção Museu Casa Histórica de Alcântara",
+"nome": "Museu de Alcântara collection catalog",
 "lat": -2.4085,
 "lon": -44.418,
 "paese": null,
@@ -338,7 +338,7 @@
 {
 "id": "Q17167651",
 "qid": "Q17167651",
-"nome": "Museu do Centro Científico e Cultural de Macau",
+"nome": "Macau Scientific and Cultural Centre Museum",
 "lat": 38.7008,
 "lon": -9.1825,
 "paese": null,
@@ -502,18 +502,6 @@
 "metodo": "luogo scritto nel catalogo: territorio omonimo di Siria (lo stato è posteriore o anteriore all'oggetto)",
 "sito_archeologico": false,
 "macroregione": "Medio Oriente e Nord Africa"
-},
-{
-"id": "Q209801",
-"qid": "Q209801",
-"nome": "Himeji",
-"lat": 34.8152,
-"lon": 134.6854,
-"paese": "Q17",
-"precisione": "citta",
-"metodo": "luogo scritto nel catalogo: riconosciuto",
-"sito_archeologico": false,
-"macroregione": "Asia orientale"
 },
 {
 "id": "Q21",
@@ -759,8 +747,8 @@
 "id": "Q3892314",
 "qid": "Q3892314",
 "nome": "Setagaya Art Museum",
-"lat": 35.6302,
-"lon": 139.6211,
+"lat": 35.6316,
+"lon": 139.622,
 "paese": null,
 "precisione": "istituzione",
 "metodo": "P625 della collezione o della sua sede",
@@ -963,8 +951,8 @@
 "id": "Q6452794",
 "qid": "Q6452794",
 "nome": "Kyushu Ceramic Museum",
-"lat": 33.2106,
-"lon": 129.849,
+"lat": 33.1789,
+"lon": 129.8807,
 "paese": null,
 "precisione": "istituzione",
 "metodo": "P625 della collezione o della sua sede",

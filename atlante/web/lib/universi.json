@@ -2,28 +2,28 @@
  "nota": "Generato da atlante/src/universi.py; non si scrive a mano.",
  "per_fonte": {
   "atlante": {
-   "aic": 379,
+   "aic": 380,
    "cma": 742,
-   "colbase": 1747,
+   "colbase": 1704,
    "emuseum": 6703,
    "met": 4527,
    "wd": 102
   },
   "temi": {
-   "aic": 379,
+   "aic": 380,
    "cma": 742,
-   "colbase": 1747,
+   "colbase": 1704,
    "emuseum": 6703,
    "met": 4527,
    "wd": 102
   }
  },
  "atlante": {
-  "pezzi": 14200,
+  "pezzi": 14158,
   "fili": [
    {
     "nome": "La porcellana blu e bianca",
-    "pezzi": 8977
+    "pezzi": 8934
    },
    {
     "nome": "La lacca",
@@ -41,13 +41,13 @@
   "regola": "ogni pezzo entra in un filo con una regola dichiarata (per il blu e bianco: il catalogo nomina il blu, o la manifattura è nota per il blu)"
  },
  "temi": {
-  "pezzi": 14200,
+  "pezzi": 14158,
   "fonti": 6,
   "istituzioni": 58,
   "regola": "tutti i pezzi letti dalla base, con il materiale, il luogo, il periodo e il tipo che la fonte dichiara"
  },
  "ambiti": {
-  "pezzi": 14200,
+  "pezzi": 14158,
   "regola": "gli stessi pezzi dei Temi, raccolti nelle grandi famiglie di materia che la fonte dichiara"
  },
  "relazioni": {

@@ -4,14 +4,14 @@ Rigenerato da `src/contesti.py`. Fonte: Wikidata (CC0). Classi: movimento artist
 
 | tipo | voci su Wikidata | collocate |
 | --- | ---: | ---: |
-| movimento | 2325 | 719 |
+| movimento | 2326 | 719 |
 | scuola | 150 | 19 |
-| stile | 397 | 36 |
-| periodizzazione | 1286 | 262 |
+| stile | 400 | 36 |
+| periodizzazione | 1290 | 262 |
 
-- Voci su Wikidata: **4158**. Collocate nello spazio e nel tempo: **1036** (25%). Nome non in italiano né in inglese: 117 (mostrato nella lingua disponibile). Escluse: senza nome 0, senza data 2645, con data ma senza luogo 477.
+- Voci su Wikidata: **4166**. Collocate nello spazio e nel tempo: **1036** (25%). Nome non in italiano né in inglese: 117 (mostrato nella lingua disponibile). Escluse: senza nome 0, senza data 2653, con data ma senza luogo 477.
 - Datazione dedotta dagli artisti associati: 42. Regola misurata su 121 voci con data dichiarata: scarto mediano 13.0 anni, entro 20 anni in 82 casi.
-- Stato di allora dai confini storici: 42; diverso dal nome di oggi in 1. Nome storico del luogo (Wikidata P1448 con data di fine): 14.
+- Stato di allora dai confini storici: 833; diverso dal nome di oggi in 382. Nome storico del luogo (Wikidata P1448 con data di fine): 14.
 - Luoghi per precisione: paese 909, citta 264, zona 103, regione 68, luogo 9, istituzione 3. Alle regioni e ai continenti non si assegna uno Stato.
 - Con almeno una guerra o rivoluzione entro ±3 anni dalla nascita: 429; combattuta sul territorio del paese: 178 (le altre sono guerre a cui il paese partecipa altrove). Eventi da Wikidata con almeno 20 versioni linguistiche.
 - Relazioni dichiarate su Wikidata: 257 voci collocate ne hanno almeno una. Fra due voci entrambe collocate: sostituisce 38, segue 35, parte di 34, influenzato da 32, caso particolare di 12. Mai dedotte dalla vicinanza.

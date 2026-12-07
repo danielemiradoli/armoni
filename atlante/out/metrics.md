@@ -2,49 +2,49 @@
 
 Rigenerato da `src/build.py` (nucleo: `armoni/fili/blu.toml`). Ogni cifra si ricalcola dai file in `data/`.
 
-Pezzi: **8977** — Met 1649, Cleveland 381, Wikidata fuori dagli Stati Uniti 102, ColBase 1747, eMuseum 5098.
+Pezzi: **8934** — Met 1649, Cleveland 381, Wikidata fuori dagli Stati Uniti 102, ColBase 1704, eMuseum 5098.
 
 ## Inclusione
 
 | grado | pezzi |
 | --- | ---: |
-| documentato | 8342 (92.9%) |
-| ipotetico | 635 (7.1%) |
+| documentato | 8300 (92.9%) |
+| ipotetico | 634 (7.1%) |
 
 ## Precisione del luogo d'origine
 
 | precisione | pezzi |
 | --- | ---: |
-| zona | 5747 (64.0%) |
-| nessun luogo | 1329 (14.8%) |
-| citta | 1007 (11.2%) |
-| paese | 891 (9.9%) |
+| zona | 5745 (64.3%) |
+| nessun luogo | 1300 (14.6%) |
+| citta | 995 (11.1%) |
+| paese | 891 (10.0%) |
 | non dichiarata | 2 (0.0%) |
 | regione | 1 (0.0%) |
 
-Attribuzione del luogo dichiarata incerta dal catalogo: 35 (0.4%).
+Attribuzione del luogo dichiarata incerta dal catalogo: 36 (0.4%).
 
-Senza luogo dichiarato ma con luogo dedotto (Giappone, ColBase/Tokyo, strato separato): 496.
+Senza luogo dichiarato ma con luogo dedotto (Giappone, ColBase/Tokyo, strato separato): 494.
 
 ## Origine (prime 15)
 
 | luogo | pezzi |
 | --- | ---: |
 | Corea | 4666 |
-| — | 1329 |
+| — | 1300 |
 | Cina | 958 |
 | Giappone (territorio attuale) | 671 |
-| Jingdezhen | 340 |
+| Jingdezhen | 328 |
 | Delft | 201 |
-| Imari | 182 |
+| Imari | 181 |
 | İznik | 106 |
-| Vietnam (territorio attuale) | 72 |
+| Vietnam (territorio attuale) | 73 |
 | Corea del Sud | 40 |
 | Paesi Bassi | 37 |
 | Kashan | 35 |
-| Olanda | 34 |
+| Olanda | 33 |
 | Gran Bretagna | 28 |
-| Iran (territorio attuale) | 28 |
+| Iran (territorio attuale) | 27 |
 
 ## Dove sono conservati
 
@@ -53,13 +53,13 @@ Senza luogo dichiarato ma con luogo dedotto (Giappone, ColBase/Tokyo, strato sep
 | Museo nazionale della Corea | 2620 |
 | Corea del Sud | 2478 |
 | Metropolitan Museum of Art | 1649 |
-| Museo nazionale di Tokyo | 1191 |
-| Museo Nazionale di Kyoto | 471 |
+| Museo nazionale di Tokyo | 1169 |
+| Museo Nazionale di Kyoto | 449 |
 | Cleveland Museum of Art | 381 |
-| Museo nazionale di Kyushu | 86 |
+| Museo nazionale di Kyushu | 87 |
 | Coleção Museu Paulista | 65 |
 | Setagaya Art Museum | 11 |
-| Museu do Centro Científico e Cultural de Macau | 8 |
+| Macau Scientific and Cultural Centre Museum | 8 |
 | National Palace Museum | 6 |
 | Coleção Museu de Itaipu | 2 |
 
@@ -71,7 +71,7 @@ Con mercato riconosciuto: 9. «Export» senza destinazione: 3.
 
 ## Date
 
-Senza intervallo utilizzabile: 1514.
+Senza intervallo utilizzabile: 1491.
 
 ## Licenze
 
@@ -79,7 +79,7 @@ Senza intervallo utilizzabile: 1514.
 | --- | ---: |
 | KOGL tipo 1 — fonte: 국립중앙박물관, eMuseum (emuseum.go.kr) | 2620 |
 | CC0 | 1908 |
-| CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム) | 1747 |
+| CC BY — fonte: ColBase (国立文化財機構所蔵品統合検索システム) | 1704 |
 | KOGL tipo 1 — fonte: 국립고궁박물관, eMuseum (emuseum.go.kr) | 793 |
 | KOGL tipo 1 — fonte: 국립공주박물관, eMuseum (emuseum.go.kr) | 516 |
 | KOGL tipo 1 — fonte: 국립춘천박물관, eMuseum (emuseum.go.kr) | 204 |
