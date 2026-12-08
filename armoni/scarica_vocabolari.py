@@ -446,6 +446,10 @@ def sedi():
     print(len(out), 'sedi', ('; senza coordinate: ' + ', '.join(sorted(mancano))) if mancano else '')
 
 
+AAT_ITALIANO = '300388474'  # la lingua italiana in Getty AAT: le schede la indicano con questo identificativo
+# (fino al 7/12/2026 l'etichetta era «it», dall'8/12 è «Italian»: l'identificativo non cambia)
+
+
 def aat_italiano():
     """Il nome italiano di Getty AAT per i concetti che su Wikidata non hanno l'etichetta italiana. Si leggono le
     schede Linked Art di data.getty.edu (licenza ODC-By, come il resto di AAT), una per concetto, per i soli concetti
@@ -469,12 +473,18 @@ def aat_italiano():
         except Exception as e:  # noqa: BLE001
             return q, None, str(e)[:80]
         nomi = [n for n in d.get('identified_by', []) if n.get('type') == 'Name'
-                and any(l.get('_label') == 'it' for l in n.get('language', []))]
+                and any(l.get('id', '').endswith('/aat/' + AAT_ITALIANO) for l in n.get('language', []))]
         pref = [n for n in nomi if any(c.get('_label') in ('preferred term', 'Descriptor') for c in n.get('classified_as', []))]
         return q, (pref or nomi or [{}])[0].get('content'), None
     with ThreadPoolExecutor(4) as ex:
         esiti = list(ex.map(uno, cerca))
     out = {q: n for q, n, _ in esiti if n}
+    prima = json.load(open(DATI / 'concetti_aat_it.json', encoding='utf-8')).get('nomi', {}) \
+        if (DATI / 'concetti_aat_it.json').exists() else {}
+    persi = sorted(set(prima) - set(out))
+    if persi:  # un nome di AAT non sparisce da un giorno all'altro: è cambiato il formato delle schede, o la lettura
+        raise SystemExit(f'aat_italiano: {len(persi)} nomi italiani di prima non si trovano più ({persi[:3]}); '
+                         'file non riscritto. Controllare una scheda di data.getty.edu')
     json.dump({'fonte': 'Getty AAT (ODC-By), schede Linked Art di data.getty.edu', 'nomi': out,
                'senza_nome_italiano': sorted(q for q, n, e in esiti if not n and not e),
                'senza_risposta': sorted(q for q, n, e in esiti if e)},
