@@ -388,6 +388,27 @@ def allora():
 
 
 SITO_ARCHEOLOGICO = 'Q839954'  # Wikidata «sito archeologico»
+ANNO_ABITATO = 1900
+
+
+def luoghi_abitati(siti):
+    """Un luogo che Wikidata chiama sito archeologico non è trattato come uno scavo se Wikidata gli dà una popolazione
+    (P1082) contata dal 1900 in poi (qualificatore P585): è una città o un villaggio abitato, che contiene anche dei
+    resti antichi (Atene, Il Cairo, Damasco, Colonia, Messina).
+
+    Una popolazione senza data non basta: il luogo resta un sito, perché la base non sa se quel numero è di oggi o
+    dell'antichità (Cahokia ha 20.000 abitanti, nel 1100). Restituisce (siti, {qid: anno del conteggio più recente})."""
+    if not siti:
+        return [], {}
+    anni = {}
+    for i in range(0, len(siti), 200):
+        parte = siti[i:i + 200]
+        for r in sparql(f"SELECT ?i (MAX(YEAR(?t)) AS ?anno) WHERE {{ VALUES ?i {{ {' '.join('wd:' + q for q in parte)} }} "
+                        "?i p:P1082 ?st . ?st pq:P585 ?t } GROUP BY ?i",
+                        f'abitati_{len(parte)}_{zlib.crc32(" ".join(parte).encode())}'):
+            if r.get('anno') and int(r['anno']) >= ANNO_ABITATO:
+                anni[qid(r['i'])] = int(r['anno'])
+    return [q for q in siti if q not in anni], dict(sorted(anni.items()))
 
 
 def precisione():
@@ -419,10 +440,11 @@ def precisione():
         trovate.setdefault(qid(r['i']), set()).add(radici[qid(r['r'])])
     ordine = [liv for liv, _ in NATURA]
     siti = sorted(q for q, liv in trovate.items() if 'sito' in liv)
+    siti, vivi = luoghi_abitati(siti)
     out = {q: min(liv - {'sito'}, key=ordine.index) for q, liv in sorted(trovate.items()) if liv - {'sito'}}
-    print(len(siti), 'siti archeologici')
+    print(len(siti), 'siti archeologici;', len(vivi), 'luoghi abitati oggi tolti dai siti')
     json.dump({'fonte': 'Wikidata (CC0): P31/P279* verso le classi radice', 'radici': dict(NATURA), 'precisione': out,
-               'siti_archeologici': siti},
+               'siti_archeologici': siti, 'regola_abitati': luoghi_abitati.__doc__.split('\n\n')[0], 'abitati': vivi},
               open(DATI / 'luoghi_precisione.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f'{len(out)} luoghi su {len(ids)} con una precisione;', dict(__import__("collections").Counter(out.values())))
 

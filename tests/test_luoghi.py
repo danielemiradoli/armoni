@@ -102,3 +102,18 @@ def test_luoghi_di_ritrovamento_parole_dentro_nomi_lunghi():
     assert trovati('Tomb 4, Sheikh Abd el-Qurna, Upper Egypt, Thebes, Egypt') == {'territorio:Q79'}  # non «Abd» → USA
     assert 'Q156358' not in trovati('Valley of the Kings, Thebes, Egypt')                          # non Kings County
     assert 'Q287779' in trovati('Lisht North, Memphite Region, Egypt')                             # El-Lisht sì
+
+
+def test_le_citta_abitate_non_sono_siti_archeologici():
+    """Una città abitata che contiene resti antichi non si pubblica come uno scavo (registro, 7 dicembre 2026).
+    Atene, Il Cairo, Damasco e Colonia hanno una popolazione contata dal 1900 in poi; Cahokia, Eridu e Babilonia
+    hanno solo una popolazione antica o senza data, e restano siti."""
+    import json
+    from pathlib import Path
+    d = json.load(open(Path(L.__file__).parent / 'dati/luoghi_precisione.json', encoding='utf-8'))
+    siti = set(d['siti_archeologici'])
+    for q, nome in [('Q1524', 'Atene'), ('Q85', 'Il Cairo'), ('Q3766', 'Damasco'), ('Q365', 'Colonia')]:
+        assert q not in siti and q in d['abitati'], f'{nome} è ancora un sito archeologico'
+    for q, nome in [('Q333661', 'Cahokia'), ('Q210065', 'Eridu'), ('Q5684', 'Babilonia')]:
+        assert q in siti, f'{nome} non è più un sito archeologico'
+    assert not siti & set(d['abitati'])
