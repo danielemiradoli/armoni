@@ -646,6 +646,25 @@ $('#play').onclick = () => { const b = $('#play'); if (timer) { clearInterval(ti
    «ArMoni» = una nostra lettura del catalogo, con la regola; «Wikidata» = le coordinate e l'identità del luogo. */
 const FONTE_LUNGA = {met: 'Met', cma: 'Cleveland', aic: 'Chicago', colbase: 'ColBase', wd: 'Wikidata', emuseum: 'eMuseum'};
 const src = (t, tit = '') => `<span class="src${t === 'ArMoni' ? ' nostra' : ''}"${tit ? ` title="${esc(tit)}"` : ''}>${esc(t)}</span>`;
+/* Lo stato di allora (campo `stato_allora` di opere.json, scritto dalla Base). È un dato dedotto: il catalogo non lo
+   dice. La riga breve dice da dove viene, con parole comuni; il metodo intero e la licenza stanno sotto, a richiesta.
+   Il nome è lo stesso che i Temi mostrano fra parentesi («allora: …»). */
+const DA_DOVE_ALLORA = m => {
+  const carte = [...m.matchAll(/historical-basemaps \(istantanea (?:del|dell') ?(-?\d+)/g)].map(r => +r[1]);
+  const parti = [];
+  if (carte.length) parti.push(`dalle carte dei confini storici ${delAnno(Math.min(...carte))}`);
+  if (/Wikidata: paese del luogo/.test(m)) parti.push('dal paese che Wikidata dà al luogo, con le sue date');
+  return parti.join(' e ') || 'con il metodo scritto sotto';
+};
+function statoAllora(x) {
+  const sa = x.stato_allora;
+  if (!sa || !sa.length) return '';
+  const nomi = sa.map(s => (s.id ? `<a href="https://www.wikidata.org/wiki/${esc(s.id)}" title="${esc(s.id)} su Wikidata">${esc(s.nome)}</a>` : esc(s.nome))
+    + ` <span class="sub">· ${esc(DA_DOVE_ALLORA(s.metodo))}</span>`).join('<br>');
+  const metodi = sa.map(s => `<p class="sub" style="margin:4px 0 0">${sa.length > 1 ? `<b>${esc(s.nome)}</b>: ` : ''}${esc(s.metodo)}. Licenza ${esc(s.licenza)}.</p>`).join('');
+  return `<div class="k">Stato di allora ${src('ArMoni', 'dedotto dal luogo e dalla data: il catalogo non lo scrive')}</div><div class="v stato-allora">${nomi}
+    <details><summary class="sub">Dedotto, non scritto dal catalogo: come è stato ricavato</summary>${metodi}</details></div>`;
+}
 function scheda(x) {
   const o = x.o, inT = S.tav.some(c => c.id === x.id), cat = FONTE_LUNGA[x.fonte] || x.fonte;
   // l'intervallo è nostro quando la scheda dà solo un'epoca o un secolo (ColBase, eMuseum); è del catalogo quando dà gli anni
@@ -667,6 +686,7 @@ function scheda(x) {
   <div class="k">Tipo di oggetto ${src('ArMoni', 'letto per parole chiave dal nome')}</div><div class="v">${x.tipo ? `${esc(x.tipo)} <span class="sub">· dalla parola «${esc(x.tipo_parola)}» nel nome</span>` : '<span class="sub">non riconosciuto dal nome</span>'}</div>
   <h3 class="sez">Luoghi</h3>
   <div class="k">Luogo d'origine ${src('ArMoni', 'il nome di luogo letto nel testo del catalogo')} ${o ? src('Wikidata', 'identità e coordinate del luogo') : ''}</div><div class="v">${o ? `${esc(o.nome)} <span class="sub">· ${PREC[o.precisione]} · letto in «${esc(x.cultura || x.titolo)}» · <a href="https://www.wikidata.org/wiki/${o.qid}" title="${o.qid} su Wikidata">Wikidata</a></span>` : 'non determinabile dal record'}</div>
+  ${statoAllora(x)}
   ${x.m ? `<div class="k">Mercato di destinazione ${src(cat)}</div><div class="v">${esc(x.m.nome)} <span class="sub">· dichiarato dal catalogo</span></div>` : ''}
   <div class="k">Dove si trova oggi ${src(cat)}</div><div class="v">${x.s ? esc(x.s.nome) : 'sede senza coordinate'}</div>
   <h3 class="sez">Perché è qui, e la fonte</h3>

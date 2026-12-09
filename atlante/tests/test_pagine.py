@@ -152,6 +152,31 @@ def test_la_mappa_disegna_la_cella_e_non_un_cerchio():
         'un sito archeologico può ancora diventare un cerchio pieno'
 
 
+def test_la_scheda_del_pezzo_mostra_lo_stato_di_allora_come_dato_dedotto():
+    """Lo stato di allora (`stato_allora` in opere.json, nota della Base del 9 dicembre 2026) è un dato dedotto: la
+    scheda del pezzo lo mostra accanto al luogo con il segno «ArMoni», dice che il catalogo non lo scrive e lascia
+    leggere il metodo e la licenza di ogni voce. Il test controlla anche che i dati abbiano i campi che la pagina
+    legge: se la Base li rinomina, la riga sparirebbe senza errori."""
+    import json
+    js = (WEB / 'atlante.js').read_text(encoding='utf-8')
+    assert 'function statoAllora' in js, 'la pagina non sa mostrare lo stato di allora'
+    corpo = js[js.index('function statoAllora'):js.index('function scheda(')]
+    for campo in ('x.stato_allora', 's.nome', 's.id', 's.metodo', 's.licenza'):
+        assert campo in corpo, f'la scheda non legge {campo}'
+    assert "src('ArMoni'" in corpo and 'non scritto dal catalogo' in corpo, 'la scheda non dice che è un dato dedotto'
+    assert '<details>' in corpo, 'il metodo non si può leggere dalla scheda'
+    scheda = js[js.index('function scheda('):js.index('function', js.index('function scheda(') + 10)]
+    assert '${statoAllora(x)}' in scheda, 'la scheda del pezzo non chiama statoAllora'
+    assert scheda.index("Luogo d'origine") < scheda.index('${statoAllora(x)}') < scheda.index('Dove si trova oggi'), \
+        'lo stato di allora deve stare accanto al luogo d\'origine'
+    voci = [v for f in ('opere.json', 'fili/lacca/opere.json') for o in json.load(open(WEB / f, encoding='utf-8'))
+            for v in (o.get('stato_allora') or [])]
+    assert voci, 'nessun pezzo ha lo stato di allora: il test non prova niente'
+    for v in voci:
+        assert v.keys() >= {'nome', 'id', 'metodo', 'licenza'} and v['nome'] and v['metodo'] and v['licenza'], \
+            f'una voce di stato_allora non ha i campi che la scheda legge: {v}'
+
+
 if __name__ == '__main__':
     import sys
     falliti = 0
