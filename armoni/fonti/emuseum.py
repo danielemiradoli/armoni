@@ -9,6 +9,7 @@ import json, re
 from collections import Counter
 
 from .. import GREZZI
+FILE = ('emuseum*/*.jsonl',)  # i file grezzi, dentro atlante/data/raw: la loro data è la data del prelievo
 
 NMK = 'Q494407'  # Museo nazionale di Corea
 NAZIONI = {'한국': 'Korea', '중국': 'China', '일본': 'Japan', '베트남': 'Vietnam', '아시아': None}

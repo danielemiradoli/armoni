@@ -13,6 +13,7 @@ from collections import Counter
 
 from . import RADICE, ATLANTE
 from . import filo as F
+from . import fonti as Fonti
 from . import periodi as PER
 from . import modello as M
 from . import luoghi as L
@@ -28,7 +29,7 @@ SCHEMA = '''
 create table entita (id text primary key, tipo text not null, nome text, qid text, dati text);
 create table asserzioni (soggetto text not null, relazione text not null, oggetto text, valore text,
                          fonte text not null, metodo text not null, grado text not null, dominio text not null,
-                         licenza text not null, prova text, filo text);
+                         licenza text not null, prova text, filo text, prelievo text);
 create index a_s on asserzioni(soggetto); create index a_o on asserzioni(oggetto); create index a_r on asserzioni(relazione);
 '''
 # datazioni che il catalogo non scrive in anni: le ricava ArMoni (epoca → anni, secolo → anni)
@@ -255,7 +256,11 @@ def costruisci(fili):
     db = sqlite3.connect(DB)
     db.executescript(SCHEMA)
     ent, errori = {}, Counter()
-    cols = ('soggetto', 'relazione', 'oggetto', 'valore', 'fonte', 'metodo', 'grado', 'dominio', 'licenza', 'prova', 'filo')
+    cols = ('soggetto', 'relazione', 'oggetto', 'valore', 'fonte', 'metodo', 'grado', 'dominio', 'licenza', 'prova', 'filo',
+            'prelievo')
+    # la data in cui i dati della fonte sono stati scaricati (armoni/fonti, data_prelievo): vale anche per ciò che ArMoni
+    # ne ricava. Le asserzioni che non vengono da un lettore (le definizioni dei periodi, dai vocabolari) non l'hanno
+    prelievi = {f: Fonti.data_prelievo(f) for f in Fonti.LETTORI}
     citati, fonti, lotto = set(), set(), []
     def scrivi(asserzioni):  # le asserzioni vanno nell'archivio a lotti: per le collezioni intere non stanno in memoria
         for a in asserzioni:
@@ -266,6 +271,7 @@ def costruisci(fili):
             if a['soggetto'].startswith('periodo:'):
                 citati.add(a['soggetto'])
             fonti.add(a['fonte'])
+            a.setdefault('prelievo', prelievi.get(a['fonte']))
             lotto.append(tuple(a.get(c) for c in cols))
         if len(lotto) >= 50000 or not asserzioni:
             db.executemany(f'insert into asserzioni values ({",".join("?" * len(cols))})', lotto)

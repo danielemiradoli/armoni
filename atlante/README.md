@@ -34,6 +34,7 @@ python3 src/fetch_aic.py   # Art Institute of Chicago, filo lacca
 python3 src/build.py       # filo blu e bianco (nucleo: ../armoni/fili/blu.toml): web/*.json, out/metrics.md
 python3 src/filo_lacca.py  # filo lacca (nucleo: ../armoni/fili/lacca.toml): web/fili/lacca/*.json, out/filo_lacca.md
 python3 -m armoni.asserzioni blu lacca   # dalla radice del repository: l'archivio delle asserzioni (out/armoni.sqlite, out/asserzioni.md)
+cd .. && python3 -m armoni.prelievi && cd atlante   # registro dei prelievi: pezzi nuovi, usciti e cambiati rispetto al giro precedente (data/prelievi/)
 python3 src/stato_allora.py   # lo stato di allora dalla base in opere.json dei fili, le stesse parole di «Cerca un tema»
 cd src && python3 regioni_luoghi.py && cd ..   # macro-regione di ogni luogo, la stessa dei contesti
 python3 src/equilibrio_immagini.py   # guardia: se in una regione con almeno 100 pezzi la quota con immagine scende sotto i 3/4 di quella del filo, le immagini del filo si sospendono

@@ -7,6 +7,7 @@ si tengono entrambe le letture invece di sceglierne una.
 import re
 
 from .. import GREZZI
+FILE = ('wikidata_ceramiche.csv',)  # i file grezzi, dentro atlante/data/raw: la loro data è la data del prelievo
 from ..testo import anno
 
 PRC = 'Q148'  # Repubblica Popolare Cinese, fondata nel 1949

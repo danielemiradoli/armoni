@@ -2,6 +2,7 @@
 from .. import immagini as I
 from .inglese import materia as materia_inglese, cultura as cultura_inglese, tipo as tipo_inglese, metodo_datazione
 from .. import GREZZI
+FILE = ('cma_data.csv',)  # i file grezzi, dentro atlante/data/raw: la loro data è la data del prelievo
 from ..testo import anno
 
 SEDE = 'Q657415'  # Cleveland Museum of Art

@@ -8,6 +8,7 @@ from .corrispondenze import concetti
 import csv, json, re
 
 from .. import ATLANTE, GREZZI
+FILE = ('colbase.json',)  # i file grezzi, dentro atlante/data/raw: la loro data è la data del prelievo
 
 TNM, KYOTO, NARA, KYUSHU = 'Q653433', 'Q147286', 'Q147312', 'Q148543'  # i quattro musei nazionali (Wikidata)
 SEDI = {'tnm': TNM, 'kyohaku': KYOTO, 'narahaku': NARA, 'kyuhaku': KYUSHU}

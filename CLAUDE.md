@@ -71,8 +71,10 @@ Chi la usa: studenti, docenti, ricercatori. È uno strumento professionale.
 
 ## Vincoli pratici
 
-- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py tests/test_luoghi.py tests/test_materiali.py tests/test_indice.py`
+- **Test:** `python3 -m pytest -q atlante/tests tests/test_nucleo.py tests/test_modello.py tests/test_vocabolari.py tests/test_luoghi.py tests/test_materiali.py tests/test_indice.py tests/test_prelievi.py`
   Indice del costruttore della domanda: `python3 -m armoni.indice` (dopo la base).
+  Registro dei prelievi (dopo la base): `python3 -m armoni.prelievi`. Confronta i pezzi con il giro precedente e scrive in
+  `data/prelievi/` i pezzi nuovi, usciti e cambiati per ogni fonte; ogni asserzione porta la data del prelievo della sua fonte.
   Base: `python3 -m armoni.asserzioni blu lacca`.
   Con le collezioni intere di Met e Cleveland: `python3 -m armoni.asserzioni blu lacca collezioni` (5 minuti, 2,8 GB di
   memoria, 581.051 pezzi); i file di «Cerca un tema» che ne escono pesano 65 MB e non entrano nel ramo main. Esportazione Linked Art: `python3 -m armoni.linkedart`.

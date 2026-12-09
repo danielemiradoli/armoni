@@ -4,6 +4,7 @@ from .inglese import materia as materia_inglese, cultura as cultura_inglese, tip
 import json
 
 from .. import GREZZI
+FILE = ('aic/*.jsonl',)  # i file grezzi, dentro atlante/data/raw: la loro data è la data del prelievo
 
 SEDE = 'Q239303'  # Art Institute of Chicago
 

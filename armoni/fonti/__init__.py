@@ -17,3 +17,14 @@ from . import met, cma, aic, colbase, emuseum, wikidata  # noqa: F401
 LETTORI = {'met': met, 'cma': cma, 'aic': aic, 'colbase': colbase, 'emuseum': emuseum, 'wd': wikidata}
 # le sedi (i musei) che i lettori nominano, come QID di Wikidata: nome e coordinate in armoni/dati/sedi.json
 SEDI_QID = [met.SEDE, cma.SEDE, aic.SEDE, *colbase.SEDI.values(), emuseum.NMK, 'Q884']
+
+
+def data_prelievo(fonte):
+    """La data (AAAA-MM-GG) in cui i dati grezzi della fonte sono stati scaricati: la più recente fra le date dei suoi
+    file (FILE nel lettore). Una fonte senza file ferma il programma: la data non si inventa."""
+    import datetime
+    from .. import GREZZI
+    file = [f for g in LETTORI[fonte].FILE for f in GREZZI.glob(g) if f.is_file()]
+    if not file:
+        raise SystemExit(f'{fonte}: nessun file grezzo in {GREZZI} ({", ".join(LETTORI[fonte].FILE)}): scaricarlo')
+    return datetime.date.fromtimestamp(max(f.stat().st_mtime for f in file)).isoformat()

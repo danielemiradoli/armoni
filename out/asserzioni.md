@@ -73,8 +73,8 @@ Per ogni filo: quanti pezzi hanno una fotografia con licenza libera nella fonte,
 | Medio Oriente e Nord Africa | 102 | 71 (70%) | 0 (0%) |
 | Sud-Est asiatico | 73 | 61 (84%) | 0 (0%) |
 | Asia meridionale | 53 | 31 (58%) | 0 (0%) |
-| luogo non indicato | 40 | 9 (22%) | 0 (0%) |
 | Nord America | 40 | 13 (32%) | 0 (0%) |
+| luogo non indicato | 40 | 9 (22%) | 0 (0%) |
 | Sud America | 26 | 1 (4%) | 0 (0%) |
 | Asia centrale | 10 | 0 (0%) | 0 (0%) |
 | non determinata | 7 | 6 (86%) | 0 (0%) |
