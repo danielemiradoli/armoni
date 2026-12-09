@@ -309,7 +309,7 @@ def bussola(ind, con=None):
     for m, perl in per_mat.items():
         if strumento(m):
             continue                      # criterio 1: non e' materia di un'opera
-        grandi = sorted(perl, key=lambda l: -sum(perl[l].values()))[:12]
+        grandi = sorted(perl, key=lambda l: (-sum(perl[l].values()), l))[:12]
         for a, b in combinations(grandi, 2):
             if annidati(a, b) or not coppia_valida(a, b):
                 continue                  # criterio 2: macroregioni diverse, non solo Europa e Nord America
@@ -546,7 +546,7 @@ def scrivi():
     # vuole la scala, quindi si calcola qui e non prima
     for c in con:
         con[c]['su'] = su.get(c, [])
-        con[c]['giu'] = sorted(figli[c], key=lambda f: -con[f]['n'])
+        con[c]['giu'] = sorted(figli[c], key=lambda f: (-con[f]['n'], f))  # a parità di pezzi, l'ordine dell'identificativo: lo stesso a ogni giro
     ind['bussola'] = bussola(ind, con)
 
     def discendenti(c, visti=None):
@@ -605,7 +605,7 @@ def scrivi():
         etichette_tutte.append(v['e'])
         voce = {'id': c, 'k': v['k'], 'e': v['e'][:1], 'n': len(js), 'f': k % n_pac,
                 'su': [num[p] for p in su.get(c, []) if p in num],
-                'giu': sorted((num[f] for f in figli[c] if f in num), key=lambda i: -len(pezzi_di[ids[i]]))}
+                'giu': sorted((num[f] for f in figli[c] if f in num), key=lambda i: (-len(pezzi_di[ids[i]]), i))}
         for kk in ('lat', 'lon', 'aat', 'q', 'inizio', 'fine'):
             if kk in v:
                 voce[kk] = v[kk]
