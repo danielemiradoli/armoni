@@ -535,6 +535,48 @@ def test_le_immagini_pubblicate_sono_in_equilibrio():
         assert E.squilibri(pezzi) == [], f'{c.relative_to(ROOT)}: immagini squilibrate pubblicate'
 
 
+def test_lo_stato_di_allora_e_lo_stesso_nei_fili_e_nei_temi():
+    """La scheda del pezzo nell'Atlante e l'elenco dei pezzi di «Cerca un tema» leggono la stessa asserzione della base:
+    devono dire lo stesso stato con lo stesso nome. Il campo deve esserci in ogni pezzo (null se la base tace)."""
+    temi = {}
+    for f in sorted((ROOT / 'web/domanda/pezzi').glob('*.json')):
+        for r in json.load(open(f, encoding='utf-8')):
+            temi[r[13]] = r[12]
+    import sys; sys.path.insert(0, str(ROOT / 'src'))
+    from equilibrio_immagini import cartelle_dei_fili
+    con = 0
+    for c in cartelle_dei_fili():
+        for o in json.load(open(c / 'opere.json', encoding='utf-8')):
+            assert 'stato_allora' in o, f'{o["id"]}: opere.json senza il campo stato_allora (manca un passo della procedura)'
+            fili = [v['nome'] for v in o['stato_allora'] or []]
+            t = temi.get(o['id'], '')
+            assert len(fili) == len(set(fili)), f'{o["id"]}: lo stesso stato due volte: {fili}'
+            assert set(fili) == set(t.split('; ') if t else []), f'{o["id"]}: fili «{fili}», Temi «{t}»'
+            for v in o['stato_allora'] or []:
+                assert v['metodo'] and v['licenza'], f'{o["id"]}: stato di allora senza metodo o licenza'
+            con += bool(o['stato_allora'])
+    assert con > 1000, f'solo {con} pezzi con lo stato di allora: la base è stata letta?'
+
+
+def test_lo_stato_di_allora_si_ferma_se_un_pezzo_non_e_nella_base():
+    import sys, tempfile
+    from pathlib import Path as P
+    sys.path.insert(0, str(ROOT / 'src'))
+    import stato_allora as S
+    with tempfile.TemporaryDirectory() as d:
+        d = P(d)
+        json.dump([{'id': 'met:1'}, {'id': 'met:2'}], open(d / 'opere.json', 'w'))
+        voce = {'nome': 'Repubblica delle Sette Province Unite', 'id': 'Q170072', 'metodo': 'confini', 'licenza': 'GPL-3.0'}
+        assert S.applica(d, {'met:1': [voce]}, {'met:1', 'met:2'}) == 1
+        dopo = json.load(open(d / 'opere.json'))
+        assert dopo[0]['stato_allora'] == [voce] and dopo[1]['stato_allora'] is None
+        try:
+            S.applica(d, {}, {'met:1'})
+            assert False, 'un pezzo assente dalla base è passato con stato_allora vuoto'
+        except SystemExit:
+            pass
+
+
 if __name__ == "__main__":
     # Senza questo blocco il file, lanciato direttamente, definiva i test e non
     # ne eseguiva nessuno, uscendo 0.
